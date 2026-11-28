@@ -11,8 +11,12 @@ permissions:
 
 jobs:
   validate:
-    name: release-validate
+    name: release-validate (${{ matrix.culture }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        culture: [ja-JP, zh-CN, zh-TW]
 
     steps:
       - name: Checkout
@@ -22,6 +26,18 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      - name: Set test culture
+        shell: pwsh
+        run: Set-Culture -CultureInfo '${{ matrix.culture }}'
+
+      - name: Verify test culture
+        shell: pwsh
+        run: |
+          $actual = (Get-Culture).Name
+          if ($actual -ne '${{ matrix.culture }}') {
+            throw "Expected culture '${{ matrix.culture }}', got '$actual'"
+          }
 
       - name: Test NAudio (Debug-NAudio x64)
         run: dotnet run --project Emuera.Tests/Emuera.Tests.csproj -c Debug-NAudio -p:Platform=x64
