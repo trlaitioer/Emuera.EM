@@ -16,7 +16,7 @@ internal static class JSONConfig
 	// Resolved on every read: the game directory is only known once SetDirPaths has run.
 	private static GamePath ConfigFilePath => Program.GameRoot.CombineName(_configFileName);
 
-	public static void Load()
+	public static bool Load()
 	{
 		if (!File.Exists(ConfigFilePath.FullName))
 		{
@@ -29,12 +29,23 @@ internal static class JSONConfig
 
 		// A file whose content is the JSON literal null deserializes to null instead of throwing; Data is read
 		// without a null check everywhere, so it falls back to defaults and the file is rewritten with them.
-		JSONConfigData? loaded = JsonSerializer.Deserialize<JSONConfigData>(json);
+		JSONConfigData? loaded;
+		try
+		{
+			loaded = JsonSerializer.Deserialize<JSONConfigData>(json);
+		}
+		catch (JsonException)
+		{
+			return false;
+		}
+
 		Data = loaded ?? new JSONConfigData();
 		if (loaded == null)
 		{
 			Save();
 		}
+
+		return true;
 	}
 
 	public static void Save()

@@ -5,14 +5,36 @@ using Xunit;
 namespace Emuera.Tests.Runtime;
 
 /// <summary>
-/// JSONConfig.Load 的坏输入路径(nullable-migration-28 第 2 处):「解析失败就返回 null」是既有契约,
-/// 而 Data 被各处直接读取(静态构造也读它),故坏输入的处置必须落在 Load 内。
+/// JSONConfig.Load 遇到 JSON 字面量 null 时使用默认值并重写文件；遇到非法 JSON 时返回失败并保留原文件。
+/// Data 会被运行时直接读取，坏输入必须在加载阶段得到明确处置。
 /// </summary>
 public class JSONConfigTests
 {
 	public JSONConfigTests()
 	{
 		TestBootstrap.Initialize();
+	}
+
+	[Fact]
+	public void Load_WithInvalidJson_ReturnsFailureWithoutChangingTheFile()
+	{
+		string root = GameRootScope.UseTempRoot("json-invalid");
+		string path = Path.Combine(root, "setting.json");
+		const string invalidJson = "{\"UseNewRandom\":";
+		File.WriteAllText(path, invalidJson);
+
+		JSONConfigData original = JSONConfig.Data;
+		try
+		{
+			Assert.False(JSONConfig.Load());
+			Assert.Same(original, JSONConfig.Data);
+			Assert.Equal(invalidJson, File.ReadAllText(path));
+			Assert.False(File.Exists(Path.Combine(root, "setting.json.bad")));
+		}
+		finally
+		{
+			JSONConfig.Data = original;
+		}
 	}
 
 	/// <summary>setting.json 的内容是 JSON 字面量 null:不得让 Data 变 null 后到处空引用。</summary>

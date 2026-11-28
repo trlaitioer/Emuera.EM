@@ -173,14 +173,6 @@ internal static class Program
 		#endregion
 
 		ConfigData.Instance.LoadConfig();
-		JSONConfig.Load();
-
-		//WMPも終了しておく
-		FunctionIdentifier.bgm.close();
-		for (int i = 0; i < FunctionIdentifier.sound.Length; i++)
-		{
-			FunctionIdentifier.sound[i]?.close();
-		}
 
 		#region EM_私家版_Emuera多言語化改造
 
@@ -188,6 +180,19 @@ internal static class Program
 		Lang.SetLanguage();
 
 		#endregion
+
+		if (!JSONConfig.Load())
+		{
+			Dialog.Show(Lang.MessageBox.ConfigError.Text, Lang.MessageBox.InvalidJsonConfig.Text);
+			return;
+		}
+
+		//WMPも終了しておく
+		FunctionIdentifier.bgm.close();
+		for (int i = 0; i < FunctionIdentifier.sound.Length; i++)
+		{
+			FunctionIdentifier.sound[i]?.close();
+		}
 
 		#region EM_私家版_Icon指定機能
 
