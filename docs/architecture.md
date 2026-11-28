@@ -62,6 +62,7 @@
 ## 配置与多语言
 
 - `Runtime/Config/ConfigData.cs` 解析 `emuera.config`(键值对),`Config.cs` 为全局配置访问器(`Config.Xxx` 静态属性);`Runtime/Config/JSON/` 为 EE 的 JSON 配置(`JSONConfig`)
+- 启动时 `Program` 调用 `JSONConfig.Load`；加载失败时由 `Program` 显示本地化提示并停止启动，`JSONConfig` 不依赖 UI。
 - **多语言系统(EM 分支核心)**:`Runtime/Utils/EvilMask/Lang.cs` 中 `Lang.UI.*` 层级访问器类用 `[Translate("…")]` 标注默认日语文本,由 `Properties/lang/emuera-eng.xml`、`emuera-zhs.xml`(嵌入式资源)按语言覆盖。系统消息经 `trerror`/`trmb`/`trsl` 别名引用。**新增或修改 UI 文本时必须走 `Lang.UI` 或 `Lang.Error`/`Lang.MessageBox`/`Lang.SystemLine`,不要硬编码字符串**
 
 ## 插件系统

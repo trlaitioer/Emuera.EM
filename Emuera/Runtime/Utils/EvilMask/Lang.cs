@@ -1285,6 +1285,10 @@ internal sealed partial class Lang
 	public sealed class MessageBox
 	{
 		[Managed] public static TranslatableString ConfigError { get; } = new("設定のエラー");
+		[Managed] public static TranslatableString InvalidJsonConfig { get; } = new(
+			"JSON設定ファイル setting.json の形式が正しくありません。\n"
+			+ "ファイルを修正するか削除してからEmueraを再起動してください。\n"
+			+ "削除した場合は既定の設定で起動し、設定画面から変更できます。");
 		[Managed] public static TranslatableString TooSmallFontSize { get; } = new("フォントサイズが小さすぎます(8が下限)");
 		[Managed] public static TranslatableString LineHeightLessThanFontSize { get; } = new("行の高さがフォントサイズより小さいため、フォントサイズと同じ高さと解釈されます");
 		[Managed] public static TranslatableString TooSmallDisplaySaveData { get; } = new("表示するセーブデータ数が少なすぎます(20が下限)");

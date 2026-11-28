@@ -969,6 +969,8 @@ Error.AttributeCanNotInterpretNum	<{0}> tag has a {1}" attribute with a value th
     <tr id="Error.DTInvalidDataType"><![CDATA[{0}: Attempt to assign a different type of value to column "{2}" in the DataTable "{1}"]]></tr>
     <tr id="Error.DTCanNotEditIdColumn"><![CDATA[{0}: Can not change the "id" column in the DataTable "{1}"]]></tr>
     <tr id="MessageBox.ConfigError"><![CDATA[Config Error]]></tr>
+    <tr id="MessageBox.InvalidJsonConfig"><![CDATA[The JSON configuration file setting.json contains invalid JSON.
+Correct or delete the file, then restart Emuera. If you delete it, Emuera will use default settings, which you can change in the Settings window.]]></tr>
     <tr id="MessageBox.TooSmallFontSize"><![CDATA[Font size is too small (Less than 8).]]></tr>
     <tr id="MessageBox.LineHeightLessThanFontSize"><![CDATA[The line height will be interpreted the same as the font size due to it being smaller.]]></tr>
     <tr id="MessageBox.TooSmallDisplaySaveData"><![CDATA[Amount of save data to display is too small (Less than 20).]]></tr>

@@ -966,6 +966,8 @@ Emuera的历史版本有效的内容变得无效等等现象而设置的。
     <tr id="Error.DTInvalidDataType"><![CDATA[{0}函数: 尝试为DataTable("{1}")的"{2}"列赋予与设定不同类型的值]]></tr>
     <tr id="Error.DTCanNotEditIdColumn"><![CDATA[{0}函数: 无法改变DataTable("{1}")的"id"列]]></tr>
     <tr id="MessageBox.ConfigError"><![CDATA[设定错误]]></tr>
+    <tr id="MessageBox.InvalidJsonConfig"><![CDATA[JSON 配置文件 setting.json 的内容不是有效的 JSON。
+请修复或删除该文件后重新启动 Emuera。删除后将使用默认设置，之后可在设置窗口中修改。]]></tr>
     <tr id="MessageBox.TooSmallFontSize"><![CDATA[字体大小过小(下限为8)]]></tr>
     <tr id="MessageBox.LineHeightLessThanFontSize"><![CDATA[由于行高小于字体大小，将其视为与字体大小等同]]></tr>
     <tr id="MessageBox.TooSmallDisplaySaveData"><![CDATA[显示的存档数据数量过小(下限为20)]]></tr>
