@@ -7,11 +7,30 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  publish:
+  validate:
+    name: release-validate
     runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test NAudio (Debug-NAudio x64)
+        run: dotnet run --project Emuera.Tests/Emuera.Tests.csproj -c Debug-NAudio -p:Platform=x64
+
+  publish:
+    needs: validate
+    runs-on: windows-latest
+    permissions:
+      contents: write
 
     env:
       PROJECT: Emuera\Emuera.csproj
