@@ -79,4 +79,6 @@ C# 写法在修改相关代码时按需更新，参见 [ADR-0001](docs/adr/0001-
 - [restore-bom](scripts/restore_bom.py)（补回 C# 的 BOM）
 - 通用检查（check-merge-conflict、check-added-large-files、check-yaml）
 
-PR CI 的 `lint` job 对所有已跟踪文件运行 Ruff、YAML 和 BOM 检查。安装 `pre-commit` 和 `uv` 后，可在仓库根目录运行 `pre-commit run --all-files --show-diff-on-failure` 复现检查。若钩子修复了文件，检查差异后重新运行。
+安装 `pre-commit` 和 `uv` 后，在仓库根目录运行 `pre-commit run --all-files --show-diff-on-failure` 检查所有已跟踪文件。若钩子修复了文件，检查差异后重新运行。
+
+CI 检查见 [README 的 CI 小节](README.md#ci)。
