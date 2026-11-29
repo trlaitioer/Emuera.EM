@@ -514,7 +514,7 @@ internal sealed partial class MainWindow : Form
 		return base.ProcessCmdKey(ref msg, keyData);
 	}
 
-	#endregion
+		#endregion
 
 
 	protected override void WndProc(ref Message m)
@@ -918,7 +918,7 @@ internal sealed partial class MainWindow : Form
 		}
 
 		if (console.IsWaitingPrimitive)
-			//			if (console.IsWaitingPrimitiveMouse)
+		//			if (console.IsWaitingPrimitiveMouse)
 		{
 			console.MouseDown(e.Location, e.Button);
 
@@ -981,7 +981,7 @@ internal sealed partial class MainWindow : Form
 			if (e.Button is MouseButtons.Left or MouseButtons.Right or MouseButtons.Middle)
 			{
 				if (!isBacklog)
-					//A selected string implies a selected button
+				//A selected string implies a selected button
 				{
 					GlobalStatic.Process.InputInteger(3, console.SelectingButton!.GetMappedColor(e.X, e.Y));
 				}
@@ -1017,7 +1017,7 @@ internal sealed partial class MainWindow : Form
 		#region EE_INPUT第二引数修正
 
 		if (console.IsWaintingInputWithMouse && !console.IsError &&
-		    e.Button is MouseButtons.Left or MouseButtons.Right or MouseButtons.Middle)
+			e.Button is MouseButtons.Left or MouseButtons.Right or MouseButtons.Middle)
 		{
 			//念のため
 			if (console.IsWaintingOnePhrase)
@@ -1588,7 +1588,7 @@ internal sealed partial class MainWindow : Form
 		}
 
 		if (console.IsWaitingPrimitive)
-			//			if (console.IsWaitingPrimitiveMouse)
+		//			if (console.IsWaitingPrimitiveMouse)
 		{
 			console.MouseWheel(mainPicBox.PointToClient(MousePosition), e.Delta);
 			return;
@@ -2005,7 +2005,7 @@ internal sealed partial class MainWindow : Form
 		{
 			// The null check above passed; GetDataObject is read again because each call re-queries the clipboard
 			if (Clipboard.GetDataObject()!.GetDataPresent(DataFormats.Text))
-				//Clipboard.SetText(Clipboard.GetText(TextDataFormat.UnicodeText));
+			//Clipboard.SetText(Clipboard.GetText(TextDataFormat.UnicodeText));
 			{
 				richTextBox1.Paste(DataFormats.GetFormat(DataFormats.UnicodeText));
 			}

@@ -1,5 +1,7 @@
 ﻿using MinorShift.Emuera.GameData.Function;
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
+using System.Reflection;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
 
@@ -94,16 +96,30 @@ public class FunctionMethodTests
 	[Fact]
 	public void Tofull_ConvertsToFullWidth()
 	{
-		// 全角转换
-		var m = FunctionMethodCreator.GetMethodList()["TOFULL"];
-		Assert.Equal("ａｂｃ", InvokeWith(m, [new SingleStrTerm("abc")], null));
+		Assert.Equal("ａｂｃ", InvokeWithJapaneseLanguage("TOFULL", "abc"));
 	}
 
 	[Fact]
 	public void Tohalf_ConvertsToHalfWidth()
 	{
-		var m = FunctionMethodCreator.GetMethodList()["TOHALF"];
-		Assert.Equal("abc", InvokeWith(m, [new SingleStrTerm("ａｂｃ")], null));
+		Assert.Equal("abc", InvokeWithJapaneseLanguage("TOHALF", "ａｂｃ"));
+	}
+
+	private static object InvokeWithJapaneseLanguage(string name, string input)
+	{
+		PropertyInfo language = typeof(Config).GetProperty(nameof(Config.Language), BindingFlags.Public | BindingFlags.Static)
+			?? throw new InvalidOperationException("Config.Language not found");
+		int previousLanguage = Config.Language;
+		try
+		{
+			language.SetValue(null, 0x0411);
+			var method = FunctionMethodCreator.GetMethodList()[name];
+			return InvokeWith(method, [new SingleStrTerm(input)], null);
+		}
+		finally
+		{
+			language.SetValue(null, previousLanguage);
+		}
 	}
 
 	#endregion

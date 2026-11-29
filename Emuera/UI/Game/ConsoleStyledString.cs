@@ -159,9 +159,9 @@ internal sealed class ConsoleStyledString : AConsoleColoredPart
 			if (JSONConfig.Data.UseButtonFocusBackgroundColor)
 			{
 				if (!(Color.Yellow.R == color.R &&
-				      Color.Yellow.G == color.G &&
-				      Color.Yellow.B == color.B) &&
-				    !string.IsNullOrWhiteSpace(Text))
+					  Color.Yellow.G == color.G &&
+					  Color.Yellow.B == color.B) &&
+					!string.IsNullOrWhiteSpace(Text))
 				{
 					backcolor = Color.Gray;
 				}
@@ -190,7 +190,7 @@ internal sealed class ConsoleStyledString : AConsoleColoredPart
 			GraphicsTextRenderer.Draw(graph, Text!, Font!, color, PointX, XsubPixel, pointY);
 		}
 		else
-			// TextRenderer.DrawText(graph, Text, Font, new Point(PointX, pointY), color, TextFormatFlags.NoPrefix);
+		// TextRenderer.DrawText(graph, Text, Font, new Point(PointX, pointY), color, TextFormatFlags.NoPrefix);
 		{
 			TextFormatFlags flags = TextFormatFlags.NoPrefix;
 			if (!JSONConfig.Data.UseButtonFocusBackgroundColor)
@@ -229,7 +229,7 @@ internal sealed class ConsoleStyledString : AConsoleColoredPart
 			GraphicsTextRenderer.Draw(graph, Text!, Font!, color, xOffset, subPixel, 0);
 		}
 		else
-			// TextRenderer.DrawText(graph, Text, Font, new Point(PointX, pointY), color, TextFormatFlags.NoPrefix);
+		// TextRenderer.DrawText(graph, Text, Font, new Point(PointX, pointY), color, TextFormatFlags.NoPrefix);
 		{
 			TextRenderer.DrawText(graph, Text.AsSpan(), Font, new Point(xOffset, 0), color,
 				TextFormatFlags.NoPrefix | TextFormatFlags.PreserveGraphicsClipping);

@@ -308,16 +308,16 @@ internal sealed class ConfigItem<T> : AConfigItem
 		}
 
 		if (str.Equals("NO", StringComparison.OrdinalIgnoreCase)
-		    || str.Equals("FALSE", StringComparison.OrdinalIgnoreCase)
-		    || str.Equals("後", StringComparison.Ordinal)) //"単位の位置"用
+			|| str.Equals("FALSE", StringComparison.OrdinalIgnoreCase)
+			|| str.Equals("後", StringComparison.Ordinal)) //"単位の位置"用
 		{
 			p = false;
 			return true;
 		}
 
 		if (str.Equals("YES", StringComparison.OrdinalIgnoreCase)
-		    || str.Equals("TRUE", StringComparison.OrdinalIgnoreCase)
-		    || str.Equals("前", StringComparison.Ordinal))
+			|| str.Equals("TRUE", StringComparison.OrdinalIgnoreCase)
+			|| str.Equals("前", StringComparison.Ordinal))
 		{
 			p = true;
 			return true;

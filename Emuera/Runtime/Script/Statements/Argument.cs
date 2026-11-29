@@ -253,7 +253,7 @@ internal sealed class SpTInputsArgument : Argument
 	//public SpTInputsArgument(AExpression time, AExpression def, AExpression disp, AExpression timeout)
 	public SpTInputsArgument(AExpression? time, AExpression? def, AExpression? disp, AExpression? timeout, AExpression? mouse, AExpression? canskip)
 
-		#endregion
+	#endregion
 
 	{
 		Time = time;
@@ -442,7 +442,7 @@ internal sealed class CallformCache
 			longDic[longKey] = entry;
 		}
 		else
-			// Only the string-keyed path reaches here, and its Lookup always filled a non-null key.
+		// Only the string-keyed path reaches here, and its Lookup always filled a non-null key.
 		{
 			strDic[strKey!] = entry;
 		}

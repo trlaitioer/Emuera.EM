@@ -295,6 +295,7 @@ internal enum VariableCode
 	VAR3D = 0xFE | __INTEGER__ | __ARRAY_3D__ | __EXTENDED__, //ユーザー定義変数
 
 	VARS3D = 0xFE | __STRING__ | __ARRAY_3D__ | __EXTENDED__ //ユーザー定義変数
+
 	//PRIVATE = 0xFF | __INTEGER__ | __ARRAY_1D__ | __EXTENDED__,//プライベート変数
 	//PRIVATES = 0xFF | __STRING__ | __ARRAY_1D__ | __EXTENDED__,//プライベート変数
 	//PRIVATE2D = 0xFF | __INTEGER__ | __ARRAY_2D__ | __EXTENDED__,//プライベート変数

@@ -81,7 +81,8 @@ internal partial class ParserMediator
 	/// </summary>
 	// Installed only for the duration of ErbLoader.ParseScript; absent the rest of the time
 	public static System.Collections.Concurrent.ConcurrentBag<
-		(InstructionLine Line, SpCallArgment Arg, CalledFunction Callee)>? CallEdgeRecorder { get; set; }
+		(InstructionLine Line, SpCallArgment Arg, CalledFunction Callee)>? CallEdgeRecorder
+	{ get; set; }
 
 	/// <summary>
 	/// Reports a resolved static CALL edge to <see cref="CallEdgeRecorder"/> when one is installed.

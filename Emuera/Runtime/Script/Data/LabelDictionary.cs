@@ -141,10 +141,10 @@ internal sealed class LabelDictionary
 		Initialized = false;
 		Count = 0;
 		foreach ((string _, List<FunctionLabelLine>[] array) in eventLabelDic)
-		foreach (List<FunctionLabelLine> list in array)
-		{
-			list.Clear();
-		}
+			foreach (List<FunctionLabelLine> list in array)
+			{
+				list.Clear();
+			}
 
 		eventLabelDic.Clear();
 		noneventLabelDic.Clear();

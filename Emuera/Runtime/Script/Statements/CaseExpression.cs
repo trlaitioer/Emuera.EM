@@ -81,7 +81,7 @@ internal sealed class CaseExpression
 		if (CaseType == CaseExpressionType.To)
 		{
 			return string.Compare(LeftTerm!.GetStrValue(exm), Is, Config.Config.SCExpression) <= 0
-			       && string.Compare(Is, RightTerm!.GetStrValue(exm), Config.Config.SCExpression) <= 0;
+				   && string.Compare(Is, RightTerm!.GetStrValue(exm), Config.Config.SCExpression) <= 0;
 		}
 
 		if (CaseType == CaseExpressionType.Is)

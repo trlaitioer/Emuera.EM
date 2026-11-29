@@ -70,12 +70,12 @@ internal sealed class RandMethod : FunctionMethod
 		if (max <= min)
 		{
 			if (min == 0)
-				// throw new CodeEE("RANDの最大値に0以下の値(" + max.ToString() + ")が指定されました");
+			// throw new CodeEE("RANDの最大値に0以下の値(" + max.ToString() + ")が指定されました");
 			{
 				throw new CodeEE(string.Format(trerror.NegativeMaximum.Text, Name, max));
 			}
 			else
-				// throw new CodeEE("RANDの最大値に最小値以下の値(" + max.ToString() + ")が指定されました");
+			// throw new CodeEE("RANDの最大値に最小値以下の値(" + max.ToString() + ")が指定されました");
 			{
 				throw new CodeEE(string.Format(trerror.MaximumLowerThanMinimum.Text, Name, max));
 			}
@@ -221,17 +221,17 @@ internal sealed class PowerMethod : FunctionMethod
 		long y = slots.Int(exm, 1);
 		double pow = Math.Pow(x, y);
 		if (double.IsNaN(pow))
-			// throw new CodeEE("累乗結果が非数値です");
+		// throw new CodeEE("累乗結果が非数値です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(pow))
-			//throw new CodeEE("累乗結果が無限大です");
+		//throw new CodeEE("累乗結果が無限大です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
 		}
 		else if (pow is >= long.MaxValue or <= long.MinValue)
-			//throw new CodeEE("累乗結果(" + pow.ToString() + ")が64ビット符号付き整数の範囲外です");
+		//throw new CodeEE("累乗結果(" + pow.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, pow));
 		}
@@ -259,7 +259,7 @@ internal sealed class SqrtMethod : FunctionMethod
 	{
 		long ret = slots.Int(exm, 0);
 		if (ret < 0)
-			// throw new CodeEE("SQRT関数の引数に負の値が指定されました");
+		// throw new CodeEE("SQRT関数の引数に負の値が指定されました");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, ret));
 		}
@@ -287,7 +287,7 @@ internal sealed class CbrtMethod : FunctionMethod
 	{
 		long ret = slots.Int(exm, 0);
 		if (ret < 0)
-			// throw new CodeEE("CBRT関数の引数に負の値が指定されました");
+		// throw new CodeEE("CBRT関数の引数に負の値が指定されました");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, ret));
 		}
@@ -332,7 +332,7 @@ internal sealed class LogMethod : FunctionMethod
 	{
 		long ret = slots.Int(exm, 0);
 		if (ret <= 0)
-			// throw new CodeEE("対数関数の引数に0以下の値が指定されました");
+		// throw new CodeEE("対数関数の引数に0以下の値が指定されました");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsNotMoreThan0.Text, Name, 1, ret));
 		}
@@ -351,17 +351,17 @@ internal sealed class LogMethod : FunctionMethod
 		}
 
 		if (double.IsNaN(dret))
-			// throw new CodeEE("計算値が非数値です");
+		// throw new CodeEE("計算値が非数値です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(dret))
-			// throw new CodeEE("計算値が無限大です");
+		// throw new CodeEE("計算値が無限大です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
 		}
 		else if (dret is >= long.MaxValue or <= long.MinValue)
-			// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
+		// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
 		}
@@ -390,17 +390,17 @@ internal sealed class ExpMethod : FunctionMethod
 		long ret = slots.Int(exm, 0);
 		double dret = Math.Exp(ret);
 		if (double.IsNaN(dret))
-			// throw new CodeEE("計算値が非数値です");
+		// throw new CodeEE("計算値が非数値です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(dret))
-			// throw new CodeEE("計算値が無限大です");
+		// throw new CodeEE("計算値が無限大です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
 		}
 		else if (dret is >= long.MaxValue or <= long.MinValue)
-			// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
+		// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
 		}

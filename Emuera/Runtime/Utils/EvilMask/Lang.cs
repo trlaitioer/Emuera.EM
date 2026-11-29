@@ -55,7 +55,8 @@ internal sealed partial class Lang
 		[Managed]
 		public sealed class MainWindow
 		{
-			[Translate("ファイル(&F)")] [Managed]
+			[Translate("ファイル(&F)")]
+			[Managed]
 			public sealed class File
 			{
 				public static string Text => trClass[typeof(File)].Text;
@@ -71,7 +72,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString ReloadResource { get; } = new("リソースフォルダを読み直す(&R)");
 			}
 
-			[Translate("デバッグ(&D)")] [Managed]
+			[Translate("デバッグ(&D)")]
+			[Managed]
 			public sealed class Debug
 			{
 				public static string Text => trClass[typeof(Debug)].Text;
@@ -79,7 +81,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString UpdateDebugInfo { get; } = new("デバッグ情報の更新");
 			}
 
-			[Translate("ツール")] [Managed]
+			[Translate("ツール")]
+			[Managed]
 			public sealed class Tools
 			{
 				public static string Text => trClass[typeof(Tools)].Text;
@@ -87,14 +90,16 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString CopyToClipboard { get; } = new("クリップボードにコピー");
 			}
 
-			[Translate("ヘルプ(&H)")] [Managed]
+			[Translate("ヘルプ(&H)")]
+			[Managed]
 			public sealed class Help
 			{
 				public static string Text => trClass[typeof(Help)].Text;
 				[Managed] public static TranslatableString Config { get; } = new("設定(&C)");
 			}
 
-			[Translate("言語 (&L)")] [Managed]
+			[Translate("言語 (&L)")]
+			[Managed]
 			public sealed class Language
 			{
 				public static string Text => trClass[typeof(Language)].Text;
@@ -105,7 +110,8 @@ internal sealed partial class Lang
 			{
 				[Managed] public static TranslatableString KeyMacro { get; } = new("マクロ");
 
-				[Translate("マクログループ")] [Managed]
+				[Translate("マクログループ")]
+				[Managed]
 				public sealed class KeyMacroGroup
 				{
 					public static string Text => trClass[typeof(KeyMacroGroup)].Text;
@@ -135,18 +141,21 @@ internal sealed partial class Lang
 			[Managed] public static TranslatableString FileFilter { get; } = new("ERBファイル");
 		}
 
-		[Translate("ClipBoardDialog")] [Managed]
+		[Translate("ClipBoardDialog")]
+		[Managed]
 		public sealed class ClipBoardDialog
 		{
 			public static string Text => trClass[typeof(ClipBoardDialog)].Text;
 		}
 
-		[Translate("ConfigDialog")] [Managed]
+		[Translate("ConfigDialog")]
+		[Managed]
 		public sealed class ConfigDialog
 		{
 			public static string Text => trClass[typeof(ConfigDialog)].Text;
 
-			[Translate("環境")] [Managed]
+			[Translate("環境")]
+			[Managed]
 			public sealed class Environment
 			{
 				public static string Text => trClass[typeof(Environment)].Text;
@@ -164,7 +173,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString TextEditor { get; } = new("関連づけるテキストエディタ");
 				[Managed] public static TranslatableString Browse { get; } = new("選択");
 
-				[Translate("コマンドライン引数")] [Managed]
+				[Translate("コマンドライン引数")]
+				[Managed]
 				public sealed class TextEditorCommandline
 				{
 					public static string Text => trClass[typeof(TextEditorCommandline)].Text;
@@ -173,7 +183,8 @@ internal sealed partial class Lang
 			}
 
 
-			[Translate("表示")] [Managed]
+			[Translate("表示")]
+			[Managed]
 			public sealed class Display
 			{
 				public static string Text => trClass[typeof(Display)].Text;
@@ -185,7 +196,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString EmueraLang { get; } = new("Emuera表示言語");
 			}
 
-			[Translate("ウィンドウ")] [Managed]
+			[Translate("ウィンドウ")]
+			[Managed]
 			public sealed class Window
 			{
 				public static string Text => trClass[typeof(Window)].Text;
@@ -201,7 +213,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString LinesPerScroll { get; } = new("スクロールの行数");
 			}
 
-			[Translate("フォント")] [Managed]
+			[Translate("フォント")]
+			[Managed]
 			public sealed class Font
 			{
 				public static string Text => trClass[typeof(Font)].Text;
@@ -215,7 +228,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString LineHeight { get; } = new("一行の高さ");
 			}
 
-			[Translate("システム")] [Managed]
+			[Translate("システム")]
+			[Managed]
 			public sealed class System
 			{
 				public static string Text => trClass[typeof(System)].Text;
@@ -232,7 +246,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString ANSI { get; } = new("内部で使用する東アジア言語");
 			}
 
-			[Translate("システム2")] [Managed]
+			[Translate("システム2")]
+			[Managed]
 			public sealed class System2
 			{
 				public static string Text => trClass[typeof(System2)].Text;
@@ -246,12 +261,14 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString SaveLoadExt { get; } = new("LOADTEXTとSAVETEXTで使える拡張子");
 			}
 
-			[Translate("互換性")] [Managed]
+			[Translate("互換性")]
+			[Managed]
 			public sealed class Compatibility
 			{
 				public static string Text => trClass[typeof(Compatibility)].Text;
 
-				[Managed] public static TranslatableString Warning { get; } =
+				[Managed]
+				public static TranslatableString Warning { get; } =
 					new("※eramakerとEmueraで動作が違う、\nEmueraの過去のバージョンで動作したものが動作しない、\nなどの問題を解決するためのオプションです\n標準で問題ない場合は変更しないでください");
 
 				[Managed] public static TranslatableString ExecuteErrorLine { get; } = new("解釈不可能な行があっても実行する");
@@ -268,7 +285,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString EmueraStandard { get; } = new("Emuera標準仕様にする");
 			}
 
-			[Translate("解析")] [Managed]
+			[Translate("解析")]
+			[Managed]
 			public sealed class Debug
 			{
 				public static string Text => trClass[typeof(Debug)].Text;
@@ -276,7 +294,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString LoadingReport { get; } = new("ロード時にレポートを表示する");
 				[Managed] public static TranslatableString CheckDuplicateIdentifier { get; } = new("ERDの識別子とローカル変数の重複を確認する");
 
-				[Translate("ロード時に引数を解析する")] [Managed]
+				[Translate("ロード時に引数を解析する")]
+				[Managed]
 				public sealed class ReduceArgs
 				{
 					public static string Text => trClass[typeof(ReduceArgs)].Text;
@@ -285,7 +304,8 @@ internal sealed partial class Lang
 					[Managed] public static TranslatableString Always { get; } = new("常に行う");
 				}
 
-				[Translate("表示する最低警告レベル")] [Managed]
+				[Translate("表示する最低警告レベル")]
+				[Managed]
 				public sealed class WarnLevel
 				{
 					public static string Text => trClass[typeof(WarnLevel)].Text;
@@ -312,7 +332,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString DeveloperStandard { get; } = new("開発者向けの設定にする");
 			}
 
-			[Translate("クリップボード")] [Managed]
+			[Translate("クリップボード")]
+			[Managed]
 			public sealed class Clipboard
 			{
 				public static string Text => trClass[typeof(Clipboard)].Text;
@@ -334,7 +355,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString ScrollThrough { get; } = new("Ctrl+↑、Ctrl+↓、またはCtrl+マウスホイールで履歴をスクロールできます");
 			}
 
-			[Translate("Rikai")] [Managed]
+			[Translate("Rikai")]
+			[Managed]
 			public sealed class Rikai
 			{
 				public static string Text => trClass[typeof(Rikai)].Text;
@@ -345,7 +367,8 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString OtherEDICT1 { get; } = new("上記以外のEDICT1形式のファイルも使用可能です");
 			}
 
-			[Translate("DotNet")] [Managed]
+			[Translate("DotNet")]
+			[Managed]
 			public sealed class DotNet
 			{
 				public static string Text => trClass[typeof(DotNet)].Text;
@@ -361,7 +384,8 @@ internal sealed partial class Lang
 		}
 
 
-		[Translate("ConfigDialog")] [Managed]
+		[Translate("ConfigDialog")]
+		[Managed]
 		public sealed class DebugConfigDialog
 		{
 			public static string Text => trClass[typeof(DebugConfigDialog)].Text;
@@ -383,7 +407,8 @@ internal sealed partial class Lang
 			// Lang.UI.ConfigDialog.Window.GetWindowPos
 		}
 
-		[Translate("Emuera - デバッグウインドウ")] [Managed]
+		[Translate("Emuera - デバッグウインドウ")]
+		[Managed]
 		public sealed class DebugDialog
 		{
 			public static string Text => trClass[typeof(DebugDialog)].Text;
@@ -401,14 +426,16 @@ internal sealed partial class Lang
 				// use Lang.UI.DebugDialog.Close.Text
 			}
 
-			[Translate("設定(&C)")] [Managed]
+			[Translate("設定(&C)")]
+			[Managed]
 			public sealed class Setting
 			{
 				public static string Text => trClass[typeof(Setting)].Text;
 				[Managed] public static TranslatableString Config { get; } = new("コンフィグ(&C)");
 			}
 
-			[Translate("変数ウォッチ")] [Managed]
+			[Translate("変数ウォッチ")]
+			[Managed]
 			public sealed class VariableWatch
 			{
 				public static string Text => trClass[typeof(VariableWatch)].Text;
@@ -435,7 +462,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString InvalidSpecification { get; } = new("不正な指定です");
 		[Managed] public static TranslatableString DoesNotMatchCdflagElements { get; } = new("CDFLAGの要素数とCDFLAGNAME1及びCDFLAGNAME2の要素数が一致していません");
 
-		[Managed] public static TranslatableString TooManyCdflagElements { get; } =
+		[Managed]
+		public static TranslatableString TooManyCdflagElements { get; } =
 			new("CDFLAGの要素数が多すぎます（CDFLAGNAME1とCDFLAGNAME2の要素数の積が100万を超えています）");
 
 		[Managed] public static TranslatableString DuplicateErdKey { get; } = new("変数\"{0}\"の置き換え名前\"{1}\"の定義が重複しています。（ファイル1 - {2}）（ファイル2 - {3}）");
@@ -638,10 +666,12 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString InvalidConfigName { get; } = new("文字列\"{0}\"は適切なコンフィグ名ではありません");
 		[Managed] public static TranslatableString NotAllowGetConfigValue { get; } = new("コンフィグ文字列\"{0}\"の値の取得は許可されていません");
 
-		[Managed] public static TranslatableString UseArgVarInHasNotArgFunc { get; } =
+		[Managed]
+		public static TranslatableString UseArgVarInHasNotArgFunc { get; } =
 			new("関数宣言に引数変数\"{0}\"が使われていない関数中で\"{0}\"が使われています(関数の引数以外の用途に使うことは推奨されません。代わりに#DIMの使用を検討してください)");
 
-		[Managed] public static TranslatableString UseArgVarInSystemFunc { get; } =
+		[Managed]
+		public static TranslatableString UseArgVarInSystemFunc { get; } =
 			new("システム関数\"{0}\"中で\"{1}\"が使われています(関数の引数以外の用途に使うことは推奨されません。代わりに#DIMの使用を検討してください)");
 
 		[Managed] public static TranslatableString FailedOpenFile { get; } = new("{0}のオープンに失敗しました");
@@ -668,7 +698,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString InappropriatePalamJuelPalamname { get; } = new("PALAMとJUELとPALAMNAMEの要素数が不適切です");
 		[Managed] public static TranslatableString PalamnameSizeLessThanJuelSize { get; } = new("PALAMNAMEの要素数がJUELより少なくなっています（JUELに合わせます）");
 
-		[Managed] public static TranslatableString DuplicateCharaDefine1 { get; } =
+		[Managed]
+		public static TranslatableString DuplicateCharaDefine1 { get; } =
 			new("番号{0}のキャラが{1}回定義されています(SPキャラとして定義するには互換性オプション「SPキャラを使用する」をONにしてください)");
 
 		[Managed] public static TranslatableString DuplicateCharaDefine2 { get; } = new("番号{0}のキャラが{1}回定義されています");
@@ -931,7 +962,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString StartedPlusButNotIncrement { get; } = new("行が\'+\'から始まっていますが、インクリメントではありません");
 		[Managed] public static TranslatableString StartedMinusButNotDecrement { get; } = new("行が\'-\'から始まっていますが、デクリメントではありません");
 
-		[Managed] public static TranslatableString InvalidCharacterAfterInstruction1 { get; } =
+		[Managed]
+		public static TranslatableString InvalidCharacterAfterInstruction1 { get; } =
 			new("命令で行が始まっていますが、命令の直後に半角スペース・タブ以外の文字が来ています(この警告はシステムオプション「{0}」により無視できます)");
 
 		[Managed] public static TranslatableString InvalidCharacterAfterInstruction2 { get; } = new("命令で行が始まっていますが、命令の直後に半角スペース・タブ以外の文字が来ています");
@@ -946,7 +978,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString CanNotOmitArgWithMessage { get; } = new("\"@{0}\"の{1}番目の引数は省略できません(この警告は互換性オプション「{2}」により無視できます)");
 		[Managed] public static TranslatableString CanNotConvertStrToInt { get; } = new("\"@{0}\"の{1}番目の引数を文字列型から整数型に変換できません");
 
-		[Managed] public static TranslatableString CanNotConvertIntToStr { get; } =
+		[Managed]
+		public static TranslatableString CanNotConvertIntToStr { get; } =
 			new("\"@{0}\"の{1}番目の引数を整数型から文字列型に変換できません(この警告は互換性オプション「{2}」により無視できます)");
 
 		[Managed] public static TranslatableString CalltrainArgMoreThanSelectcom { get; } = new("CALLTRAIN命令の引数の値がSELECTCOMの要素数を超えています");
@@ -970,7 +1003,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString HasUnexpectedError { get; } = new("{0}予期しないエラーが発生しました:{1}");
 		[Managed] public static TranslatableString SkipdispInputError1 { get; } = new("表示スキップ中にデフォルト値を持たないINPUTに遭遇しました");
 
-		[Managed] public static TranslatableString SkipdispInputError2 { get; } =
+		[Managed]
+		public static TranslatableString SkipdispInputError2 { get; } =
 			new("INPUTに必要な処理をNOSKIP～ENDNOSKIPで囲むか、SKIPDISP 0～SKIPDISP 1で囲ってください");
 
 		[Managed] public static TranslatableString SkipdispInputError3 { get; } = new("無限ループに入る可能性が高いため実行を終了します");
@@ -980,7 +1014,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString SavedataArgIsNegative { get; } = new("SAVEDATAの引数に負の値({0})が指定されました");
 		[Managed] public static TranslatableString TooLargeSavedataArg { get; } = new("SAVEDATAの引数({0})が大きすぎます");
 
-		[Managed] public static TranslatableString SavetextContainNewLineCharacter { get; } =
+		[Managed]
+		public static TranslatableString SavetextContainNewLineCharacter { get; } =
 			new("SAVEDATAのセーブテキストに改行文字が与えられました（セーブデータが破損するため改行文字は使えません）");
 
 		[Managed] public static TranslatableString PowerResultNonNumeric { get; } = new("累乗結果が非数値です");
@@ -1149,14 +1184,16 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString NotFoundCorresponding { get; } = new("\'{0}\'が使われましたが対応する\'{1}\'が見つかりません");
 		[Managed] public static TranslatableString OoRSumArray { get; } = new("命令ARRAYSORTの第３引数({0})と第4変数({1})の和が配列\"{2}\"の範囲を超えています");
 
-		[Managed] public static TranslatableString CannotRecommendCallLocalVar { get; } =
+		[Managed]
+		public static TranslatableString CannotRecommendCallLocalVar { get; } =
 			new("コード中でローカル変数を@付きで呼ぶことは推奨されません(代わりに*.ERHファイルの利用を検討してください)");
 
 		[Managed] public static TranslatableString LabelNameMissing { get; } = new("ラベル名がありません");
 		[Managed] public static TranslatableString LabelContainsOtherThanUnderline { get; } = new("ラベル名\"{0}\"に\"_\"以外の記号が含まれています");
 		[Managed] public static TranslatableString LabelStartedHalfDigit { get; } = new("ラベル名\"{0}\"が半角数字から始まっています");
 
-		[Managed] public static TranslatableString LabelConflictReservedWord1 { get; } =
+		[Managed]
+		public static TranslatableString LabelConflictReservedWord1 { get; } =
 			new("関数名\"{0}\"はEmueraの予約語と衝突しています。Emuera専用構文の構文解析に支障をきたす恐れがあります");
 
 		[Managed] public static TranslatableString LabelConflictReservedWord2 { get; } = new("関数名\"{0}\"はEmueraの予約語です");
@@ -1210,7 +1247,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString IsNotInt { get; } = new("\"{0}\"が整数型ではありません");
 		[Managed] public static TranslatableString IsNotStr { get; } = new("\"{0}\"が文字列型ではありません");
 
-		[Managed] public static TranslatableString SPCharacterFeatureDisabled { get; } =
+		[Managed]
+		public static TranslatableString SPCharacterFeatureDisabled { get; } =
 			new("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 
 		[Managed] public static TranslatableString CharacterIndexOutOfRange { get; } = new("{0}関数: 第{1}引数({2})はキャラクタ位置の範囲外です");
@@ -1259,12 +1297,14 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString IsDefinedCsvVariable { get; } = new("変数名\"{0}\"は既にCSV変数の定義に使われており、予期せぬ配列参照を引き起こす場合があります");
 		[Managed] public static TranslatableString NothingButtonBinput { get; } = new("デフォルト値が無く、ボタンが一つも無い状態で{0}が行われました。全ての入力を受け付けなくなります");
 
-		[Managed] public static TranslatableString DoNotInstallWMP { get; } =
+		[Managed]
+		public static TranslatableString DoNotInstallWMP { get; } =
 			new("Windows Media Playerがインストールされていない可能性があります。正常に動作させるにはWindows Media Playerをインストールしてください");
 
 		[Managed] public static TranslatableString IsDefinedErdVariable { get; } = new("変数名\"{0}\"は既にERD変数\"{1}\"の定義に使われており、予期せぬ配列参照を引き起こす場合があります");
 
-		[Managed] public static TranslatableString CanNotParseStringToIntTooltipImg { get; } =
+		[Managed]
+		public static TranslatableString CanNotParseStringToIntTooltipImg { get; } =
 			new("\"{0}\"を数値型に変換できません（文字列型として使う場合はTOOLTIP_IMGをオフにしてください）");
 
 		[Managed] public static TranslatableString ImcompatibleSoundFile { get; } = new("非対応のサウンドファイルが指定されました");
@@ -1285,7 +1325,8 @@ internal sealed partial class Lang
 	public sealed class MessageBox
 	{
 		[Managed] public static TranslatableString ConfigError { get; } = new("設定のエラー");
-		[Managed] public static TranslatableString InvalidJsonConfig { get; } = new(
+		[Managed]
+		public static TranslatableString InvalidJsonConfig { get; } = new(
 			"JSON設定ファイル setting.json の形式が正しくありません。\n"
 			+ "ファイルを修正するか削除してからEmueraを再起動してください。\n"
 			+ "削除した場合は既定の設定で起動し、設定画面から変更できます。");

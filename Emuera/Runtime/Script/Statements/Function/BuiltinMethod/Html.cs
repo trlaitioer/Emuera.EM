@@ -48,7 +48,7 @@ internal sealed class HtmlGetPrintedStrMethod : FunctionMethod
 		}
 
 		if (lineNo < 0)
-			// throw new CodeEE("引数を0未満にできません");
+		// throw new CodeEE("引数を0未満にできません");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, lineNo));
 		}

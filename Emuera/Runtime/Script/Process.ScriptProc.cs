@@ -371,8 +371,8 @@ internal sealed partial class Process
 					AExpression term_i = intExpArg.TermList[i];
 					NoList[i] = term_i.GetIntValue(exm);
 					if (!(term_i is VariableTerm variableTerm) || (variableTerm.Identifier.Code != VariableCode.MASTER &&
-					                                               variableTerm.Identifier.Code != VariableCode.ASSI &&
-					                                               variableTerm.Identifier.Code != VariableCode.TARGET))
+																   variableTerm.Identifier.Code != VariableCode.ASSI &&
+																   variableTerm.Identifier.Code != VariableCode.TARGET))
 					{
 						if (NoList[i] < 0 || NoList[i] >= charaNum)
 						{
@@ -1022,7 +1022,7 @@ internal sealed partial class Process
 					}
 
 					if ((vars[0]!.IsArray1D && !vars[1]!.IsArray1D) || (vars[0]!.IsArray2D && !vars[1]!.IsArray2D) ||
-					    (vars[0]!.IsArray3D && !vars[1]!.IsArray3D))
+						(vars[0]!.IsArray3D && !vars[1]!.IsArray3D))
 					{
 						throw new CodeEE(trerror.DifferentArraycopyArgsDim.Text);
 					}
@@ -1208,7 +1208,7 @@ internal sealed partial class Process
 
 				state.JumpTo(func.JumpTo!);
 			}
-				break;
+			break;
 			case FunctionCode.TRYGOTOLIST:
 			{
 				LogicalLine? jumpto = null;
@@ -1235,7 +1235,7 @@ internal sealed partial class Process
 					state.JumpTo(jumpto);
 				}
 			}
-				break;
+			break;
 			case FunctionCode.CALLTRAIN:
 			{
 				ExpressionArgument intExpArg = (ExpressionArgument)func.BuiltArgument;
@@ -1260,8 +1260,10 @@ internal sealed partial class Process
 					//case SystemStateCode.Train_Begin://BEGIN TRAINから。
 					case SystemStateCode.Train_CallEventTrain: //@EVENTTRAINの呼び出し中。スキップ可能
 					case SystemStateCode.Train_CallShowStatus: //@SHOW_STATUSの呼び出し中
+
 					//case SystemStateCode.Train_CallComAbleXX://@COM_ABLExxの呼び出し中。
 					case SystemStateCode.Train_CallShowUserCom: //@SHOW_USERCOMの呼び出し中
+
 					//case SystemStateCode.Train_WaitInput://入力待ち状態。選択が実行可能ならEVENTCOMからCOMxx、そうでなければ@USERCOMにRESULTを渡す
 					//case SystemStateCode.Train_CallEventCom://@EVENTCOMの呼び出し中
 					//case SystemStateCode.Train_CallComXX://@COMxxの呼び出し中

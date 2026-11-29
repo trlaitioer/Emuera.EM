@@ -40,7 +40,7 @@ internal static partial class ArgumentParser
 				arg = line.Function.ArgBuilder.CreateArgument(line, GlobalStatic.EMediator);
 			}
 			else
-				// A null ArgBuilder means the identifier was built from an AInstruction, which carries the Instruction.
+			// A null ArgBuilder means the identifier was built from an AInstruction, which carries the Instruction.
 			{
 				arg = line.Function.Instruction!.CreateArgument(line, GlobalStatic.EMediator);
 			}

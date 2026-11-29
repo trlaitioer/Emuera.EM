@@ -178,7 +178,7 @@ internal sealed class GraphicsImage : AbstractImage
 			new();
 		//一部のフォントで描画がずれる問題修正
 		float emSize = (float)usingFont.Height * usingFont.FontFamily.GetEmHeight(usingFont.Style) /
-		               usingFont.FontFamily.GetLineSpacing(usingFont.Style);
+					   usingFont.FontFamily.GetLineSpacing(usingFont.Style);
 		gp.AddString(text, usingFont.FontFamily, (int)usingFont.Style, emSize, new Point(x, y), format);
 		g.SmoothingMode = SmoothingMode.AntiAlias;
 		if (brush != null)

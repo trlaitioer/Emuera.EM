@@ -67,10 +67,10 @@ internal static class Preload
 					{
 						string ext = x.Extension;
 						return ext.Equals(".csv", StringComparison.OrdinalIgnoreCase) ||
-						       ext.Equals(".erb", StringComparison.OrdinalIgnoreCase) ||
-						       ext.Equals(".erh", StringComparison.OrdinalIgnoreCase) ||
-						       ext.Equals(".erd", StringComparison.OrdinalIgnoreCase) ||
-						       ext.Equals(".als", StringComparison.OrdinalIgnoreCase);
+							   ext.Equals(".erb", StringComparison.OrdinalIgnoreCase) ||
+							   ext.Equals(".erh", StringComparison.OrdinalIgnoreCase) ||
+							   ext.Equals(".erd", StringComparison.OrdinalIgnoreCase) ||
+							   ext.Equals(".als", StringComparison.OrdinalIgnoreCase);
 					}).ForAll((childPath) =>
 					{
 						FileInfo key = childPath;

@@ -296,7 +296,7 @@ internal sealed class ConsoleImagePart : AConsoleDisplayNode
 		else
 		{
 			if (mode == TextDrawingMode.GRAPHICS)
-				// AltText is assigned unconditionally in the constructor
+			// AltText is assigned unconditionally in the constructor
 			{
 				GraphicsTextRenderer.Draw(graph, AltText!, Config.DefaultFont, Config.ForeColor, PointX, XsubPixel, pointY);
 			}

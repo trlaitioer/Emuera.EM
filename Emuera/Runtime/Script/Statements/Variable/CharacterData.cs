@@ -209,7 +209,7 @@ internal sealed class CharacterData : IDisposable
 	{
 		int[]? ret = null;
 		VariableCode type = code & (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ |
-		                            VariableCode.__ARRAY_3D__ | VariableCode.__INTEGER__ | VariableCode.__STRING__);
+									VariableCode.__ARRAY_3D__ | VariableCode.__INTEGER__ | VariableCode.__STRING__);
 		int i = (int)(code & VariableCode.__LOWERCASE__);
 		if (i >= 0xF0)
 		{
@@ -265,26 +265,26 @@ internal sealed class CharacterData : IDisposable
 		}
 
 		for (int i = 0; i < dataIntegerArray.Length; i++)
-		for (int j = 0; j < dataIntegerArray[i].Length; j++)
-		{
-			other.dataIntegerArray[i][j] = dataIntegerArray[i][j];
-		}
+			for (int j = 0; j < dataIntegerArray[i].Length; j++)
+			{
+				other.dataIntegerArray[i][j] = dataIntegerArray[i][j];
+			}
 
 		for (int i = 0; i < dataStringArray.Length; i++)
-		for (int j = 0; j < dataStringArray[i].Length; j++)
-		{
-			other.dataStringArray[i][j] = dataStringArray[i][j];
-		}
+			for (int j = 0; j < dataStringArray[i].Length; j++)
+			{
+				other.dataStringArray[i][j] = dataStringArray[i][j];
+			}
 
 		for (int i = 0; i < dataIntegerArray2D.Length; i++)
 		{
 			int length1 = dataIntegerArray2D[i].GetLength(0);
 			int length2 = dataIntegerArray2D[i].GetLength(1);
 			for (int j = 0; j < length1; j++)
-			for (int k = 0; k < length2; k++)
-			{
-				other.dataIntegerArray2D[i][j, k] = dataIntegerArray2D[i][j, k];
-			}
+				for (int k = 0; k < length2; k++)
+				{
+					other.dataIntegerArray2D[i][j, k] = dataIntegerArray2D[i][j, k];
+				}
 		}
 
 		for (int i = 0; i < dataStringArray2D.Length; i++)
@@ -292,10 +292,10 @@ internal sealed class CharacterData : IDisposable
 			int length1 = dataStringArray2D[i].GetLength(0);
 			int length2 = dataStringArray2D[i].GetLength(1);
 			for (int j = 0; j < length1; j++)
-			for (int k = 0; k < length2; k++)
-			{
-				other.dataStringArray2D[i][j, k] = dataStringArray2D[i][j, k];
-			}
+				for (int k = 0; k < length2; k++)
+				{
+					other.dataStringArray2D[i][j, k] = dataStringArray2D[i][j, k];
+				}
 		}
 
 		if (UserDefCVarDataList.Count > 0)
@@ -322,10 +322,10 @@ internal sealed class CharacterData : IDisposable
 						int length1 = ((string[,])UserDefCVarDataList[var.ArrayIndex]).GetLength(0);
 						int length2 = ((string[,])UserDefCVarDataList[var.ArrayIndex]).GetLength(1);
 						for (int i = 0; i < length1; i++)
-						for (int j = 0; j < length2; j++)
-						{
-							((string[,])other.UserDefCVarDataList[var.ArrayIndex])[i, j] = ((string[,])UserDefCVarDataList[var.ArrayIndex])[i, j];
-						}
+							for (int j = 0; j < length2; j++)
+							{
+								((string[,])other.UserDefCVarDataList[var.ArrayIndex])[i, j] = ((string[,])UserDefCVarDataList[var.ArrayIndex])[i, j];
+							}
 					}
 				}
 				else
@@ -343,10 +343,10 @@ internal sealed class CharacterData : IDisposable
 						int length1 = ((long[,])UserDefCVarDataList[var.ArrayIndex]).GetLength(0);
 						int length2 = ((long[,])UserDefCVarDataList[var.ArrayIndex]).GetLength(1);
 						for (int i = 0; i < length1; i++)
-						for (int j = 0; j < length2; j++)
-						{
-							((long[,])other.UserDefCVarDataList[var.ArrayIndex])[i, j] = ((long[,])UserDefCVarDataList[var.ArrayIndex])[i, j];
-						}
+							for (int j = 0; j < length2; j++)
+							{
+								((long[,])other.UserDefCVarDataList[var.ArrayIndex])[i, j] = ((long[,])UserDefCVarDataList[var.ArrayIndex])[i, j];
+							}
 					}
 				}
 			}
@@ -587,7 +587,7 @@ internal sealed class CharacterData : IDisposable
 
 			VariableCode code = var.Code;
 			VariableCode flag = code & (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ | VariableCode.__STRING__ |
-			                            VariableCode.__INTEGER__);
+										VariableCode.__INTEGER__);
 			int CodeInt = var.CodeInt;
 			switch (flag)
 			{
@@ -609,12 +609,12 @@ internal sealed class CharacterData : IDisposable
 				case VariableCode.__STRING__ | VariableCode.__ARRAY_2D__:
 					writer.WriteWithKey(code.ToString(), dataStringArray2D[CodeInt]);
 					break;
-				//case VariableCode.__INTEGER__ | VariableCode.__ARRAY_3D__:
-				//    writer.Write(code.ToString(), dataIntegerArray3D[CodeInt]);
-				//    break;
-				//case VariableCode.__STRING__ | VariableCode.__ARRAY_3D__:
-				//    writer.Write(code.ToString(), dataStringArray3D[CodeInt]);
-				//    break;
+					//case VariableCode.__INTEGER__ | VariableCode.__ARRAY_3D__:
+					//    writer.Write(code.ToString(), dataIntegerArray3D[CodeInt]);
+					//    break;
+					//case VariableCode.__STRING__ | VariableCode.__ARRAY_3D__:
+					//    writer.Write(code.ToString(), dataStringArray3D[CodeInt]);
+					//    break;
 			}
 		}
 
@@ -778,7 +778,7 @@ internal sealed class CharacterData : IDisposable
 			}
 		}
 
-		whilebreak: ;
+	whilebreak:;
 	}
 
 
@@ -840,10 +840,10 @@ internal sealed class CharacterData : IDisposable
 		int a1 = array.GetLength(0);
 		int a2 = array.GetLength(1);
 		for (int i = 0; i < a1; i++)
-		for (int j = 0; j < a2; j++)
-		{
-			array[i, j] = value;
-		}
+			for (int j = 0; j < a2; j++)
+			{
+				array[i, j] = value;
+			}
 	}
 
 	public void setValueAll2D(int varInt, string value)
@@ -852,10 +852,10 @@ internal sealed class CharacterData : IDisposable
 		int a1 = array.GetLength(0);
 		int a2 = array.GetLength(1);
 		for (int i = 0; i < a1; i++)
-		for (int j = 0; j < a2; j++)
-		{
-			array[i, j] = value;
-		}
+			for (int j = 0; j < a2; j++)
+			{
+				array[i, j] = value;
+			}
 	}
 
 	#region IDisposable メンバ

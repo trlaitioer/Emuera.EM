@@ -188,7 +188,7 @@ internal sealed class UserDefinedFunctionData
 			}
 		}
 
-		argend:
+	argend:
 		wc.ShiftNext();
 		if (!wc.EOL)
 		{
@@ -198,7 +198,7 @@ internal sealed class UserDefinedFunctionData
 		ret.ArgList = new UserDifinedFunctionDataArgType[argList.Count];
 		argList.CopyTo(ret.ArgList);
 		return ret;
-		argerr:
+	argerr:
 		if (!wc.EOL)
 		{
 			throw new CodeEE(string.Format(trerror.UnexpectedToken.Text, wc.Current), sc);

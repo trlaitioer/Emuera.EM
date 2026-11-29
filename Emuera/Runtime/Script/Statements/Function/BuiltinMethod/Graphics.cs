@@ -82,7 +82,6 @@ internal sealed class GraphicsStateMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -143,7 +142,6 @@ internal sealed class GraphicsStateStrMethod : FunctionMethod
 	public override string GetStrValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -184,7 +182,6 @@ internal sealed class GraphicsGetColorMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -226,7 +223,6 @@ internal sealed class GraphicsSetColorMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -267,7 +263,6 @@ internal sealed class GraphicsSetBrushMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -317,7 +312,6 @@ internal sealed class GraphicsSetFontMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -378,9 +372,9 @@ internal sealed class GraphicsSetFontMethod : FunctionMethod
 			return 0;
 		}
 
-		foundfont:
+	foundfont:
 
-		#endregion
+			#endregion
 
 		// g.GSetFont(styledFont);
 		g.GSetFont(styledFont, fs);
@@ -410,7 +404,6 @@ internal sealed class GraphicsSetPenMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -448,7 +441,6 @@ internal sealed class GraphicsSetDashStyleMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -512,7 +504,6 @@ internal sealed class GraphicsDrawStringMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -589,7 +580,6 @@ internal sealed class GraphicsGetTextSizeMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -727,7 +717,6 @@ internal sealed class GraphicsDrawGWithRotateMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1032,7 +1021,6 @@ internal sealed class GraphicsCreateMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1047,23 +1035,19 @@ internal sealed class GraphicsCreateMethod : FunctionMethod
 		int width = p.X;
 		int height = p.Y;
 		if (width <= 0) //{0}関数:GraphicsのWidthに0以下の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGWidth0, Name, width));
 		{
 			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Width", width));
 		}
 		else if (width > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのWidthに{2}以上の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGWidth1, Name, width, AbstractImage.MAX_IMAGESIZE));
 		{
 			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, width));
 		}
 
 		if (height <= 0) //{0}関数:GraphicsのHeightに0以下の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGHeight0, Name, height));
 		{
 			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Height", height));
 		}
 		else if (height > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのHeightに{2}以上の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGHeight1, Name, height, AbstractImage.MAX_IMAGESIZE));
 		{
 			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, height));
 		}
@@ -1094,7 +1078,6 @@ internal sealed class GraphicsCreateFromFileMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1184,7 +1167,6 @@ internal sealed class GraphicsDisposeMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1265,7 +1247,6 @@ internal sealed class SpriteCreateMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1300,7 +1281,6 @@ internal sealed class SpriteCreateMethod : FunctionMethod
 			//	throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodCIMGCreateOutOfRange0, Name));
 
 			if (!rect.IntersectsWith(new Rectangle(0, 0, g.Width, g.Height)))
-				// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodCIMGCreateOutOfRange0, Name));
 			{
 				throw new CodeEE(string.Format(trerror.ImgRefOutOfRange.Text, Name));
 			}
@@ -1416,7 +1396,6 @@ internal sealed class GraphicsClearMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1465,7 +1444,6 @@ internal sealed class GraphicsFillRectangleMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1565,7 +1543,6 @@ internal sealed class GraphicsDrawGMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1642,7 +1619,6 @@ internal sealed class GraphicsDrawGWithMaskMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1762,7 +1738,6 @@ internal sealed class GraphicsDrawSpriteMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1855,7 +1830,6 @@ internal sealed class SpriteAnimeCreateMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1875,23 +1849,19 @@ internal sealed class SpriteAnimeCreateMethod : FunctionMethod
 
 		Point pos = ReadPoint(Name, exm, slots, 1);
 		if (pos.X <= 0) //{0}関数:GraphicsのWidthに0以下の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGWidth0, Name, pos.X));
 		{
 			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Width", pos.X));
 		}
 		else if (pos.X > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのWidthに{2}以上の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGWidth1, Name, pos.X, AbstractImage.MAX_IMAGESIZE));
 		{
 			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, pos.X));
 		}
 
 		if (pos.Y <= 0) //{0}関数:GraphicsのHeightに0以下の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGHeight0, Name, pos.Y));
 		{
 			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Height", pos.Y));
 		}
 		else if (pos.Y > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのHeightに{2}以上の値({1})が指定されました
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGHeight1, Name, pos.Y, AbstractImage.MAX_IMAGESIZE));
 		{
 			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, pos.Y));
 		}
@@ -1923,7 +1893,6 @@ internal sealed class SpriteAnimeAddFrameMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -1953,7 +1922,7 @@ internal sealed class SpriteAnimeAddFrameMethod : FunctionMethod
 		Rectangle rect = ReadRectangle(Name, exm, slots, 2);
 		//四角形は正でなければならず、かつ親画像の外を指してはいけない
 		if (rect.Width <= 0 || rect.Height <= 0 ||
-		    rect.X < 0 || rect.X + rect.Width > g.Width || rect.Y < 0 || rect.Y + rect.Height > g.Height)
+			rect.X < 0 || rect.X + rect.Width > g.Width || rect.Y < 0 || rect.Y + rect.Height > g.Height)
 		{
 			return 0;
 		}
@@ -2104,7 +2073,6 @@ internal sealed class CBGSetGraphicsMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -2118,7 +2086,6 @@ internal sealed class CBGSetGraphicsMethod : FunctionMethod
 		Point p = ReadPoint(Name, exm, slots, 1);
 		long z64 = slots.Int(exm, 3);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, z64, 3 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
 		}
@@ -2149,7 +2116,6 @@ internal sealed class CBGSetBMapGMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -2198,7 +2164,6 @@ internal sealed class CBGSetCIMGMethod : FunctionMethod
 		Point p = ReadPoint(Name, exm, slots, 1);
 		long z64 = slots.Int(exm, 3);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, z64, 3 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
 		}
@@ -2269,7 +2234,6 @@ internal sealed class CBGSETButtonSpriteMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -2288,7 +2252,6 @@ internal sealed class CBGSETButtonSpriteMethod : FunctionMethod
 		Point p = ReadPoint(Name, exm, slots, 3);
 		long z64 = slots.Int(exm, 5);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, z64, 5 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 6, z64, int.MinValue, int.MaxValue, 0));
 		}
@@ -2482,7 +2445,6 @@ internal sealed class SetAnimeTimerMethod : FunctionMethod
 	{
 		long i64 = slots.Int(exm, 0);
 		if (i64 is < int.MinValue or > short.MaxValue)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, i64, 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 1, i64, int.MinValue, int.MaxValue));
 		}
@@ -2776,7 +2738,6 @@ internal sealed class GraphicsSaveMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}
@@ -2829,7 +2790,6 @@ internal sealed class GraphicsLoadMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGDIPLUSOnly, Name));
 		{
 			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
 		}

@@ -67,8 +67,8 @@ internal sealed class StrForm
 		}
 
 		if (funcnameTerm is FunctionMethodTerm fmt
-		    && ReferenceEquals(fmt.Method, formatCurlyBrace)
-		    && fmt.Slots.TermOrNull(0) is { IsInteger: true } operand)
+			&& ReferenceEquals(fmt.Method, formatCurlyBrace)
+			&& fmt.Slots.TermOrNull(0) is { IsInteger: true } operand)
 		{
 			return operand;
 		}

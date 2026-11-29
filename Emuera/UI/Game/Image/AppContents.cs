@@ -301,7 +301,7 @@ internal static class AppContents
 			}
 
 			if (!sccs || sizeValue[0] <= 0 || sizeValue[1] <= 0 || sizeValue[0] > AbstractImage.MAX_IMAGESIZE ||
-			    sizeValue[1] > AbstractImage.MAX_IMAGESIZE)
+				sizeValue[1] > AbstractImage.MAX_IMAGESIZE)
 			{
 				ParserMediator.Warn(trerror.InvalidAnimationSpriteSize.Text, sp, 1);
 				return null;

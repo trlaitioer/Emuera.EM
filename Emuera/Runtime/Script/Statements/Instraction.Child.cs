@@ -2716,7 +2716,7 @@ internal sealed partial class FunctionIdentifier
 					}
 				}
 
-				loopep:
+			loopep:
 				List<AConsoleDisplayNode> ep;
 				foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in exm.Console.EscapedParts)
 				{
@@ -2741,7 +2741,7 @@ internal sealed partial class FunctionIdentifier
 				}
 			}
 
-			loopend:
+		loopend:
 			if (count == 0)
 			{
 				if (arg.Def == null)
@@ -2833,7 +2833,7 @@ internal sealed partial class FunctionIdentifier
 					}
 				}
 
-				loopep:
+			loopep:
 				List<AConsoleDisplayNode> ep;
 				foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in exm.Console.EscapedParts)
 				{
@@ -2858,7 +2858,7 @@ internal sealed partial class FunctionIdentifier
 				}
 			}
 
-			loopend:
+		loopend:
 			if (count == 0)
 			{
 				if (arg.Def == null)
@@ -2941,7 +2941,7 @@ internal sealed partial class FunctionIdentifier
 					}
 				}
 
-				loopep:
+			loopep:
 				List<AConsoleDisplayNode> ep;
 				foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in exm.Console.EscapedParts)
 				{
@@ -2966,7 +2966,7 @@ internal sealed partial class FunctionIdentifier
 				}
 			}
 
-			loopend:
+		loopend:
 			if (count == 0)
 			{
 				if (arg.Def == null)
@@ -3058,7 +3058,7 @@ internal sealed partial class FunctionIdentifier
 					}
 				}
 
-				loopep:
+			loopep:
 				List<AConsoleDisplayNode> ep;
 				foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in exm.Console.EscapedParts)
 				{
@@ -3083,7 +3083,7 @@ internal sealed partial class FunctionIdentifier
 				}
 			}
 
-			loopend:
+		loopend:
 			if (count == 0)
 			{
 				if (arg.Def == null)
@@ -3755,7 +3755,7 @@ internal sealed partial class FunctionIdentifier
 		{
 			LogicalLine jumpto = func.NextLine;
 			if (jumpto == null || jumpto.NextLine == null ||
-			    jumpto is FunctionLabelLine || jumpto is NullLine)
+				jumpto is FunctionLabelLine || jumpto is NullLine)
 			{
 				ParserMediator.Warn(trerror.NothingAfterSif.Text, func, 2, true, false);
 				return;
@@ -3839,6 +3839,7 @@ internal sealed partial class FunctionIdentifier
 		public override void DoInstruction(ExpressionMediator exm, InstructionLine func, ProcessState state)
 		{
 			LogicalLine ifJumpto = func.JumpTo!; //ENDIF
+
 			//チェック済み
 			//if (func.IfCaseList == null)
 			//	throw new ExeEE("IFのIF-ELSEIFリストが適正に作成されていない");
@@ -3904,6 +3905,7 @@ internal sealed partial class FunctionIdentifier
 		public override void DoInstruction(ExpressionMediator exm, InstructionLine func, ProcessState state)
 		{
 			LogicalLine caseJumpto = func.JumpTo!; //ENDSELECT
+
 			// EXPRESSION_ArgumentBuilder keeps the non-nullable EXPRESSION wiring for this instruction's
 			// argument type, so an omitted expression never reaches here as null.
 			AExpression selectValue = ((ExpressionArgument)func.BuiltArgument).Term!;
@@ -3970,7 +3972,7 @@ internal sealed partial class FunctionIdentifier
 				}
 			}
 
-			casefound:
+		casefound:
 			state.JumpTo(caseJumpto);
 			//state.RunningLine = null;
 		}

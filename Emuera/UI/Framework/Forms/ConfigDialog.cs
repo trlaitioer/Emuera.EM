@@ -293,10 +293,10 @@ internal sealed partial class ConfigDialog : Form
 		foreach (FontFamily ff in new InstalledFontCollection().Families)
 		{
 			if (ff.IsStyleAvailable(FontStyle.Regular) &&
-			    ff.IsStyleAvailable(FontStyle.Bold) &&
-			    ff.IsStyleAvailable(FontStyle.Italic) &&
-			    ff.IsStyleAvailable(FontStyle.Strikeout) &&
-			    ff.IsStyleAvailable(FontStyle.Underline))
+				ff.IsStyleAvailable(FontStyle.Bold) &&
+				ff.IsStyleAvailable(FontStyle.Italic) &&
+				ff.IsStyleAvailable(FontStyle.Strikeout) &&
+				ff.IsStyleAvailable(FontStyle.Underline))
 			{
 				comboBox2.Items.Add(ff.Name);
 			}
@@ -941,10 +941,10 @@ internal sealed partial class ConfigDialog : Form
 		foreach (FontFamily ff in new InstalledFontCollection().Families)
 		{
 			if (ff.IsStyleAvailable(FontStyle.Regular) &&
-			    ff.IsStyleAvailable(FontStyle.Bold) &&
-			    ff.IsStyleAvailable(FontStyle.Italic) &&
-			    ff.IsStyleAvailable(FontStyle.Strikeout) &&
-			    ff.IsStyleAvailable(FontStyle.Underline))
+				ff.IsStyleAvailable(FontStyle.Bold) &&
+				ff.IsStyleAvailable(FontStyle.Italic) &&
+				ff.IsStyleAvailable(FontStyle.Strikeout) &&
+				ff.IsStyleAvailable(FontStyle.Underline))
 			{
 				comboBox2.Items.Add(ff.Name);
 			}
