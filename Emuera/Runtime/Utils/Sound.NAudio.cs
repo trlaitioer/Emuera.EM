@@ -6,13 +6,11 @@ using NAudio.Wave.SampleProviders;
 using NAudio.CoreAudioApi;
 using NAudio.Extras;
 using NAudio.Vorbis;
-using NAudio.CoreAudioApi.Interfaces;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
-internal class AudioDeviceTracker : IMMNotificationClient
+internal class AudioDeviceTracker
 {
-	private readonly SynchronizationContext syncContext;
 	private readonly MMDeviceEnumerator enumerator;
 	public MMDevice? Device { get; private set; }
 	public event EventHandler<MMDevice?>? DefaultDeviceChanged;
@@ -24,68 +22,26 @@ internal class AudioDeviceTracker : IMMNotificationClient
 			throw new Exception("SynchronizationContext.Current is null");
 		}
 
-		syncContext = SynchronizationContext.Current;
 		enumerator = new MMDeviceEnumerator();
-
-		if (enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Console))
-		{
-			Device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Console);
-		}
-		else
-		{
-			Device = null;
-		}
-
-		enumerator.RegisterEndpointNotificationCallback(this);
+		enumerator.TryGetDefaultAudioEndpoint(DataFlow.Render, Role.Console, out MMDevice? device);
+		Device = device;
+		enumerator.CreateNotificationClient().DefaultDeviceChanged += OnDefaultDeviceChanged;
 	}
 
-	~AudioDeviceTracker()
+	private void OnDefaultDeviceChanged(object? sender, DefaultDeviceChangedEventArgs args)
 	{
-		enumerator.UnregisterEndpointNotificationCallback(this);
-	}
-
-	public void OnDefaultDeviceChanged(DataFlow flow, Role role, string defaultDeviceId)
-	{
-		if (flow != DataFlow.Render || role != Role.Console)
+		if (args.Flow != DataFlow.Render || args.Role != Role.Console)
 		{
 			return;
 		}
 
-		syncContext.Post(DispatchDefaultDeviceChanged, defaultDeviceId);
-	}
-
-	private void DispatchDefaultDeviceChanged(object? defaultDeviceId)
-	{
-		if (Device?.ID != (string?)defaultDeviceId)
+		string? defaultDeviceId = args.DeviceId;
+		if (Device?.ID != defaultDeviceId)
 		{
-			if (defaultDeviceId == null)
-			{
-				Device = null;
-			}
-			else
-			{
-				Device = enumerator.GetDevice((string)defaultDeviceId);
-			}
-
-			EventHandler<MMDevice?>? handler = DefaultDeviceChanged;
-			if (handler != null)
-			{
-				handler(this, Device);
-			}
+			Device = defaultDeviceId == null ? null : enumerator.GetDevice(defaultDeviceId);
+			DefaultDeviceChanged?.Invoke(this, Device);
 		}
 	}
-
-	public void OnDeviceStateChanged(string deviceId, DeviceState newState)
-	{ }
-
-	public void OnDeviceAdded(string pwstrDeviceId)
-	{ }
-
-	public void OnDeviceRemoved(string deviceId)
-	{ }
-
-	public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
-	{ }
 }
 
 internal class DummyOut : IWavePlayer
@@ -187,7 +143,7 @@ internal class DummyOut : IWavePlayer
 					{
 						int count = Math.Min(buffer.Length, samplesRemaining);
 						count -= count % format.Channels;
-						int samplesRead = sampleProvider.Read(buffer, 0, count);
+						int samplesRead = sampleProvider.Read(buffer.AsSpan(0, count));
 						samplesRemaining -= samplesRead;
 						if (samplesRead == 0)
 						{
@@ -262,12 +218,17 @@ internal class RepeatStream : WaveStream
 
 	public override int Read(byte[] buffer, int offset, int count)
 	{
+		return Read(buffer.AsSpan(offset, count));
+	}
+
+	public override int Read(Span<byte> buffer)
+	{
 		int total_read = 0;
-		while (total_read < count)
+		while (total_read < buffer.Length)
 		{
-			int remaining = count - total_read;
-			int read = sourceStream.Read(buffer, offset + total_read, remaining);
-			if (read < remaining || sourceStream.Position >= sourceStream.Length)
+			Span<byte> remaining = buffer[total_read..];
+			int read = sourceStream.Read(remaining);
+			if (read < remaining.Length || sourceStream.Position >= sourceStream.Length)
 			{
 				if (remaining_count > 1)
 				{
@@ -377,9 +338,9 @@ internal class Sound : ISampleProvider
 	public volatile bool Playing;
 	public WaveFormat WaveFormat => volumeProvider.WaveFormat;
 
-	public int Read(float[] buffer, int offset, int count)
+	public int Read(Span<float> buffer)
 	{
-		return volumeProvider.Read(buffer, offset, count);
+		return volumeProvider.Read(buffer);
 	}
 
 	public void play(string filename, int repeat = 1)

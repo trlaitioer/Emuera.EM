@@ -13,6 +13,7 @@
  * IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+using System;
 using NAudio.Wave;
 
 namespace NAudio.Extras;
@@ -65,12 +66,17 @@ public class LoopStream : WaveStream
 	/// </summary>
 	public override int Read(byte[] buffer, int offset, int count)
 	{
+		return Read(buffer.AsSpan(offset, count));
+	}
+
+	public override int Read(Span<byte> buffer)
+	{
 		int read = 0;
-		while (read < count)
+		while (read < buffer.Length)
 		{
-			int required = count - read;
-			int readThisTime = sourceStream.Read(buffer, offset + read, required);
-			if (readThisTime < required)
+			Span<byte> remaining = buffer[read..];
+			int readThisTime = sourceStream.Read(remaining);
+			if (readThisTime < remaining.Length)
 			{
 				sourceStream.Position = 0;
 			}
