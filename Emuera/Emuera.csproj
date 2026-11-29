@@ -62,9 +62,6 @@
             </PropertyGroup>
             <ItemGroup>
               <Compile Remove="Runtime/Utils/Sound.WMP.cs" />
-              <PackageReference Include="NAudio.Core" Version="2.2.1" />
-              <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
-              <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
             </ItemGroup>
         </When>
         <Otherwise>
@@ -83,6 +80,13 @@
             </ItemGroup>
         </Otherwise>
     </Choose>
+
+    <!-- Include optional NuGet packages in Dependabot discovery without selecting the audio backend. -->
+    <ItemGroup Condition="$(Configuration.Contains('NAudio')) Or '$(DEPENDABOT)' == 'true'">
+        <PackageReference Include="NAudio.Core" Version="2.2.1" />
+        <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+        <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+    </ItemGroup>
 
     <ItemGroup>
       <Compile Remove="artifacts\**" />

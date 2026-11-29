@@ -19,3 +19,4 @@ updates:
         patterns:
           - "NAudio.Core"
           - "NAudio.Wasapi"
+          - "NAudio.Vorbis"
