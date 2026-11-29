@@ -23,10 +23,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
 
@@ -46,7 +46,7 @@ jobs:
         run: dotnet run --project Emuera.Tests/Emuera.Tests.csproj -c Debug-NAudio -p:Platform=x64
 
       - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@v3
 
       - name: Build WMP (Release x64)
         run: msbuild Emuera\Emuera.csproj /restore /t:Build /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal
