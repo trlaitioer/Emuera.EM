@@ -7,7 +7,6 @@ using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using System;
 using System.Collections.Generic;
 using System.CommandLine;
-using System.CommandLine.Parsing;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Globalization;
@@ -54,44 +53,12 @@ internal static class Program
 		CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 		CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 
-		RootCommand rootCommand = new("Emuera");
+		CommandLineArguments arguments = ParseCommandLine(args);
 
 		#region eee_カレントディレクトリー
 
-		Option<string> exeDirOption = new(
-			"--ExeDir",
-			"与えられたフォルダのEraを起動します"
-		);
-		exeDirOption.AddAlias("-exedir");
-		exeDirOption.AddAlias("-EXEDIR");
-		rootCommand.AddOption(exeDirOption);
-
-		Option<bool> debugModeOption = new(
-			"-Debug",
-			"デバッグモード"
-		);
-		debugModeOption.AddAlias("-debug");
-		debugModeOption.AddAlias("-DEBUG");
-		rootCommand.AddOption(debugModeOption);
-
-		Option<bool> genLangOption = new(
-			"-GenLang",
-			"言語ファイルテンプレ生成"
-		);
-		genLangOption.AddAlias("-genlang");
-		genLangOption.AddAlias("-GENLANG");
-		rootCommand.AddOption(genLangOption);
-
-		Argument<string[]> filesArg = new(
-			"解析するファイル"
-		)
-		{ Arity = ArgumentArity.ZeroOrMore };
-		rootCommand.AddArgument(filesArg);
-
-		ParseResult result = rootCommand.Parse(args);
-
 		//実行ディレクトリが引数で与えられない場合、カレントディレクトリーをゲームフォルダとする
-		string? exeDir = result.GetValueForOption(exeDirOption);
+		string? exeDir = arguments.ExeDir;
 		SetDirPaths(exeDir ?? Directory.GetCurrentDirectory());
 
 		#endregion
@@ -101,11 +68,9 @@ internal static class Program
 		ExeName = Path.GetFileNameWithoutExtension(AssemblyData.ExeName);
 
 
-		bool debugMode = result.GetValueForOption(debugModeOption);
-		DebugMode = debugMode;
+		DebugMode = arguments.DebugMode;
 
-		bool genLang = result.GetValueForOption(genLangOption);
-		if (genLang)
+		if (arguments.GenLang)
 		{
 			Lang.GenerateDefaultLangFile();
 		}
@@ -115,8 +80,7 @@ internal static class Program
 		List<string> otherArgs = [];
 
 		//引数の後ろにある他のフラグにマッチしなかった文字列を解析指定されたファイルとみなす
-		string[] fileArgs = result.GetValueForArgument(filesArg);
-		string[] analysisRequestPaths = fileArgs;
+		string[] analysisRequestPaths = arguments.Files;
 		if (analysisRequestPaths.Length > 0)
 		{
 			/*
@@ -355,6 +319,59 @@ internal static class Program
 			Application.Restart();
 		#endregion
 		*/
+	}
+
+	/// <summary>
+	/// Command line values the application starts from.
+	/// </summary>
+	internal readonly record struct CommandLineArguments(string? ExeDir, bool DebugMode, bool GenLang, string[] Files);
+
+	/// <summary>
+	/// Builds the command line and reads the values given on it. Options and aliases keep the spelling
+	/// older builds accepted, so existing launch scripts keep working.
+	/// </summary>
+	internal static CommandLineArguments ParseCommandLine(string[] args)
+	{
+		RootCommand rootCommand = new("Emuera");
+
+		Option<string> exeDirOption = new("--ExeDir")
+		{
+			Description = "与えられたフォルダのEraを起動します"
+		};
+		exeDirOption.Aliases.Add("-exedir");
+		exeDirOption.Aliases.Add("-EXEDIR");
+		rootCommand.Options.Add(exeDirOption);
+
+		Option<bool> debugModeOption = new("-Debug")
+		{
+			Description = "デバッグモード"
+		};
+		debugModeOption.Aliases.Add("-debug");
+		debugModeOption.Aliases.Add("-DEBUG");
+		rootCommand.Options.Add(debugModeOption);
+
+		Option<bool> genLangOption = new("-GenLang")
+		{
+			Description = "言語ファイルテンプレ生成"
+		};
+		genLangOption.Aliases.Add("-genlang");
+		genLangOption.Aliases.Add("-GENLANG");
+		rootCommand.Options.Add(genLangOption);
+
+		Argument<string[]> filesArg = new(
+			"解析するファイル"
+		)
+		{ Arity = ArgumentArity.ZeroOrMore };
+		rootCommand.Arguments.Add(filesArg);
+
+		ParseResult result = rootCommand.Parse(args);
+
+		return new(
+			result.GetValue(exeDirOption),
+			result.GetValue(debugModeOption),
+			result.GetValue(genLangOption),
+			result.GetValue(filesArg) ?? []
+		);
 	}
 
 	/// <summary>
