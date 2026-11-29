@@ -1,0 +1,21 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: nuget
+    directories:
+      - "/Emuera"
+      - "/Emuera.Tests"
+    target-branch: develop
+    schedule:
+      interval: weekly
+    groups:
+      naudio:
+        patterns:
+          - "NAudio.Core"
+          - "NAudio.Wasapi"
