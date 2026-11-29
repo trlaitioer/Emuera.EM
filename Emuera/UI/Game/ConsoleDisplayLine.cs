@@ -135,7 +135,6 @@ internal sealed class ConsoleDisplayLine
 			#region EE_div各要素の修正
 
 			movetoX = 0; // xOffsetをここに入らないで
-						 //movetoX = 0+xOffset;
 
 			#endregion
 		}
