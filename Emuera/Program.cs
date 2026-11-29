@@ -84,7 +84,8 @@ internal static class Program
 
 		Argument<string[]> filesArg = new(
 			"解析するファイル"
-		) { Arity = ArgumentArity.ZeroOrMore };
+		)
+		{ Arity = ArgumentArity.ZeroOrMore };
 		rootCommand.AddArgument(filesArg);
 
 		ParseResult result = rootCommand.Parse(args);

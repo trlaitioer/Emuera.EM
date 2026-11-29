@@ -58,11 +58,11 @@ internal static class FunctionMethodCreator
 	{
 		Type returnType = factory.ReturnType;
 		if (factory.GetParameters().Length != 0
-		    || returnType.IsAbstract
-		    || !typeof(FunctionMethod).IsAssignableFrom(returnType))
+			|| returnType.IsAbstract
+			|| !typeof(FunctionMethod).IsAssignableFrom(returnType))
 		{
 			throw new ExeEE($"[BuiltinMethod(\"{name}\")] {FactoryName(factory)} must be a parameterless "
-			                + "static method returning a concrete FunctionMethod subclass");
+							+ "static method returning a concrete FunctionMethod subclass");
 		}
 
 		try

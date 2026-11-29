@@ -13,7 +13,7 @@ internal sealed class VariableStrArgTerm : AExpression
 	// public VariableStrArgTerm(VariableCode code, IOperandTerm strTerm, int index)
 	public VariableStrArgTerm(VariableCode code, AExpression strTerm, int index, string varname)
 
-		#endregion
+	#endregion
 
 		: base(typeof(long))
 	{
@@ -45,7 +45,7 @@ internal sealed class VariableStrArgTerm : AExpression
 	{
 		if (dic == null)
 
-			#region EE_ERD
+		#region EE_ERD
 
 		{
 			exm.VEvaluator.Constant.TryGetKeywordDictionary(out dic, out errPos, parentCode, index, varname);
@@ -87,7 +87,7 @@ internal sealed class VariableStrArgTerm : AExpression
 	{
 		if (dic == null)
 
-			#region EE_ERD
+		#region EE_ERD
 
 		{
 			exm.VEvaluator.Constant.TryGetKeywordDictionary(out dic, out errPos, parentCode, index, null);

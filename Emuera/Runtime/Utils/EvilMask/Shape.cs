@@ -174,7 +174,7 @@ internal sealed class Shape
 					(cornerRect.Width * 2) - 1,
 					(cornerRect.Height * 2) - 1));
 				bool hasInnerEllipse = (border != null ? border[flipX ? Direction.Left : Direction.Right] : 0) < radius[corner]
-				                       && (border != null ? border[flipY ? Direction.Bottom : Direction.Top] : 0) < radius[corner];
+									   && (border != null ? border[flipY ? Direction.Bottom : Direction.Top] : 0) < radius[corner];
 				Rectangle innerEllipseRect = new(
 					flipX ? rect.X + rect.Width - radius[corner] : rect.X + (border != null ? border[Direction.Left] : 0),
 					flipY ? rect.Y + rect.Height - radius[corner] : rect.Y + (border != null ? border[Direction.Top] : 0),

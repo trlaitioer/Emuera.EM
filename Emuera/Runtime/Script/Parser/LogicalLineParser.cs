@@ -18,6 +18,7 @@ internal static class LogicalLineParser
 	{
 		st.ShiftNext(); //'#'を飛ばす
 		string token = LexicalAnalyzer.ReadSingleIdentifier(st); //#～自体にはマクロ非適用
+
 		//#行として不正な行でもAnalyzeに行って引っかかることがあるので、先に存在しない#～は弾いてしまう
 		if (string.IsNullOrEmpty(token))
 		{
@@ -152,7 +153,7 @@ internal static class LogicalLineParser
 
 					break;
 				case var s when s.Equals("FUNCTION", Config.Config.StringComparison) ||
-				                s.Equals("FUNCTIONS", Config.Config.StringComparison):
+								s.Equals("FUNCTIONS", Config.Config.StringComparison):
 					if (!string.IsNullOrEmpty(label.LabelName) && char.IsDigit(label.LabelName[0]))
 					{
 						ParserMediator.Warn(string.Format(trerror.CanNotDeclaredBeginNumberFunction.Text, token), position, 1);
@@ -164,7 +165,7 @@ internal static class LogicalLineParser
 					if (label.IsMethod)
 					{
 						if ((label.MethodType == typeof(long) && token.SequenceEqual("FUNCTION")) ||
-						    (label.MethodType == typeof(string) && token.SequenceEqual("FUNCTIONS")))
+							(label.MethodType == typeof(string) && token.SequenceEqual("FUNCTIONS")))
 						{
 							ParserMediator.Warn(string.Format(trerror.AlreadySharpDeclared.Text, label.LabelName, token), position, 1);
 							return false;
@@ -225,7 +226,7 @@ internal static class LogicalLineParser
 
 					break;
 				case var s when s.Equals("LOCALSIZE", Config.Config.StringComparison) ||
-				                s.Equals("LOCALSSIZE", Config.Config.StringComparison):
+								s.Equals("LOCALSSIZE", Config.Config.StringComparison):
 				{
 					WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 					if (wc.EOL)
@@ -296,9 +297,9 @@ internal static class LogicalLineParser
 						label.LocalsLength = size;
 					}
 				}
-					break;
+				break;
 				case var s when s.Equals("DIM", Config.Config.StringComparison) ||
-				                s.Equals("DIMS", Config.Config.StringComparison):
+								s.Equals("DIMS", Config.Config.StringComparison):
 				{
 					WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 

@@ -667,8 +667,8 @@ internal sealed partial class EmueraConsole : IDisposable
 			DialogResult result = MessageBox.Show(trmb.ForceQuitAndRestart.Text,
 				"FORCE_QUIT_AND_RESTART",
 				MessageBoxButtons.YesNo
-				//System.Windows.MessageBoxIcon.None,
-				//System.Windows.MessageBoxDefaultButton.Button1
+			//System.Windows.MessageBoxIcon.None,
+			//System.Windows.MessageBoxDefaultButton.Button1
 			);
 			if (result == DialogResult.Yes)
 			{
@@ -1329,7 +1329,7 @@ internal sealed partial class EmueraConsole : IDisposable
 						}
 					}
 
-					loopepint:
+				loopepint:
 					foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in escapedParts)
 					{
 						ep = value.Value;
@@ -1353,7 +1353,7 @@ internal sealed partial class EmueraConsole : IDisposable
 					}
 
 					return false;
-					loopendint:
+				loopendint:
 					break;
 
 				#endregion
@@ -1398,7 +1398,7 @@ internal sealed partial class EmueraConsole : IDisposable
 						foreach (ConsoleButtonString button in line.Buttons)
 						{
 							if (button.Generation == lastButtonGeneration &&
-							    ((button.IsInteger && button.Input.ToString() == str) || button.Inputs == str))
+								((button.IsInteger && button.Input.ToString() == str) || button.Inputs == str))
 							{
 								process.InputString(str);
 								goto loopendstr;
@@ -1411,7 +1411,7 @@ internal sealed partial class EmueraConsole : IDisposable
 						}
 					}
 
-					loopepstr:
+				loopepstr:
 					foreach (KeyValuePair<int, List<AConsoleDisplayNode>> value in escapedParts)
 					{
 						ep = value.Value;
@@ -1436,7 +1436,7 @@ internal sealed partial class EmueraConsole : IDisposable
 					}
 
 					return false;
-					loopendstr:
+				loopendstr:
 					break;
 
 				#endregion
@@ -1572,9 +1572,9 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (IsWaitingPrimitive)
 
-			#region EE_INPUTMOUSEKEY拡張
+		#region EE_INPUTMOUSEKEY拡張
 
-			// InputMouseKey(3, (int)keycode, (int)keydata, 0, 0);
+		// InputMouseKey(3, (int)keycode, (int)keydata, 0, 0);
 		{
 			InputMouseKey(3, (int)keycode, (int)keydata, 0, 0, 0);
 		}
@@ -1680,7 +1680,7 @@ internal sealed partial class EmueraConsole : IDisposable
 				}
 
 				if (genericTimer.Enabled &&
-				    inputReq.InputType is InputType.AnyKey or InputType.EnterKey)
+					inputReq.InputType is InputType.AnyKey or InputType.EnterKey)
 				{
 					stopTimer();
 				}
@@ -2286,9 +2286,9 @@ internal sealed partial class EmueraConsole : IDisposable
 				{
 					// 普通のパーツを描画
 					for (int i = topLineNo;
-					     i <= bottomLineNo &&
-					     i < displayLineList.Count; //何処かで非同期にDisplayLineListを触ってるやつがいる気がする...
-					     i++)
+						 i <= bottomLineNo &&
+						 i < displayLineList.Count; //何処かで非同期にDisplayLineListを触ってるやつがいる気がする...
+						 i++)
 					{
 						ensureLineLayout(displayLineList[i]);
 						displayLineList[i].DrawTo(graph, pointY, isBackLog, true, Config.TextDrawingMode, scalePreview);
@@ -2432,8 +2432,8 @@ internal sealed partial class EmueraConsole : IDisposable
 					{
 						ConsoleButtonString? savedPointingString = pointingString;
 						if (window.ToolTip.InitialDelay != 0)
-							//	await Task.Delay(500);
-							//else
+						//	await Task.Delay(500);
+						//else
 						{
 							await Task.Delay(window.ToolTip.InitialDelay);
 						}
@@ -2563,7 +2563,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 
 		f = new Font(tooltip_fontname, tooltip_fontsize);
-		foundfont:
+	foundfont:
 		Size size = TextRenderer.MeasureText((sender as ToolTip)!.GetToolTip(e.AssociatedControl), f, new Size(int.MaxValue, int.MaxValue),
 			tooltip_format);
 		e.ToolTipSize = new Size(size.Width, size.Height);
@@ -2975,7 +2975,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (IsInProcess && !AlwaysRefresh)
 
-			#endregion
+		#endregion
 
 		{
 			goto end;
@@ -3058,7 +3058,7 @@ internal sealed partial class EmueraConsole : IDisposable
 								}
 
 								if (part.PointX <= pointX && part.PointX + part.Width >= pointX
-								                          && relPointY >= part.Top && relPointY <= part.Bottom)
+														  && relPointY >= part.Top && relPointY <= part.Bottom)
 								{
 									curLineY = LayoutCanvasHeight - (Config.LineHeight * (bottomLineNo - i + 1));
 									if (!firstPointngSelected)
@@ -3119,7 +3119,7 @@ internal sealed partial class EmueraConsole : IDisposable
 							}
 						}
 						else if (part.PointX <= pointX && part.PointX + part.Width >= pointX
-						                               && relPointY >= part.Top && relPointY <= part.Bottom)
+													   && relPointY >= part.Top && relPointY <= part.Bottom)
 						{
 							pointing = part.Parent;
 							// Parent is non-nullable; only the null state was lost by the conditional access above
@@ -3151,7 +3151,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		//	goto end;
 
 		//pointing = curLine.GetPointingButton(pointX);
-		breakfor:
+	breakfor:
 
 		#region EE_ボタン判定の改善
 
@@ -3202,7 +3202,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		#endregion
 
-		end:
+	end:
 		if (canSelect)
 		{
 			select = pointing;
@@ -3240,7 +3240,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 			goto rikaichan_not_found;
 
-			rikaichan_found:
+		rikaichan_found:
 			int xpos = point.X - css.PointX;
 			//rikaichan.laststr_css = pointing; //LATER: do I even need this?
 			//rikaichan.laststr = rikaichan.laststr_css.ToString();
@@ -3285,7 +3285,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			needRefresh = true;
 			goto rikaichan_end;
 
-			rikaichan_not_found:
+		rikaichan_not_found:
 			if (!rikaichan.hidden)
 			{
 				rikaichan.hidden = true;
@@ -3293,7 +3293,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			}
 		} //if rikaichan.enabled
 
-		rikaichan_end:
+	rikaichan_end:
 
 		#endregion
 
@@ -3412,7 +3412,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			return;
 		}
 
-		again:
+	again:
 
 		//GotoTitle
 		forceStopTimer();

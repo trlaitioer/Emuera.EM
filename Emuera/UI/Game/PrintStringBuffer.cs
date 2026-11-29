@@ -229,7 +229,7 @@ internal sealed class PrintStringBuffer
 			int divWidth = 0
 		)
 
-		#endregion
+	#endregion
 
 	{
 		if (buttonList.Count == 0)
@@ -610,7 +610,7 @@ internal sealed class PrintStringBuffer
 	// private static int getDivideIndex(ConsoleButtonString button, StringMeasure sm)
 	private static int getDivideIndex(ConsoleButtonString button, StringMeasure sm, int divWidth = 0)
 
-		#endregion
+	#endregion
 
 	{
 		AConsoleDisplayNode? divCss = null;
@@ -664,7 +664,7 @@ internal sealed class PrintStringBuffer
 	// private static int getDivideIndex(AConsoleDisplayNode part, StringMeasure sm)
 	private static int getDivideIndex(AConsoleDisplayNode part, StringMeasure sm, int divWidth)
 
-		#endregion
+	#endregion
 
 	{
 		if (!part.CanDivide)

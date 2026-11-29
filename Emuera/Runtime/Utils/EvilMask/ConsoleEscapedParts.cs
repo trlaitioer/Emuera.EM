@@ -147,8 +147,8 @@ internal sealed class ConsoleEscapedParts
 			int rowBottom = line + (int)Math.Floor((float)Math.Max(0, (int)row[ROW_BOTTOM] - 1) / lineHeight);
 			sbyte divType = (sbyte)row[ROW_DIVTYPE];
 			if ((divType & 2) == 0
-			    && !(rowTop <= bottom + 1 && rowBottom >= top
-			                              && (divType != 0 || top > line || line > bottom + 1)))
+				&& !(rowTop <= bottom + 1 && rowBottom >= top
+										  && (divType != 0 || top > line || line > bottom + 1)))
 			{
 				continue;
 			}

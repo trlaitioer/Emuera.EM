@@ -950,7 +950,7 @@ internal static partial class ArgumentParser
 			}
 
 			if (wc.Current is IdentifierWord id && (id.Code.Equals("FORWARD", Config.StringComparison)
-			                                        || id.Code.Equals("BACK", Config.StringComparison)))
+													|| id.Code.Equals("BACK", Config.StringComparison)))
 			{
 				if (id.Code.Equals("BACK", Config.StringComparison))
 				{
@@ -988,7 +988,7 @@ internal static partial class ArgumentParser
 				if (!wc.EOL)
 				{
 					if (wc.Current is IdentifierWord nextId && (nextId.Code.Equals("FORWARD", Config.StringComparison)
-					                                            || nextId.Code.Equals("BACK", Config.StringComparison)))
+																|| nextId.Code.Equals("BACK", Config.StringComparison)))
 					{
 						if (nextId.Code.Equals("BACK", Config.StringComparison))
 						{
@@ -1488,7 +1488,9 @@ internal static partial class ArgumentParser
 					{
 						ret = new SpSetArgument(varTerm, null)
 						{
-							IsConst = true, ConstInt = op == OperatorCode.Plus ? src.GetIntValue() : -src.GetIntValue(), AddConst = true
+							IsConst = true,
+							ConstInt = op == OperatorCode.Plus ? src.GetIntValue() : -src.GetIntValue(),
+							AddConst = true
 						};
 						return ret;
 					}
@@ -1508,6 +1510,7 @@ internal static partial class ArgumentParser
 					}
 
 					LexicalAnalyzer.SkipHalfSpace(st); //文字列の代入なら半角スペースだけを読み飛ばす
+
 					//eramakerは代入文では妙なTrim()をする。半端にしか再現できないがとりあえずtrim = true
 					StrFormWord sfwt = LexicalAnalyzer.AnalyseFormattedString(st, FormStrEndWith.EoL, true);
 					AExpression term = ExpressionParser.ToStrFormTerm(sfwt);
@@ -2583,7 +2586,7 @@ internal static partial class ArgumentParser
 				if (terms[0] is SingleTerm && terms[1] is SingleTerm && terms[2] is SingleTerm)
 				{
 					arg.ConstInt = (terms.Required(0).GetIntValue(exm) << 16) + (terms.Required(1).GetIntValue(exm) << 8) +
-					               terms.Required(2).GetIntValue(exm);
+								   terms.Required(2).GetIntValue(exm);
 					arg.IsConst = true;
 				}
 			}
@@ -3223,7 +3226,7 @@ internal static partial class ArgumentParser
 		private static bool CheckSameShape(InstructionLine line, VariableToken var1, VariableToken var2)
 		{
 			if ((var1.IsArray1D && !var2.IsArray1D) || (var1.IsArray2D && !var2.IsArray2D) ||
-			    (var1.IsArray3D && !var2.IsArray3D))
+				(var1.IsArray3D && !var2.IsArray3D))
 			{
 				warn(trerror.DifferentArraycopyArgsDim.Text, line, 2, false);
 				return false;

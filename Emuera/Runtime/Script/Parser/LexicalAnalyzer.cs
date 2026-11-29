@@ -933,7 +933,7 @@ internal static class LexicalAnalyzer
 
 					else if (st.CurrentEqualTo(";!;") || st.CurrentEqualTo(";^;"))
 
-						#endregion
+					#endregion
 
 					{
 						st.Jump(3);
@@ -1206,10 +1206,10 @@ internal static class LexicalAnalyzer
 							throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, st.Current));
 						}
 
-					{
-						st.Jump(2);
-						ret.Add(new StrFormWord(["", ""], [AnalyseYenAt(st)]));
-					}
+						{
+							st.Jump(2);
+							ret.Add(new StrFormWord(["", ""], [AnalyseYenAt(st)]));
+						}
 						break;
 					case '{':
 					case '$':
@@ -1370,7 +1370,7 @@ internal static class LexicalAnalyzer
 				args[i].Add(wc.Current);
 			}
 
-			exitwhile:
+		exitwhile:
 			if (args[i].Collection.Count == 0)
 			{
 				throw new CodeEE(string.Format(trerror.CanNotOmitMacroArg.Text, macro.Keyword));
@@ -1378,7 +1378,7 @@ internal static class LexicalAnalyzer
 		}
 
 		//引数部読み取りループ終端
-		exitfor:
+	exitfor:
 		symbol = wc.Current as SymbolWord;
 		if (symbol is not { Type: ')' })
 		{
@@ -1552,7 +1552,7 @@ internal static class LexicalAnalyzer
 			st.ShiftNext();
 		}
 
-		end:
+	end:
 		strs.Add(buffer.ToString());
 
 		string[] retStr = new string[strs.Count];

@@ -53,13 +53,13 @@ internal abstract class VariableToken
 			IsSavedata = true;
 		}
 		else if ((Code & VariableCode.__EXTENDED__) != VariableCode.__EXTENDED__
-		         && (Code & VariableCode.__CALC__) != VariableCode.__CALC__
-		         && (Code & VariableCode.__UNCHANGEABLE__) != VariableCode.__UNCHANGEABLE__
-		         && (Code & VariableCode.__LOCAL__) != VariableCode.__LOCAL__
-		         && !varName.StartsWith("NOTUSE_"))
+				 && (Code & VariableCode.__CALC__) != VariableCode.__CALC__
+				 && (Code & VariableCode.__UNCHANGEABLE__) != VariableCode.__UNCHANGEABLE__
+				 && (Code & VariableCode.__LOCAL__) != VariableCode.__LOCAL__
+				 && !varName.StartsWith("NOTUSE_"))
 		{
 			VariableCode flag = Code & (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ | VariableCode.__STRING__ |
-			                            VariableCode.__INTEGER__ | VariableCode.__CHARACTER_DATA__);
+										VariableCode.__INTEGER__ | VariableCode.__CHARACTER_DATA__);
 			switch (flag)
 			{
 				case VariableCode.__CHARACTER_DATA__ | VariableCode.__INTEGER__:
@@ -893,10 +893,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -991,11 +991,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				array[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						array[i, j, k] = value;
+					}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -2265,10 +2265,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -2348,11 +2348,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				array[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						array[i, j, k] = value;
+					}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -2521,10 +2521,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override object GetArray()
@@ -2600,11 +2600,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				array[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						array[i, j, k] = value;
+					}
 		}
 
 		public override object GetArray()
@@ -2747,10 +2747,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -2833,11 +2833,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				array[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						array[i, j, k] = value;
+					}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -3005,10 +3005,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override object GetArray()
@@ -3086,11 +3086,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				array[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						array[i, j, k] = value;
+					}
 		}
 
 		public override object GetArray()
@@ -3257,10 +3257,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				((long[,])array)[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					((long[,])array)[i, j] = value;
+				}
 		}
 
 
@@ -3331,11 +3331,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				((long[,,])array)[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						((long[,,])array)[i, j, k] = value;
+					}
 		}
 
 
@@ -3463,10 +3463,10 @@ internal sealed partial class VariableData
 			int a1 = array.GetLength(0);
 			int a2 = array.GetLength(1);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				((string[,])array)[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					((string[,])array)[i, j] = value;
+				}
 		}
 	}
 
@@ -3525,11 +3525,11 @@ internal sealed partial class VariableData
 			int a2 = array.GetLength(1);
 			int a3 = array.GetLength(2);
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			for (int k = 0; k < a3; k++)
-			{
-				((string[,,])array)[i, j, k] = value;
-			}
+				for (int j = 0; j < a2; j++)
+					for (int k = 0; k < a3; k++)
+					{
+						((string[,,])array)[i, j, k] = value;
+					}
 		}
 	}
 
@@ -3659,10 +3659,10 @@ internal sealed partial class VariableData
 			int a1 = sizes[0];
 			int a2 = sizes[1];
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 
 		public override long PlusValue(long value, long[] arguments)
@@ -3710,10 +3710,10 @@ internal sealed partial class VariableData
 			int a1 = sizes[0];
 			int a2 = sizes[1];
 			for (int i = 0; i < a1; i++)
-			for (int j = 0; j < a2; j++)
-			{
-				array[i, j] = value;
-			}
+				for (int j = 0; j < a2; j++)
+				{
+					array[i, j] = value;
+				}
 		}
 	}
 

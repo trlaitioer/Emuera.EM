@@ -100,7 +100,7 @@ internal sealed class SumArrayMethod : FunctionMethod
 		{
 			long charaNum = exm.VEvaluator.CHARANUM;
 			if (index1 >= charaNum || index1 < 0 || index2 > charaNum || index2 < 0)
-				// throw new CodeEE("SUMCARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + index1.ToString() + "～" + index2.ToString() + ")");
+			// throw new CodeEE("SUMCARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + index1.ToString() + "～" + index2.ToString() + ")");
 			{
 				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, index1, index2));
 			}
@@ -209,7 +209,7 @@ internal sealed class MatchMethod : FunctionMethod
 		{
 			long charaNum = exm.VEvaluator.CHARANUM;
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
-				// throw new CodeEE("CMATCH関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
+			// throw new CodeEE("CMATCH関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
 			{
 				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, start, end));
 			}
@@ -636,7 +636,7 @@ internal sealed class GetbitMethod : FunctionMethod
 		long n = slots.Int(exm, 0);
 		long m = slots.Int(exm, 1);
 		if (m is < 0 or > 63)
-			// throw new CodeEE("GETBIT関数の第２引数(" + m.ToString() + ")が範囲(０～６３)を超えています");
+		// throw new CodeEE("GETBIT関数の第２引数(" + m.ToString() + ")が範囲(０～６３)を超えています");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 2, m, 0, 63));
 		}
@@ -706,7 +706,7 @@ internal sealed class GetnumMethod : FunctionMethod
 		// if (exm.VEvaluator.Constant.TryKeywordToInteger(out int ret, varCode, key, -1))
 		if (exm.VEvaluator.Constant.TryKeywordToInteger(out int ret, varCode, key, -1, varname))
 
-			#endregion
+		#endregion
 
 		{
 			return ret;
@@ -772,7 +772,7 @@ internal sealed class GetnumBMethod : FunctionMethod
 		// if (exm.VEvaluator.Constant.TryKeywordToInteger(out int ret, var.Code, key, -1))
 		if (exm.VEvaluator.Constant.TryKeywordToInteger(out int ret, var.Code, key, -1, slots.Str(exm, 0)))
 
-			#endregion
+		#endregion
 
 		{
 			return ret;
@@ -1127,7 +1127,7 @@ internal sealed class InRangeArrayMethod : FunctionMethod
 		{
 			long charaNum = exm.VEvaluator.CHARANUM;
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
-				// throw new CodeEE("INRANGECARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
+			// throw new CodeEE("INRANGECARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
 			{
 				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, start, end));
 			}
@@ -1241,9 +1241,9 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 			{
 				if (string.IsNullOrEmpty(array[i]))
 
-					#region EM_私家版_ARRAYMSORT_文字列配列処理修正
+				#region EM_私家版_ARRAYMSORT_文字列配列処理修正
 
-					//return 0;
+				//return 0;
 				{
 					break;
 				}
@@ -1307,10 +1307,10 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					{
-						array[i, x] = clone[sortedArray[i], x];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+						{
+							array[i, x] = clone[sortedArray[i], x];
+						}
 				}
 				else
 				{
@@ -1322,10 +1322,10 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					{
-						array[i, x] = clone[sortedArray[i], x];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+						{
+							array[i, x] = clone[sortedArray[i], x];
+						}
 				}
 			}
 			else if (term.Identifier.IsArray3D)
@@ -1340,11 +1340,11 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					for (int y = 0; y < array.GetLength(2); y++)
-					{
-						array[i, x, y] = clone[sortedArray[i], x, y];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+							for (int y = 0; y < array.GetLength(2); y++)
+							{
+								array[i, x, y] = clone[sortedArray[i], x, y];
+							}
 				}
 				else
 				{
@@ -1356,11 +1356,11 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					for (int y = 0; y < array.GetLength(2); y++)
-					{
-						array[i, x, y] = clone[sortedArray[i], x, y];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+							for (int y = 0; y < array.GetLength(2); y++)
+							{
+								array[i, x, y] = clone[sortedArray[i], x, y];
+							}
 				}
 			}
 			// else { throw new ExeEE("異常な配列"); }

@@ -459,7 +459,7 @@ internal static class HtmlManager
 				}
 
 				bool hasTag = buttons[buttonCounter].IsButton || titleValue != null
-				                                              || buttons[buttonCounter].PointXisLocked;
+															  || buttons[buttonCounter].PointXisLocked;
 				if (hasTag)
 				{
 					if (buttons[buttonCounter].IsButton)
@@ -619,7 +619,7 @@ internal static class HtmlManager
 			List<ConsoleButtonString>? buttonsOutput
 		)
 
-		#endregion
+	#endregion
 
 	{
 		#region EM_私家版_HTML_PRINT拡張
@@ -745,21 +745,21 @@ internal static class HtmlManager
 								if (box.margin != null)
 								{
 									state.SubDivisionWidth -= MixedNum.ToPixel(box.margin[Direction.Left]) +
-									                          MixedNum.ToPixel(box.margin[Direction.Right]);
+															  MixedNum.ToPixel(box.margin[Direction.Right]);
 									// state.SubDivisionXOffset += MixedNum.ToPixel(box.margin[Direction.Left]);
 								}
 
 								if (box.border != null)
 								{
 									state.SubDivisionWidth -= MixedNum.ToPixel(box.border[Direction.Left]) +
-									                          MixedNum.ToPixel(box.border[Direction.Right]);
+															  MixedNum.ToPixel(box.border[Direction.Right]);
 									// state.SubDivisionXOffset += MixedNum.ToPixel(box.border[Direction.Left]);
 								}
 
 								if (box.padding != null)
 								{
 									state.SubDivisionWidth -= MixedNum.ToPixel(box.padding[Direction.Left]) +
-									                          MixedNum.ToPixel(box.padding[Direction.Right]);
+															  MixedNum.ToPixel(box.padding[Direction.Right]);
 									// state.SubDivisionXOffset += MixedNum.ToPixel(box.padding[Direction.Left]);
 								}
 							}
@@ -1063,7 +1063,7 @@ internal static class HtmlManager
 	private static string getStringStyleStartingTag(StringStyle style)
 	{
 		bool fontChanged = !((style.Fontname == null || style.Fontname == Config.FontName) && !style.ColorChanged &&
-		                     style.ButtonColor == Config.FocusColor);
+							 style.ButtonColor == Config.FocusColor);
 		if (!fontChanged && style.FontStyle == FontStyle.Regular)
 		{
 			return "";
@@ -1128,7 +1128,7 @@ internal static class HtmlManager
 	private static string getClosingStyleStartingTag(StringStyle style)
 	{
 		bool fontChanged = !((style.Fontname == null || style.Fontname == Config.FontName) && !style.ColorChanged &&
-		                     style.ButtonColor == Config.FocusColor);
+							 style.ButtonColor == Config.FocusColor);
 		if (!fontChanged && style.FontStyle == FontStyle.Regular)
 		{
 			return "";
@@ -1704,33 +1704,33 @@ internal static class HtmlManager
 								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
 							}
 
-						{
-							string[] tokens = attrValue.Split(',');
-							param = new MixedNum[tokens.Length];
-							for (int i = 0; i < tokens.Length; i++)
 							{
-								param[i] = new MixedNum();
-								tokens[i] = tokens[i].Trim();
-
-								if (tokens[i].EndsWith("px", StringComparison.OrdinalIgnoreCase))
+								string[] tokens = attrValue.Split(',');
+								param = new MixedNum[tokens.Length];
+								for (int i = 0; i < tokens.Length; i++)
 								{
-									if (!int.TryParse(tokens[i].AsSpan(0, tokens[i].Length - 2), out param[i].num))
+									param[i] = new MixedNum();
+									tokens[i] = tokens[i].Trim();
+
+									if (tokens[i].EndsWith("px", StringComparison.OrdinalIgnoreCase))
+									{
+										if (!int.TryParse(tokens[i].AsSpan(0, tokens[i].Length - 2), out param[i].num))
+										{
+											throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, word.Code));
+										}
+
+										param[i].isPx = true;
+									}
+									else if (!int.TryParse(tokens[i], out param[i].num))
 									{
 										throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, word.Code));
 									}
+									//if (!int.TryParse(tokens[i], out param[i]))
+									//	throw new CodeEE("<" + tag + ">タグの" + word.Code + "属性の属性値が数値として解釈できません");
+								}
 
-									param[i].isPx = true;
-								}
-								else if (!int.TryParse(tokens[i], out param[i].num))
-								{
-									throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, word.Code));
-								}
-								//if (!int.TryParse(tokens[i], out param[i]))
-								//	throw new CodeEE("<" + tag + ">タグの" + word.Code + "属性の属性値が数値として解釈できません");
+								break;
 							}
-
-							break;
-						}
 						default:
 							throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
@@ -2019,7 +2019,7 @@ internal static class HtmlManager
 		}
 
 
-		error:
+	error:
 		throw new CodeEE(string.Format(trerror.HtmlTagError.Text, st.RowString));
 	}
 

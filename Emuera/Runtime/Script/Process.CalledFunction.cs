@@ -112,7 +112,8 @@ internal sealed class CalledFunction
 		CalledFunction called = new(label)
 		{
 			//List<FunctionLabelLine> newLabelList = new List<FunctionLabelLine>();
-			Finished = false, eventLabelList = parent.LabelDictionary.GetEventLabels(label)
+			Finished = false,
+			eventLabelList = parent.LabelDictionary.GetEventLabels(label)
 		};
 		if (called.eventLabelList == null)
 		{
@@ -227,6 +228,7 @@ internal sealed class CalledFunction
 			else if (term == null) //引数が省略されたとき
 			{
 				term = func.Def![i]; //デフォルト値を代入
+
 				//1808beta001 デフォルト値がない場合はエラーにする
 				//一応逃がす
 				if (term == null && !Config.Config.CompatiFuncArgOptional)

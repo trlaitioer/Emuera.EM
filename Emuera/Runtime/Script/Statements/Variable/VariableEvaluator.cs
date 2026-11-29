@@ -915,7 +915,7 @@ internal sealed class VariableEvaluator : IDisposable
 		//    Buffer.BlockCopy(temp, 0, array, 0, 8 * start);
 
 		if (length > 0)
-			//Array.Copy(temp, sourceStart, array, destStart, length);
+		//Array.Copy(temp, sourceStart, array, destStart, length);
 		{
 			Buffer.BlockCopy(temp, sourceStart * 8, array, destStart * 8, length * 8);
 		}
@@ -1058,13 +1058,13 @@ internal sealed class VariableEvaluator : IDisposable
 			//    array[i] = 0;
 			//Array.Clear(array, 0, array.Length);
 			if (start > 0)
-				//Array.Copy(array, 0, temp, 0, start);
+			//Array.Copy(array, 0, temp, 0, start);
 			{
 				Buffer.BlockCopy(array, 0, temp, 0, start * 8);
 			}
 
 			if (start + num < array.Length)
-				//Array.Copy(array, (start + num), temp, start, (array.Length - (start + num)));
+			//Array.Copy(array, (start + num), temp, start, (array.Length - (start + num)));
 			{
 				Buffer.BlockCopy(array, (start + num) * 8, temp, start * 8, (array.Length - (start + num)) * 8);
 			}
@@ -1455,9 +1455,9 @@ internal sealed class VariableEvaluator : IDisposable
 				}
 
 				break;
-			//現状ここに来ることはないはず
-			//default:
-			//    throw new ExeEE("未定義の関数");
+				//現状ここに来ることはないはず
+				//default:
+				//    throw new ExeEE("未定義の関数");
 		}
 
 		return builder.ToString();
@@ -1560,7 +1560,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		CharacterTemplate? tmpl = constant.GetCharacterTemplateFromCsvNo(CsvNo);
 		if (tmpl == null)
-			//throw new CodeEE("定義していないキャラクタを作成しようとしました");
+		//throw new CodeEE("定義していないキャラクタを作成しようとしました");
 		{
 			tmpl = constant.GetPseudoChara();
 		}
@@ -2312,7 +2312,7 @@ internal sealed class VariableEvaluator : IDisposable
 			}
 		}
 
-		end:
+	end:
 		for (int i = 0; i < up.Length; i++)
 		{
 			up[i] = 0;

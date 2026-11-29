@@ -192,7 +192,7 @@ internal static class ButtonStringCreator
 
 		reduce();
 		return ret;
-		nonButton:
+	nonButton:
 		ret = [];
 		ButtonPrimitive singleButton = new() { Str = printString };
 		ret.Add(singleButton);
@@ -307,7 +307,7 @@ internal static class ButtonStringCreator
 
 		reduce();
 		return strs;
-		unanalyzable:
+	unanalyzable:
 		return null;
 	}
 }

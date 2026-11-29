@@ -20,12 +20,12 @@ internal static class BuiltinArgReaders
 	{
 		long target = slots.Int(exm, argNo);
 		if (target < 0) //funcname + "関数:GraphicsIDに負の値(" + target.ToString() + ")が指定されました"
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID0, Name, target));
+						// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID0, Name, target));
 		{
 			throw new CodeEE(string.Format(trerror.GIdIsNegative.Text, Name, target));
 		}
 		else if (target > int.MaxValue) //funcname + "関数:GraphicsIDの値(" + target.ToString() + ")が大きすぎます"
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID1, Name, target));
+										// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID1, Name, target));
 		{
 			throw new CodeEE(string.Format(trerror.GIdIsTooLarge.Text, Name, target));
 		}
@@ -39,12 +39,12 @@ internal static class BuiltinArgReaders
 	internal static GraphicsImage ReadGraphics(int target)
 	{
 		if (target < 0) //funcname + "関数:GraphicsIDに負の値(" + target.ToString() + ")が指定されました"
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID0, Name, target));
+						// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID0, Name, target));
 		{
 			throw new CodeEE(string.Format(trerror.GIdIsNegative.Text, "HTML_PRINT", target));
 		}
 		else if (target > int.MaxValue) //funcname + "関数:GraphicsIDの値(" + target.ToString() + ")が大きすぎます"
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID1, Name, target));
+										// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGraphicsID1, Name, target));
 		{
 			throw new CodeEE(string.Format(trerror.GIdIsTooLarge.Text, "HTML_PRINT", target));
 		}
@@ -59,7 +59,7 @@ internal static class BuiltinArgReaders
 	{
 		long c64 = slots.Int(exm, argNo);
 		if (c64 is < 0 or > 0xFFFFFFFF)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodColorARGB0, Name, c64));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodColorARGB0, Name, c64));
 		{
 			throw new CodeEE(string.Format(trerror.InvalidColorARGB.Text, Name, c64));
 		}
@@ -74,14 +74,14 @@ internal static class BuiltinArgReaders
 	{
 		long x64 = slots.Int(exm, argNo);
 		if (x64 is < int.MinValue or > int.MaxValue)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name,x64, argNo+1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name,x64, argNo+1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, argNo + 1, x64, int.MinValue, int.MaxValue));
 		}
 
 		long y64 = slots.Int(exm, argNo + 1);
 		if (y64 is < int.MinValue or > int.MaxValue)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name,y64, argNo+1+1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name,y64, argNo+1+1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, argNo + 2, y64, int.MinValue, int.MaxValue));
 		}
@@ -96,28 +96,28 @@ internal static class BuiltinArgReaders
 	{
 		long x64 = slots.Int(exm, argNo);
 		if (x64 is < int.MinValue or > int.MaxValue)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, x64, argNo + 1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, x64, argNo + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, argNo + 1, x64, int.MinValue, int.MaxValue));
 		}
 
 		long y64 = slots.Int(exm, argNo + 1);
 		if (y64 is < int.MinValue or > int.MaxValue)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, y64, argNo + 1 + 1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, y64, argNo + 1 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, argNo + 2, y64, int.MinValue, int.MaxValue));
 		}
 
 		long w64 = slots.Int(exm, argNo + 2);
 		if (w64 is < int.MinValue or > int.MaxValue or 0)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, w64, argNo + 2 + 1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, w64, argNo + 2 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, argNo + 3, w64, int.MinValue, int.MaxValue, 0));
 		}
 
 		long h64 = slots.Int(exm, argNo + 3);
 		if (h64 is < int.MinValue or > int.MaxValue or 0)
-			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, h64, argNo + 3 + 1));
+		// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodDefaultArgumentOutOfRange0, Name, h64, argNo + 3 + 1));
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, argNo + 4, h64, int.MinValue, int.MaxValue, 0));
 		}
@@ -153,7 +153,7 @@ internal static class BuiltinArgReaders
 			}
 
 			if (e1 < 0 || e2 < 0 || e1 + 5 > array.GetLength(0) || e2 + 5 > array.GetLength(1))
-				// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e1, e2));
+			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e1, e2));
 			{
 				throw new CodeEE(string.Format(trerror.InvalidColorMatrix.Text, Name, e1, e2));
 			}
@@ -185,13 +185,13 @@ internal static class BuiltinArgReaders
 			}
 
 			if (e1 < 0 || e1 >= array.GetLength(0))
-				// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e2, e3));
+			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e2, e3));
 			{
 				throw new CodeEE(string.Format(trerror.InvalidColorMatrix.Text, Name, e2, e3));
 			}
 
 			if (e2 < 0 || e3 < 0 || e2 + 5 > array.GetLength(1) || e3 + 5 > array.GetLength(2))
-				// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e2, e3));
+			// throw new CodeEE(string.Format(Properties.Resources.RuntimeErrMesMethodGColorMatrix0, Name, e2, e3));
 			{
 				throw new CodeEE(string.Format(trerror.InvalidColorMatrix.Text, Name, e2, e3));
 			}

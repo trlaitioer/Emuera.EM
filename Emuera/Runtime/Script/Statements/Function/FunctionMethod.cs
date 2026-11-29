@@ -437,7 +437,7 @@ internal abstract class FunctionMethod
 
 						// 引数が引用系
 						if (arguments[i] is VariableTerm varTerm &&
-						    !(varTerm.Identifier.IsCalc || (!rule.AllowConstRef && varTerm.Identifier.IsConst)))
+							!(varTerm.Identifier.IsCalc || (!rule.AllowConstRef && varTerm.Identifier.IsConst)))
 						{
 							// 変数の場合
 							switch (dims)
@@ -445,7 +445,7 @@ internal abstract class FunctionMethod
 								case 0: error = typeNotMatch; break;
 								case -1:
 									error = varTerm.Identifier is { IsArray1D: false, IsArray2D: false, IsArray3D: false } ||
-									        typeNotMatch; break;
+											typeNotMatch; break;
 								case 1: error = !varTerm.Identifier.IsArray1D || typeNotMatch; break;
 								case 2: error = !varTerm.Identifier.IsArray2D || typeNotMatch; break;
 								case 3: error = !varTerm.Identifier.IsArray3D || typeNotMatch; break;
@@ -538,7 +538,7 @@ internal abstract class FunctionMethod
 		else if (argumentTypeArray != null)
 		{
 			if (arguments.Count != argumentTypeArray.Length)
-				// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentNum0, name);
+			// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentNum0, name);
 			{
 				if (argumentTypeArray.Length > 0)
 				{
@@ -553,13 +553,13 @@ internal abstract class FunctionMethod
 			for (int i = 0; i < argumentTypeArray.Length; i++)
 			{
 				if (arguments[i] == null)
-					// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentNotNullable0, name, i + 1);
+				// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentNotNullable0, name, i + 1);
 				{
 					return string.Format(trerror.ArgCanNotBeNull.Text, name, i + 1);
 				}
 
 				if (argumentTypeArray[i] != arguments.Required(i).GetOperandType())
-					// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentType0, name, i + 1);
+				// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentType0, name, i + 1);
 				{
 					return argumentTypeArray[i] == typeof(string)
 						? string.Format(trerror.ArgIsNotStr.Text, name, i + 1)

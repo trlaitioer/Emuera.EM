@@ -228,8 +228,8 @@ internal sealed class VariableIdentifier
 			if ((code & VariableCode.__SAVE_EXTENDED__) == VariableCode.__SAVE_EXTENDED__)
 			{
 				VariableCode flag = code &
-				                    (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ |
-				                     VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__ | VariableCode.__INTEGER__);
+									(VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ |
+									 VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__ | VariableCode.__INTEGER__);
 				if (!extSaveListDic.TryGetValue(flag, out List<VariableCode>? value))
 				{
 					value = [];
@@ -244,8 +244,8 @@ internal sealed class VariableIdentifier
 	public static List<VariableCode> GetExtSaveList(VariableCode flag)
 	{
 		VariableCode gFlag = flag &
-		                     (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ | VariableCode.__CHARACTER_DATA__ |
-		                      VariableCode.__STRING__ | VariableCode.__INTEGER__);
+							 (VariableCode.__ARRAY_1D__ | VariableCode.__ARRAY_2D__ | VariableCode.__ARRAY_3D__ | VariableCode.__CHARACTER_DATA__ |
+							  VariableCode.__STRING__ | VariableCode.__INTEGER__);
 		if (!extSaveListDic.TryGetValue(gFlag, out List<VariableCode>? value))
 		{
 			return [];

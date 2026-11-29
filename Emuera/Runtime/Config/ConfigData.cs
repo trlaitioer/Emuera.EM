@@ -314,7 +314,7 @@ internal sealed class ConfigData
 		foreach (AConfigItem item in configArray)
 		{
 			if (item != null)
-				// ret.Add(item.Code, item.Text);
+			// ret.Add(item.Code, item.Text);
 			{
 				ret.Add(item.Code, $"{item.Text}/{item.EngText}");
 			}
@@ -463,7 +463,7 @@ internal sealed class ConfigData
 				Color color = item.GetValue<Color>();
 				term = new SingleLongTerm((color.R << 16) | (color.G << 8) | color.B);
 			}
-				break;
+			break;
 
 			//<Int64>
 			case ConfigCode.pbandDef: // "PBANDの初期値"
@@ -582,7 +582,7 @@ internal sealed class ConfigData
 			using StreamWriter writer = new(ConfigPath.FullName, false, Config.Encode);
 			foreach (var item in configArray)
 
-				#endregion
+			#endregion
 
 			{
 				if (item == null)
@@ -854,7 +854,7 @@ internal sealed class ConfigData
 			// for (int i = 0; i < debugArray.Length; i++)
 			foreach (var item in debugArray)
 
-				#endregion
+			#endregion
 
 			{
 				if (item == null)
@@ -925,7 +925,7 @@ internal sealed class ConfigData
 
 		Config.SetDebugConfig(this);
 		return true;
-		err:
+	err:
 		Config.SetDebugConfig(this);
 		return false;
 	}

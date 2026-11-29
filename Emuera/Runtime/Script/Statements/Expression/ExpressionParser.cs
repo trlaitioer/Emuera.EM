@@ -296,7 +296,7 @@ internal static class ExpressionParser
 	//private static IOperandTerm reduceIdentifier(WordCollection wc, string idStr, VariableCode varCode)
 	private static AExpression reduceIdentifier(WordCollection wc, string idStr, VariableCode varCode, VariableToken? varId = null)
 
-		#endregion
+	#endregion
 
 	{
 		wc.ShiftNext();
@@ -509,7 +509,7 @@ internal static class ExpressionParser
 			VariableToken? varId = null
 		)
 
-		#endregion
+	#endregion
 
 	{
 		TermStack stack = new();
@@ -557,7 +557,7 @@ internal static class ExpressionParser
 					#region EM_私家版_HTMLパラメータ拡張
 
 					if ((endWith & TermEndWith.KeyWordPx) == TermEndWith.KeyWordPx && idStr.Equals("px", StringComparison.OrdinalIgnoreCase) &&
-					    wc.Next.Type is ',' or '\0')
+						wc.Next.Type is ',' or '\0')
 					{
 						return end(stack, ternaryCount);
 					}

@@ -66,7 +66,7 @@ internal sealed class VarsizeMethod : FunctionMethod
 	{
 		VariableToken? var = GlobalStatic.IdentifierDictionary.GetVariableToken(slots.Str(exm, 0), null, true);
 		if (var == null)
-			// throw new CodeEE("VARSIZEの1番目の引数(\"" + arguments[0].GetStrValue(exm) + "\")が変数名ではありません");
+		// throw new CodeEE("VARSIZEの1番目の引数(\"" + arguments[0].GetStrValue(exm) + "\")が変数名ではありません");
 		{
 			throw new CodeEE(string.Format(trerror.NotVariableName.Text, Name, 1, slots.Str(exm, 0)));
 		}
@@ -148,7 +148,7 @@ internal sealed class CheckfontMethod : FunctionMethod
 			}
 		}
 
-		#endregion
+			#endregion
 
 		return isInstalled;
 	}
@@ -176,12 +176,12 @@ internal sealed class CheckdataMethod : FunctionMethod
 	{
 		long target = slots.Int(exm, 0);
 		if (target < 0)
-			// throw new CodeEE(Name + "の引数に負の値(" + target.ToString() + ")が指定されました");
+		// throw new CodeEE(Name + "の引数に負の値(" + target.ToString() + ")が指定されました");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, target));
 		}
 		else if (target > int.MaxValue)
-			// throw new CodeEE(Name + "の引数(" + target.ToString() + ")が大きすぎます");
+		// throw new CodeEE(Name + "の引数(" + target.ToString() + ")が大きすぎます");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsTooLarge.Text, Name, 1, target));
 		}
@@ -332,13 +332,13 @@ internal sealed class MesSkipMethod : FunctionMethod
 		// No rule table: this class checks for itself, so the slot view it resolves carries no roles.
 		matchedIdx = -1;
 		if (arguments.Count > 0)
-			// return name + "関数の引数が多すぎます";
+		// return name + "関数の引数が多すぎます";
 		{
 			return string.Format(trerror.TooManyFuncArgs.Text, name);
 		}
 
 		if (warn)
-			// ParserMediator.Warn("関数MOUSESKIP()は推奨されません。代わりに関数MESSKIP()を使用してください", GlobalStatic.Process.GetScaningLine(), 1, false, false, null);
+		// ParserMediator.Warn("関数MOUSESKIP()は推奨されません。代わりに関数MESSKIP()を使用してください", GlobalStatic.Process.GetScaningLine(), 1, false, false, null);
 		{
 			// The checker runs from the parser (ArgumentBuilder/IdentifierDictionary), where the loader has
 			// registered the line being scanned, so GetScaningLine names the line the warning belongs to.
@@ -606,7 +606,7 @@ internal sealed class ColorFromNameMethod : FunctionMethod
 		else
 		{
 			if (colorName.Equals("transparent", StringComparison.OrdinalIgnoreCase))
-				// throw new CodeEE("無色透明(Transparent)は色として指定できません");
+			// throw new CodeEE("無色透明(Transparent)は色として指定できません");
 			{
 				throw new CodeEE(trerror.TransparentUnsupported.Text);
 			}
@@ -638,21 +638,21 @@ internal sealed class ColorFromRGBMethod : FunctionMethod
 	{
 		long r = slots.Int(exm, 0);
 		if (r is < 0 or > 255)
-			// throw new CodeEE("第１引数が0から255の範囲外です");
+		// throw new CodeEE("第１引数が0から255の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 1, r, 0, 255));
 		}
 
 		long g = slots.Int(exm, 1);
 		if (g is < 0 or > 255)
-			// throw new CodeEE("第２引数が0から255の範囲外です");
+		// throw new CodeEE("第２引数が0から255の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 2, g, 0, 255));
 		}
 
 		long b = slots.Int(exm, 2);
 		if (b is < 0 or > 255)
-			// throw new CodeEE("第３引数が0から255の範囲外です");
+		// throw new CodeEE("第３引数が0から255の範囲外です");
 		{
 			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 3, b, 0, 255));
 		}

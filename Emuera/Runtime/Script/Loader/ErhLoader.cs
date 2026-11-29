@@ -125,12 +125,12 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 						analyzeSharpDefine(st, position);
 						break;
 					case var _ when sharpID.Equals("FUNCTION", Config.Config.StringComparison) ||
-					                sharpID.Equals("FUNCTIONS", Config.Config.StringComparison):
+									sharpID.Equals("FUNCTIONS", Config.Config.StringComparison):
 						analyzeSharpFunction(st, position, sharpID is "FUNCTIONS");
 						break;
 					case var _ when sharpID.Equals("DIM", Config.Config.StringComparison) ||
-					                sharpID.Equals("DIMS", Config.Config.StringComparison):
-						//1822 #DIMは保留しておいて後でまとめてやる
+									sharpID.Equals("DIMS", Config.Config.StringComparison):
+					//1822 #DIMは保留しておいて後でまとめてやる
 					{
 						WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 						dimlines.Enqueue(new DimLineWC(wc, sharpID is "DIMS", false, position));
@@ -191,6 +191,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 		}
 
 		bool hasArg = st.Current == '('; //引数を指定する場合には直後に(が続いていなければならない。ホワイトスペースも禁止。
+
 		//1808a3 代入演算子許可（関数宣言用）
 		WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 		if (wc.EOL)

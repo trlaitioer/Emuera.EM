@@ -699,10 +699,10 @@ internal sealed partial class VariableData : IDisposable
 			int length0 = array2D.GetLength(0);
 			int length1 = array2D.GetLength(1);
 			for (int x = 0; x < length0; x++)
-			for (int y = 0; y < length1; y++)
-			{
-				array2D[x, y] = 0;
-			}
+				for (int y = 0; y < length1; y++)
+				{
+					array2D[x, y] = 0;
+				}
 		}
 
 		for (int i = 0; i < dataStringArray2D.Length; i++)
@@ -711,10 +711,10 @@ internal sealed partial class VariableData : IDisposable
 			int length0 = array2D.GetLength(0);
 			int length1 = array2D.GetLength(1);
 			for (int x = 0; x < length0; x++)
-			for (int y = 0; y < length1; y++)
-			{
-				array2D[x, y] = null;
-			}
+				for (int y = 0; y < length1; y++)
+				{
+					array2D[x, y] = null;
+				}
 		}
 
 		for (int i = 0; i < dataIntegerArray3D.Length; i++)
@@ -724,11 +724,11 @@ internal sealed partial class VariableData : IDisposable
 			int length1 = array3D.GetLength(1);
 			int length2 = array3D.GetLength(2);
 			for (int x = 0; x < length0; x++)
-			for (int y = 0; y < length1; y++)
-			for (int z = 0; z < length2; z++)
-			{
-				array3D[x, y, z] = 0;
-			}
+				for (int y = 0; y < length1; y++)
+					for (int z = 0; z < length2; z++)
+					{
+						array3D[x, y, z] = 0;
+					}
 		}
 
 		for (int i = 0; i < dataStringArray3D.Length; i++)
@@ -738,11 +738,11 @@ internal sealed partial class VariableData : IDisposable
 			int length1 = array3D.GetLength(1);
 			int length2 = array3D.GetLength(2);
 			for (int x = 0; x < length0; x++)
-			for (int y = 0; y < length1; y++)
-			for (int z = 0; z < length2; z++)
-			{
-				array3D[x, y, z] = null;
-			}
+				for (int y = 0; y < length1; y++)
+					for (int z = 0; z < length2; z++)
+					{
+						array3D[x, y, z] = null;
+					}
 		}
 
 		long[] palamlv = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.PALAMLV];

@@ -299,7 +299,7 @@ internal sealed partial class Process
 			//vEvaluator.AddCharacter(0, false);
 			vEvaluator.AddCharacterFromCsvNo(0);
 			if (gamebase.DefaultCharacter > 0)
-				//vEvaluator.AddCharacter(gamebase.DefaultCharacter, false);
+			//vEvaluator.AddCharacter(gamebase.DefaultCharacter, false);
 			{
 				vEvaluator.AddCharacterFromCsvNo(gamebase.DefaultCharacter);
 			}

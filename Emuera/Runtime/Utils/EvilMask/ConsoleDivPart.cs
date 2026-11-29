@@ -243,7 +243,7 @@ internal class ConsoleDivPart : AConsoleDisplayNode
 						}
 
 						if (part.PointX <= pointX && part.PointX + part.Width >= pointX
-						                          && relPointY + part.Top <= pointY && relPointY + part.Bottom >= pointY)
+												  && relPointY + part.Top <= pointY && relPointY + part.Bottom >= pointY)
 						{
 							pointing = button;
 							if (pointing.IsButton)

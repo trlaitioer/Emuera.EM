@@ -54,7 +54,7 @@ internal partial class Rikaichan
 		}
 
 		if (!TryResolveRikaiFile(Config.RikaiFilename, out GamePath? rikaiFile)
-		    || !File.Exists(rikaiFile.FullName))
+			|| !File.Exists(rikaiFile.FullName))
 		{
 			MessageBox.Show($"{Config.RikaiFilename} not found inside the game directory, rikaichan can't work without that");
 			// You need jmdict in edict format, not edict2 or xml, just edict. For now.
@@ -491,10 +491,10 @@ internal partial class Rikaichan
 		int curprev = cur = (start + end) / 2;
 		goto search_to_right;
 
-		search_again:
+	search_again:
 		curprev = cur = (start + end) / 2;
 
-		search_to_right:
+	search_to_right:
 		if (cur >= end)
 		{
 			cur = curprev;
@@ -529,7 +529,7 @@ internal partial class Rikaichan
 
 		goto found;
 
-		search_to_left:
+	search_to_left:
 
 		cur--;
 
@@ -559,7 +559,7 @@ internal partial class Rikaichan
 			}
 		}
 
-		found:
+	found:
 		//MessageBox.Show("Found");
 		//search to the left a bit more
 
@@ -595,7 +595,7 @@ internal partial class Rikaichan
 			cur = indexLast;
 		}
 
-		outtahere:
+	outtahere:
 
 		while (edictind[cur] != 0)
 		{
@@ -647,7 +647,7 @@ internal partial class Rikaichan
 
 		return false;
 
-		not_found:
+	not_found:
 		//output = "not found";
 		return true;
 	}
@@ -760,7 +760,7 @@ internal partial class Rikaichan
 			}
 		}
 
-		found:
+	found:
 		int oldcur = cur;
 		while (edictind[cur] != 1)
 		{
@@ -836,7 +836,7 @@ internal partial class Rikaichan
 		}
 
 
-		not_found:
+	not_found:
 		while (edictind[cur] != 0)
 		{
 			cur--;
@@ -1007,7 +1007,7 @@ internal partial class Rikaichan
 				int prevSplit = 0;
 				int split = ind;
 				int linesPerThisBox = 2;
-				for (int j = 3;; j++)
+				for (int j = 3; ; j++)
 				{
 					while (output[split] != ';')
 					{
@@ -1055,7 +1055,7 @@ internal partial class Rikaichan
 		{
 			string s = output2;
 			string sprev = s;
-			do_it_again:
+		do_it_again:
 			int len = stringMeasure.GetDisplayLength(s, Config.DefaultFont);
 			if (len > screenWidth - 32)
 			{

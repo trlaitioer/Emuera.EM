@@ -713,9 +713,9 @@ internal sealed partial class Process(EmueraConsole view)
 	public static string getRawTextFormFilewithLine(ScriptPosition? position)
 	{
 		if (position is not { } pos || pos.LineNo <= 0
-		                            || !Program.TryResolvePositionFile(pos, out string? path)
-		                            || !(Path.GetExtension(path).Equals(".erb", StringComparison.OrdinalIgnoreCase)
-		                                 || Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase)))
+									|| !Program.TryResolvePositionFile(pos, out string? path)
+									|| !(Path.GetExtension(path).Equals(".erb", StringComparison.OrdinalIgnoreCase)
+										 || Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase)))
 		{
 			return "";
 		}

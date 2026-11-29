@@ -167,8 +167,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			{
 				// An analyzed file may live outside erb\, so its own path is the name to show.
 				if (!Program.AnalysisMode
-				    && PurePath.TryFrom(fpath, out PurePath? filePath, out _)
-				    && filePath.TryRelativeTo(erbRoot, out PurePath? relative))
+					&& PurePath.TryFrom(fpath, out PurePath? filePath, out _)
+					&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
 				{
 					fname = relative.ToString();
 				}
@@ -330,7 +330,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					Disabled = disabledStack.Pop();
 					done = doneStack.Pop();
 				}
-					break;
+				break;
 				case "ENDIF":
 				{
 					if (!string.IsNullOrEmpty(token2))
@@ -349,7 +349,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					Disabled = disabledStack.Pop();
 					done = doneStack.Pop();
 				}
-					break;
+				break;
 				default:
 					ParserMediator.Warn(trerror.UnrecognizedPreprosessor.Text, position, 1);
 					break;
@@ -781,8 +781,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					}
 
 					bool canDef = vTerm.Identifier.Code == VariableCode.ARG ||
-					              vTerm.Identifier.Code == VariableCode.ARGS ||
-					              vTerm.Identifier.IsPrivate;
+								  vTerm.Identifier.Code == VariableCode.ARGS ||
+								  vTerm.Identifier.IsPrivate;
 					term = argsRow[(i * 2) + 1];
 					if (term is NullTerm)
 					{
@@ -838,7 +838,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 		label.ArgLength = maxArg;
 		label.ArgsLength = maxArgs;
 		return;
-		err:
+	err:
 		ParserMediator.Warn(string.Format(trerror.FuncArgError.Text, label.LabelName, errMes), label, 2, true, false);
 	}
 
@@ -1333,9 +1333,9 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				{
 					InstructionLine? currentBaseFunc = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (currentBaseFunc?.FunctionCode is FunctionCode.PRINTDATA or FunctionCode.PRINTDATAL or FunctionCode.PRINTDATAW or FunctionCode.PRINTDATAD
-					    or FunctionCode.PRINTDATADL or FunctionCode.PRINTDATADW or FunctionCode.PRINTDATAK or FunctionCode.PRINTDATAKL or FunctionCode.PRINTDATAKW
-					    or FunctionCode.STRDATA or FunctionCode.DATALIST or FunctionCode.TRYCALLLIST or FunctionCode.TRYJUMPLIST or FunctionCode.TRYGOTOLIST)
-						//|| (currentBaseFunc.FunctionCode == FunctionCode.SELECTCASE))
+						or FunctionCode.PRINTDATADL or FunctionCode.PRINTDATADW or FunctionCode.PRINTDATAK or FunctionCode.PRINTDATAKL or FunctionCode.PRINTDATAKW
+						or FunctionCode.STRDATA or FunctionCode.DATALIST or FunctionCode.TRYCALLLIST or FunctionCode.TRYJUMPLIST or FunctionCode.TRYGOTOLIST)
+					//|| (currentBaseFunc.FunctionCode == FunctionCode.SELECTCASE))
 					{
 						ParserMediator.Warn(string.Format(trerror.CanNotLabelDefineInSyntax.Text, currentBaseFunc.Function.Name), nextLine, 2,
 							true, false);
@@ -1459,7 +1459,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 										// Nested FOR instructions reach here through the same push above
 										VariableTerm destCnt = (iLine.Argument as SpForNextArgment)!.Cnt;
 										if (destCnt.Identifier.Name == "COUNT" && Cnt.isAllConst && destCnt.isAllConst &&
-										    destCnt.getEl1forArg == Cnt.getEl1forArg)
+											destCnt.getEl1forArg == Cnt.getEl1forArg)
 										{
 											ParserMediator.Warn(string.Format(trerror.RepeatInsideFor.Text, Cnt.getEl1forArg.ToString()), func, 1, false,
 												false);
@@ -1581,14 +1581,14 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					}
 
 					if (selectLine.IfCaseList.Count > 0 &&
-					    selectLine.IfCaseList[^1].FunctionCode == FunctionCode.CASEELSE)
+						selectLine.IfCaseList[^1].FunctionCode == FunctionCode.CASEELSE)
 					{
 						ParserMediator.Warn(string.Format(trerror.InvalidCaseAfterCaseelse.Text, func.Function.Name), func, 1, false, false);
 					}
 
 					selectLine.IfCaseList.Add(func);
 				}
-					break;
+				break;
 				case FunctionCode.ENDSELECT:
 				{
 					InstructionLine? selectLine = nestStack.Count == 0 ? null : nestStack.Peek();
@@ -1669,7 +1669,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 						}
 					}
 				}
-					break;
+				break;
 				case FunctionCode.REND:
 				case FunctionCode.NEXT:
 				case FunctionCode.WEND:
@@ -1679,7 +1679,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					//if (parentFunc == FunctionCode.__NULL__)
 					//    throw new ExeEE("何か変？");
 					if (nestStack.Count == 0
-					    || nestStack.Peek().FunctionCode != parentFunc)
+						|| nestStack.Peek().FunctionCode != parentFunc)
 					{
 						ParserMediator.Warn(string.Format(trerror.MissingCorresponding.Text, parentFunc.ToString(), func.Function.Name), func, 2,
 							true, false);
@@ -1690,16 +1690,16 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					func.JumpTo = loopLine;
 					loopLine.JumpTo = func;
 				}
-					break;
+				break;
 				case FunctionCode.CATCH:
 					InstructionLine? trycLine = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (trycLine == null
-					    || (trycLine.FunctionCode != FunctionCode.TRYCGOTO
-					        && trycLine.FunctionCode != FunctionCode.TRYCCALL
-					        && trycLine.FunctionCode != FunctionCode.TRYCJUMP
-					        && trycLine.FunctionCode != FunctionCode.TRYCGOTOFORM
-					        && trycLine.FunctionCode != FunctionCode.TRYCCALLFORM
-					        && trycLine.FunctionCode != FunctionCode.TRYCJUMPFORM)
+						|| (trycLine.FunctionCode != FunctionCode.TRYCGOTO
+							&& trycLine.FunctionCode != FunctionCode.TRYCCALL
+							&& trycLine.FunctionCode != FunctionCode.TRYCJUMP
+							&& trycLine.FunctionCode != FunctionCode.TRYCGOTOFORM
+							&& trycLine.FunctionCode != FunctionCode.TRYCCALLFORM
+							&& trycLine.FunctionCode != FunctionCode.TRYCJUMPFORM)
 					   )
 					{
 						ParserMediator.Warn(trerror.MissingTryc.Text, func, 2, true, false);
@@ -1816,7 +1816,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				{
 					InstructionLine? pdata = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pdata == null || (!pdata.Function.IsPrintData() && pdata.FunctionCode != FunctionCode.DATALIST &&
-					                      pdata.FunctionCode != FunctionCode.STRDATA))
+										  pdata.FunctionCode != FunctionCode.STRDATA))
 					{
 						ParserMediator.Warn(string.Format(trerror.MissingPrintdata.Text, func.Function.Name), func, 2, true, false);
 						break;
@@ -1882,8 +1882,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				{
 					InstructionLine? pFunc = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pFunc == null ||
-					    (pFunc.FunctionCode != FunctionCode.TRYCALLLIST && pFunc.FunctionCode != FunctionCode.TRYJUMPLIST &&
-					     pFunc.FunctionCode != FunctionCode.TRYGOTOLIST))
+						(pFunc.FunctionCode != FunctionCode.TRYCALLLIST && pFunc.FunctionCode != FunctionCode.TRYJUMPLIST &&
+						 pFunc.FunctionCode != FunctionCode.TRYGOTOLIST))
 					{
 						ParserMediator.Warn(string.Format(trerror.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
 						break;
@@ -1919,8 +1919,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				case FunctionCode.ENDFUNC:
 					InstructionLine? pf = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pf == null ||
-					    (pf.FunctionCode != FunctionCode.TRYCALLLIST && pf.FunctionCode != FunctionCode.TRYJUMPLIST &&
-					     pf.FunctionCode != FunctionCode.TRYGOTOLIST))
+						(pf.FunctionCode != FunctionCode.TRYCALLLIST && pf.FunctionCode != FunctionCode.TRYJUMPLIST &&
+						 pf.FunctionCode != FunctionCode.TRYGOTOLIST))
 					{
 						ParserMediator.Warn(string.Format(trerror.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
 						break;

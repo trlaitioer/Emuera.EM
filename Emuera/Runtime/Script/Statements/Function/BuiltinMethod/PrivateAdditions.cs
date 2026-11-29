@@ -389,7 +389,7 @@ internal sealed class EnumFilesMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		if (!GamePath.TryResolve(Program.GameRoot, slots.Str(exm, 0), out GamePath? dir, out _) ||
-		    !Directory.Exists(dir.FullName))
+			!Directory.Exists(dir.FullName))
 		{
 			return -1;
 		}
@@ -739,10 +739,10 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					{
-						array[i, x] = clone[sortedArray[i], x];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+						{
+							array[i, x] = clone[sortedArray[i], x];
+						}
 				}
 				else
 				{
@@ -754,10 +754,10 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					{
-						array[i, x] = clone[sortedArray[i], x];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+						{
+							array[i, x] = clone[sortedArray[i], x];
+						}
 				}
 			}
 			else if (term.Identifier.IsArray3D)
@@ -772,11 +772,11 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					for (int y = 0; y < array.GetLength(2); y++)
-					{
-						array[i, x, y] = clone[sortedArray[i], x, y];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+							for (int y = 0; y < array.GetLength(2); y++)
+							{
+								array[i, x, y] = clone[sortedArray[i], x, y];
+							}
 				}
 				else
 				{
@@ -788,11 +788,11 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 					}
 
 					for (int i = 0; i < sortedArray.Length; i++)
-					for (int x = 0; x < array.GetLength(1); x++)
-					for (int y = 0; y < array.GetLength(2); y++)
-					{
-						array[i, x, y] = clone[sortedArray[i], x, y];
-					}
+						for (int x = 0; x < array.GetLength(1); x++)
+							for (int y = 0; y < array.GetLength(2); y++)
+							{
+								array[i, x, y] = clone[sortedArray[i], x, y];
+							}
 				}
 			}
 			else
@@ -979,10 +979,10 @@ internal sealed class VarSetExMethod : FunctionMethod
 					if (setAllDims)
 					{
 						for (int j = 0; j < array.GetLength(0); j++)
-						for (int i = Math.Max(start, (int)idx2); i < end; i++)
-						{
-							array[j, i] = val;
-						}
+							for (int i = Math.Max(start, (int)idx2); i < end; i++)
+							{
+								array[j, i] = val;
+							}
 					}
 					else
 					{
@@ -1002,11 +1002,11 @@ internal sealed class VarSetExMethod : FunctionMethod
 					if (setAllDims)
 					{
 						for (int k = 0; k < array.GetLength(0); k++)
-						for (int j = 0; j < array.GetLength(1); j++)
-						for (int i = Math.Max(start, (int)idx3); i < end; i++)
-						{
-							array[k, j, i] = val;
-						}
+							for (int j = 0; j < array.GetLength(1); j++)
+								for (int i = Math.Max(start, (int)idx3); i < end; i++)
+								{
+									array[k, j, i] = val;
+								}
 					}
 					else
 					{
@@ -1113,16 +1113,16 @@ internal sealed class RegexpMatchMethod : FunctionMethod
 	{
 		int idx = 0;
 		foreach (Match match in matches)
-		foreach (string name in reg.GetGroupNames())
-		{
-			if (idx >= values.Length)
+			foreach (string name in reg.GetGroupNames())
 			{
-				return;
-			}
+				if (idx >= values.Length)
+				{
+					return;
+				}
 
-			values[idx] = match.Groups[name].Value;
-			idx++;
-		}
+				values[idx] = match.Groups[name].Value;
+				idx++;
+			}
 	}
 
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
@@ -2033,7 +2033,7 @@ internal sealed class XmlReplaceMethod : FunctionMethod
 		bool saveToArg0 = true;
 		XmlDocument? doc = null;
 		if (slots.IsInteger(0) || (byName && slots.IsString(0)) ||
-		    (slots.IsString(0) && slots.Count == 2))
+			(slots.IsString(0) && slots.Count == 2))
 		{
 			saveToArg0 = false;
 			string idx = slots.IsString(0)

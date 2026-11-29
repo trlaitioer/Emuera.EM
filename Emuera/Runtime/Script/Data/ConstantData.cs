@@ -116,6 +116,7 @@ internal sealed class ConstantData
 
 	// Slots stay null until LoadData fills them; elements stay null where the CSV has no entry
 	private readonly string?[]?[] names = new string?[countNameCsv + 1][]; // 元より1増やす
+
 	// Slots stay null until LoadData fills them; loadAliases is only called for a slot it just created
 	private readonly Dictionary<string, int>[] aliases = new Dictionary<string, int>[countNameCsv + 1];
 	private readonly Dictionary<string, Dictionary<string, int>> erdNameToIntDics = [];
@@ -483,7 +484,7 @@ internal sealed class ConstantData
 			}
 		}
 
-		check1break:
+	check1break:
 		switch (id.Code)
 		{
 			//1753a PALAMだけ仕様が違うのはかえって問題なので、変数と要素文字列配列数の同期は全部バックアウト
@@ -528,7 +529,7 @@ internal sealed class ConstantData
 			case VariableCode.TIMENAME:
 			case VariableCode.MONEYNAME:
 
-				#endregion
+			#endregion
 
 				MaxDataList[(int)(id.Code & VariableCode.__LOWERCASE__)] = length;
 				break;
@@ -597,7 +598,7 @@ internal sealed class ConstantData
 					}
 				}
 			}
-				break;
+			break;
 		}
 
 		//1803beta004 二重定義を警告対象に
@@ -1033,8 +1034,8 @@ internal sealed class ConstantData
 			}
 
 			return erdNameToIntDics.TryGetValue(varname, out Dictionary<string, int>? dic) &&
-			       // found implies a non-null dictionary
-			       dic.TryGetValue(key, out ret);
+				   // found implies a non-null dictionary
+				   dic.TryGetValue(key, out ret);
 		}
 	}
 
@@ -1453,8 +1454,8 @@ internal sealed class ConstantData
 	public bool IsDefinedCsvVar(string varname)
 	{
 		for (int i = (int)(VariableCode.ABLNAME & VariableCode.__LOWERCASE__);
-		     i < (int)(VariableCode.__COUNT_CSV_STRING_ARRAY_1D__ & VariableCode.__LOWERCASE__);
-		     i++)
+			 i < (int)(VariableCode.__COUNT_CSV_STRING_ARRAY_1D__ & VariableCode.__LOWERCASE__);
+			 i++)
 		{
 			if (nameToIntDics[i].ContainsKey(varname))
 			{
@@ -2068,7 +2069,7 @@ internal sealed class ConstantData
 		// if (!eReader.OpenOnCache(csvPath) && output != null)
 		if (!eReader.Open(csvPath) && output != null)
 
-			#endregion
+		#endregion
 
 		{
 			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
@@ -2082,7 +2083,7 @@ internal sealed class ConstantData
 		// if (disp || Program.AnalysisMode)
 		if ((disp || Program.AnalysisMode) && output != null)
 
-			#endregion
+		#endregion
 
 		{
 			output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));

@@ -286,7 +286,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			}
 		}
 
-		ScanBreak:
+	ScanBreak:
 
 		#endregion
 
@@ -311,7 +311,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		//Bitmap Cache
 		line.bitmapCacheEnabled = GlobalStatic.Console.bitmapCacheEnabledForNextLine;
 		if (displayLineList.Count != 0 &&
-		    !displayLineList[^1].IsLineEnd)
+			!displayLineList[^1].IsLineEnd)
 		{
 			ConsoleDisplayLine lastline = displayLineList[^1];
 			deleteLine(1);
@@ -345,7 +345,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		#region EM_私家版_描画拡張
 
 		if (displayLineList.Count > Config.MaxLog)
-			// displayLineList.RemoveAt(0);
+		// displayLineList.RemoveAt(0);
 		{
 			if (Config.TextDrawingMode != TextDrawingMode.WINAPI)
 			{
@@ -674,7 +674,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	//public void PrintShape(string type, int[] param)
 	public void PrintShape(string type, MixedNum[] param)
 
-		#endregion
+	#endregion
 
 	{
 		ConsoleShapePart part = ConsoleShapePart.CreateShape(type, param, userStyle.Color, userStyle.ButtonColor, false);
@@ -757,9 +757,9 @@ internal sealed partial class EmueraConsole : IDisposable
 		int width;
 		if (str != null)
 
-			#region .NET 7化の弊害でPRINTC系の文字数カウントがおかしい不具合修正
+		#region .NET 7化の弊害でPRINTC系の文字数カウントがおかしい不具合修正
 
-			//length = Config.Encode.GetByteCount(str);
+		//length = Config.Encode.GetByteCount(str);
 		{
 			length = Encoding.GetEncoding("Shift-JIS").GetByteCount(str);
 		}

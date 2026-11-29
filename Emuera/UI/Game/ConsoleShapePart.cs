@@ -11,7 +11,7 @@ internal abstract class ConsoleShapePart : AConsoleColoredPart
 	#region EM_私家版_HTMLパラメータ拡張
 
 	public static ConsoleShapePart CreateShape(string shapeType, MixedNum[] param, Color color, Color bcolor, bool colorchanged)
-		// static public ConsoleShapePart CreateShape(string shapeType, int[] param, Color color, Color bcolor, bool colorchanged)
+	// static public ConsoleShapePart CreateShape(string shapeType, int[] param, Color color, Color bcolor, bool colorchanged)
 	{
 		string type = shapeType.ToLower();
 		colorchanged = colorchanged || color != Config.ForeColor;
@@ -82,7 +82,7 @@ internal abstract class ConsoleShapePart : AConsoleColoredPart
 						MixedNum.ToPixelf(param[3]));
 					//1820a12 サイズ上限撤廃
 					if (rectF is { X: >= 0, Width: > 0, Height: > 0 })
-						//	rectF.Y >= 0 && (rectF.Y + rectF.Height) <= lineHeight)
+					//	rectF.Y >= 0 && (rectF.Y + rectF.Height) <= lineHeight)
 					{
 						ret = new ConsoleRectangleShapePart(param);
 					}
@@ -296,7 +296,7 @@ internal sealed class ConsoleErrorShapePart : ConsoleShapePart
 	)
 	{
 		if (mode == TextDrawingMode.GRAPHICS || scalePreview)
-			// the constructor of this shape assigns Text and AltText
+		// the constructor of this shape assigns Text and AltText
 		{
 			GraphicsTextRenderer.Draw(graph, Text!, Config.DefaultFont, Config.ForeColor, PointX, XsubPixel, pointY);
 		}

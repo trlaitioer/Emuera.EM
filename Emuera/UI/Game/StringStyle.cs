@@ -69,7 +69,7 @@ internal struct StringStyle : IEquatable<StringStyle>
 	public static bool operator ==(StringStyle x, StringStyle y)
 	{
 		return x.Color == y.Color && x.ButtonColor == y.ButtonColor && x.ColorChanged == y.ColorChanged && x.FontStyle == y.FontStyle &&
-		       x.Fontname.Equals(y.Fontname, Config.SCIgnoreCase);
+			   x.Fontname.Equals(y.Fontname, Config.SCIgnoreCase);
 	}
 
 	public static bool operator !=(StringStyle x, StringStyle y)

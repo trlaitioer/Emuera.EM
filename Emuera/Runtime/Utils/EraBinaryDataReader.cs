@@ -246,7 +246,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 	//public static EraBinaryDataReader CreateReader(FileStream fs)
 	public static EraBinaryDataReader? CreateReader(Stream fs)
 
-		#endregion
+	#endregion
 
 	{
 		if (fs == null || fs.Length < sizeof(ulong))
@@ -649,10 +649,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (y = 0; y < length1; y++)
-						{
-							refArray[x + i, y] = 0;
-						}
+							for (y = 0; y < length1; y++)
+							{
+								refArray[x + i, y] = 0;
+							}
 					}
 
 					x += (int)cnt;
@@ -733,10 +733,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 			if (oriArray != null)
 			{
 				for (x = 0; x < length0; x++)
-				for (y = 0; y < length1; y++)
-				{
-					oriArray[x, y] = refArray[x, y];
-				}
+					for (y = 0; y < length1; y++)
+					{
+						oriArray[x, y] = refArray[x, y];
+					}
 			}
 		}
 
@@ -801,11 +801,11 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (y = 0; y < length1; y++)
-						for (z = 0; z < length2; z++)
-						{
-							refArray[x + i, y, z] = 0;
-						}
+							for (y = 0; y < length1; y++)
+								for (z = 0; z < length2; z++)
+								{
+									refArray[x + i, y, z] = 0;
+								}
 					}
 
 					x += (int)cnt;
@@ -843,10 +843,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (z = 0; z < length2; z++)
-						{
-							refArray[x, y + i, z] = 0;
-						}
+							for (z = 0; z < length2; z++)
+							{
+								refArray[x, y + i, z] = 0;
+							}
 					}
 
 					y += (int)cnt;
@@ -932,11 +932,11 @@ internal abstract class EraBinaryDataReader : IDisposable
 			if (oriArray != null)
 			{
 				for (x = 0; x < length0; x++)
-				for (y = 0; y < length1; y++)
-				for (z = 0; z < length2; z++)
-				{
-					oriArray[x, y, z] = refArray[x, y, z];
-				}
+					for (y = 0; y < length1; y++)
+						for (z = 0; z < length2; z++)
+						{
+							oriArray[x, y, z] = refArray[x, y, z];
+						}
 			}
 		}
 
@@ -1070,10 +1070,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (y = 0; y < length1; y++)
-						{
-							refArray[x + i, y] = null;
-						}
+							for (y = 0; y < length1; y++)
+							{
+								refArray[x + i, y] = null;
+							}
 					}
 
 					x += (int)cnt;
@@ -1142,10 +1142,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 			if (oriArray != null)
 			{
 				for (x = 0; x < length0; x++)
-				for (y = 0; y < length1; y++)
-				{
-					oriArray[x, y] = refArray[x, y];
-				}
+					for (y = 0; y < length1; y++)
+					{
+						oriArray[x, y] = refArray[x, y];
+					}
 			}
 		}
 
@@ -1205,11 +1205,11 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (y = 0; y < length1; y++)
-						for (z = 0; z < length2; z++)
-						{
-							refArray[x + i, y, z] = null;
-						}
+							for (y = 0; y < length1; y++)
+								for (z = 0; z < length2; z++)
+								{
+									refArray[x + i, y, z] = null;
+								}
 					}
 
 					x += (int)cnt;
@@ -1247,10 +1247,10 @@ internal abstract class EraBinaryDataReader : IDisposable
 					if (needInit)
 					{
 						for (int i = 0; i < cnt; i++)
-						for (z = 0; z < length2; z++)
-						{
-							refArray[x, y + i, z] = null;
-						}
+							for (z = 0; z < length2; z++)
+							{
+								refArray[x, y + i, z] = null;
+							}
 					}
 
 					y += (int)cnt;
@@ -1324,11 +1324,11 @@ internal abstract class EraBinaryDataReader : IDisposable
 			if (oriArray != null)
 			{
 				for (x = 0; x < length0; x++)
-				for (y = 0; y < length1; y++)
-				for (z = 0; z < length2; z++)
-				{
-					oriArray[x, y, z] = refArray[x, y, z];
-				}
+					for (y = 0; y < length1; y++)
+						for (z = 0; z < length2; z++)
+						{
+							oriArray[x, y, z] = refArray[x, y, z];
+						}
 			}
 		}
 	}

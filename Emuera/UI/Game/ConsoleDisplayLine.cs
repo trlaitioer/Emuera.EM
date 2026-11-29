@@ -135,7 +135,7 @@ internal sealed class ConsoleDisplayLine
 			#region EE_div各要素の修正
 
 			movetoX = 0; // xOffsetをここに入らないで
-			//movetoX = 0+xOffset;
+						 //movetoX = 0+xOffset;
 
 			#endregion
 		}
@@ -143,9 +143,9 @@ internal sealed class ConsoleDisplayLine
 		#region EM_私家版_HTML_divタグ
 
 		else if (align == DisplayLineAlignment.CENTER)
-			// movetoX = Config.WindowX / 2 - width / 2;
+		// movetoX = Config.WindowX / 2 - width / 2;
 
-			#region EE_div各要素の修正
+		#region EE_div各要素の修正
 
 		{
 			movetoX = ((customWidth > 0 ? customWidth : Config.DrawableWidth) / 2) - (width / 2) /* + xOffset*/;
@@ -154,9 +154,9 @@ internal sealed class ConsoleDisplayLine
 		#endregion
 
 		else if (align == DisplayLineAlignment.RIGHT)
-			// movetoX = Config.WindowX - width;
+		// movetoX = Config.WindowX - width;
 
-			#region EE_div各要素の修正
+		#region EE_div各要素の修正
 
 		{
 			movetoX = (customWidth > 0 ? customWidth : Config.DrawableWidth) - width /* + xOffset*/;
