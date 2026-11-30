@@ -463,6 +463,7 @@ internal static class Config
 
 		long key = getUpdateKey();
 		bool updated = LastKey != key;
+		NeedReduceArgumentOnLoad = updated;
 		LastKey = key;
 		return updated;
 	}

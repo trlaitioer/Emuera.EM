@@ -718,7 +718,7 @@ LEGEND = """## 凡例
 - 「合法实参数」与逐槽判据都来自 `Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs` 的
   `FunctionMethod.CheckArgumentTypeEx`；`argumentTypeArray`（`Type[]`）的类个数必须恰好相等、逐槽非空。
 - 失败文案：个数不足 `NotEnoughArgs`、个数不符 `ArgsCountNotMatches`、过多 `TooManyFuncArgs`、显式空槽 `ArgCanNotBeNull`、类型不符 `ArgIsNotInt`/`ArgIsNotStr`、引用位不符 `ArgIsNotVar`/`ArgIsNotIntVar`/`ArgIsNotStrVar`/`ArgIsNotNDIntArray` 等。
-- 这些检查默认在**首次执行该行**时进行（`ReduceArgumentOnLoad` 默认 `NO`），只有 `AnalysisMode` / `ReduceArgumentOnLoad=YES` / 指令声明 `FORCE_SETARG` / `FOR` 行才提前到装载期。
+- 这些检查默认在**首次执行该行**时进行（`ReduceArgumentOnLoad` 默认 `NO`）。`AnalysisMode`、`ReduceArgumentOnLoad=YES`、`ReduceArgumentOnLoad=ONCE` 且启动时检测到 ERB 或 CSV 更新、声明 `FORCE_SETARG` 的指令及 `FOR` 行会在装载期检查。
 - 本表只覆盖**式中関数**（能用在小括号表达式里的内建函数）；**指令**（`PRINT`、`FOR` 之类）走另一套实参模型，且两者极性相反，见 [csv-erb-syntax.md](csv-erb-syntax.md) 第 10 节第 9 条。
 - 「说明」列 = upstream 文档说了什么（摘要）＋ 按代码核对后的差异与边界。**upstream 与代码不一致、或上游没写而代码有约束的地方，一律以代码为准并写在该列里**；少数注册名（`GETSPCHARA`、`GETNUMB`、`UNICODEBYTE`、`HOTKEY_STATE(_INIT)`、`GETDOINGFUNCTION`）在 upstream 站点上没有对应页面，其说明纯按代码写成。
 """
