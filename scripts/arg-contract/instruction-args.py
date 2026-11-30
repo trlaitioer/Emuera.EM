@@ -17,7 +17,7 @@
     「指令侧的编码形状」与「读取点」摆出来供复核。
 
 用法：python3.14 scripts/arg-contract/instruction-args.py
-产物：.temp/arg-contract/instruction-args.md（UTF-8 无 BOM，可逐字节复现）
+产物：.temp/arg-contract/instruction-args.md
 """
 
 import re
@@ -28,7 +28,7 @@ from _scan import METHOD_SIG_RE_PLAIN, class_spans, method_marks, strip_keep_lin
 SRC = Path("Emuera/Runtime/Script/Statements/ArgumentBuilder.cs")
 DST = Path(".temp/arg-contract/instruction-args.md")
 
-src = SRC.read_text(encoding="utf-8-sig")
+src = SRC.read_text(encoding="utf-8")
 
 # 与另两个脚本不同：本文件剥 `#region` 一类 `#` 指令行（口径差异见 _scan.py 头注释）
 code = strip_keep_lines(src, strip_regions=True)
@@ -384,13 +384,11 @@ out.append(
 )
 out.append("")
 out.append(
-    "`读取点` = 类体内字面量下标读取（`terms[i]`/`terms.Required(i)`/`getChangeableVariable(terms,i)` 记 `i-1`）；"
-    "`变量下标` 表示存在非字面量下标读取。"
+    "`读取点` = 类体内字面量下标读取（`terms[i]`/`terms.Required(i)`/`getChangeableVariable(terms,i)` 记 `i-1`）；`变量下标` 表示存在非字面量下标读取。"
 )
 out.append("")
 out.append(
-    "`机械判据` 只做粗筛：读取下标 `>= 保证最少实参数` 时标「需人工核」，其结论在 B 段（守卫形态多种多样，"
-    "机械判不出 `Count > i` 一类守卫），**不代表缺陷**。"
+    "`机械判据` 只做粗筛：读取下标 `>= 保证最少实参数` 时标「需人工核」，其结论在 B 段（守卫形态多种多样，机械判不出 `Count > i` 一类守卫），**不代表缺陷**。"
 )
 out.append("")
 out.append("| 子类 | 保证最少实参数 | `argAny` | `null!` 槽 | `void` 位 | 类型位 | 走模型 | 读取点 | 变量下标 | 机械判据 |")
@@ -406,8 +404,7 @@ out.append("")
 out.append("## B. 人工裁定")
 out.append("")
 out.append(
-    "A 段是机械预筛，本段是逐 builder 的裁定（片 6）。键为子类名，脚本校验其与代码现状一致"
-    "（走模型/自校验分类、缺项与多项）；`数量轴` 一列即 A 段「需人工核」那些行的结论。"
+    "A 段是机械预筛，本段是逐 builder 的裁定（片 6）。键为子类名，脚本校验其与代码现状一致（走模型/自校验分类、缺项与多项）；`数量轴` 一列即 A 段「需人工核」那些行的结论。"
 )
 out.append("")
 out.append("| 子类 | 类别 | 数量轴 | null 轴 | 依据 |")
