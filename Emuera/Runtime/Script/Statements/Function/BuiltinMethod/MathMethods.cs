@@ -1,4 +1,4 @@
-﻿// Math builtins (数学関数).
+// Math builtins (数学関数).
 
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;

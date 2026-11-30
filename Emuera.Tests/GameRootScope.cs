@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera;
+using MinorShift.Emuera;
 
 namespace Emuera.Tests;
 

@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using WMPLib;
 
 namespace MinorShift.Emuera.Runtime.Utils;

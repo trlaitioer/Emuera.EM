@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -4830,7 +4830,7 @@ the clipboard. This removes those tags. Note some games use &lt;&gt; in
     <value>    Replace &lt;&gt; with</value>
   </data>
   <data name="label29.ToolTip" xml:space="preserve">
-    <value>If the Ignore &lt;&gt; tags setting is enabled, this will replace &lt;&gt; sets 
+    <value>If the Ignore &lt;&gt; tags setting is enabled, this will replace &lt;&gt; sets
 with another text string. Useful for creating a little space between
  text blocks that previously had graphics from &lt;&gt; tags  between them.</value>
   </data>
@@ -4856,7 +4856,7 @@ with another text string. Useful for creating a little space between
     <value>96</value>
   </data>
   <data name="textBoxCBReplaceTags.ToolTip" xml:space="preserve">
-    <value>If the Ignore &lt;&gt; tags setting is enabled, this will replace &lt;&gt; sets 
+    <value>If the Ignore &lt;&gt; tags setting is enabled, this will replace &lt;&gt; sets
 with another text string. Useful for creating a little space between
  text blocks that previously had graphics from &lt;&gt; tags  between them.</value>
   </data>

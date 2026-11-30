@@ -43,7 +43,7 @@
     （规则表族 185 + Trusted 三族 44）、全库 `FunctionMethodTerm` 构造点 15。
 用法：python3.14 scripts/arg-contract/arg-slots.py            # 生成当前消费面审计报告
       python3.14 scripts/arg-contract/arg-slots.py --phase-a  # 另按阶段 A 口径扫描当前源码
-产物：.temp/arg-contract/slots-progress.md（默认：G 段 + 阶段 B 自校验；UTF-8 无 BOM，可逐字节复现）
+产物：.temp/arg-contract/slots-progress.md（默认：G 段 + 阶段 B 自校验）
       .temp/arg-contract/slots-consumption.md（--phase-a：按阶段 A 口径扫描当前源码。阶段 B 改用槽位访问器后，
       读取形态统计与基线有差异。历史冻结报告见 docs/legacy-tracker.md 的「冻结审计报告」）
 """
@@ -366,7 +366,7 @@ for root, _dirs, files in os.walk(REPO):
     for fn in files:
         if fn.endswith(".cs"):
             try:
-                txt = (Path(root) / fn).read_text(encoding="utf-8-sig")
+                txt = (Path(root) / fn).read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
             # unique 分支的整表副本只许有一处：`UniqueRestructure` 收到副本，故它内部的写回被丢弃（arg-contract-04 #3）。
@@ -382,7 +382,7 @@ for root, _dirs, files in os.walk(REPO):
     for fn in files:
         if fn.endswith(".cs"):
             try:
-                txt = (Path(root) / fn).read_text(encoding="utf-8-sig")
+                txt = (Path(root) / fn).read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
             repo_live += live_count(r"arguments\.Required\(", strip_keep_lines(txt))
@@ -580,7 +580,7 @@ empty_test_total = sum(empty_tests.values())
 # Trusted 三族（绕过规则表、由调用点担保）与 FunctionMethodTerm 构造点计数
 trusted_live = {}
 for p in TRUSTED_SRC:
-    t = strip_keep_lines(Path(p).read_text(encoding="utf-8-sig"))
+    t = strip_keep_lines(Path(p).read_text(encoding="utf-8"))
     trusted_live[p.split("/")[-1]] = {
         "Required": live_count(r"arguments\.Required\(", t),
         "字面量下标": live_count(r"arguments\[\s*\d+\s*\]", t),
@@ -598,7 +598,7 @@ for _root, _dirs, _files in os.walk(REPO):
         if not _fn.endswith(".cs"):
             continue
         try:
-            _t = strip_keep_lines((Path(_root) / _fn).read_text(encoding="utf-8-sig"))
+            _t = strip_keep_lines((Path(_root) / _fn).read_text(encoding="utf-8"))
         except UnicodeDecodeError:
             continue
         literal_ctor_total += live_count(r"new FunctionMethodTerm\(", _t)
@@ -739,7 +739,7 @@ for root, _dirs, files in os.walk("Emuera.Tests"):
     for fn in files:
         if fn.endswith(".cs"):
             try:
-                txt = (Path(root) / fn).read_text(encoding="utf-8-sig")
+                txt = (Path(root) / fn).read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
             test_factory_total += live_count(r"ArgumentSlots\.(?:Trusted|Checked)\(", strip_keep_lines(txt))
@@ -912,8 +912,7 @@ for key in sorted(all_omittable):
     r = rows[key]
     segs = "、".join(f"{b['om']}/{b['argc']}" for b in blocks_by_class[r["cls"]] if b["om"] >= 0 and b["om"] <= r["slot"] < b["argc"]) or "—"
     out.append(
-        f"| `{r['cls']}[{r['slot']}]` | {segs} | {'是' if r['flag'] else '—'} | "
-        f"{'/'.join(r['forms']) or '—'} | {'是' if r['empty'] else '—'} | {'是' if r['missing'] else '—'} |"
+        f"| `{r['cls']}[{r['slot']}]` | {segs} | {'是' if r['flag'] else '—'} | {'/'.join(r['forms']) or '—'} | {'是' if r['empty'] else '—'} | {'是' if r['missing'] else '—'} |"
     )
 out.append("")
 out.append("## D. 类级形态（无法归到具体槽位）")
@@ -973,8 +972,7 @@ out.append(
 out.append(f"| `Term`/`TermOrNull` | {cov_forms['term']} | 消费面里的裸句柄逃生口 |")
 out.append(f"| `Tail` | {live_skip} | `arguments.Skip(k)` 整段转发（GETMETH/GETMETHS） |")
 out.append(
-    f"| `Count` | {live_count_expr + live_list_pattern + live_cast_loop} | "
-    f"`arguments.Count` {live_count_expr} + 列表模式 {live_list_pattern} + `Cast<>` {live_cast_loop} |"
+    f"| `Count` | {live_count_expr + live_list_pattern + live_cast_loop} | `arguments.Count` {live_count_expr} + 列表模式 {live_list_pattern} + `Cast<>` {live_cast_loop} |"
 )
 out.append(
     f"| `Has`/`IsEmpty`/`IsMissing` | {empty_test_total + live_list_pattern} | 判空写法 {empty_test_total}（"
@@ -1062,12 +1060,10 @@ for _cls, _func, _acc, _idx, _guard in sorted(set(accessor_dyn), key=lambda r: (
     out.append(f"| `{_cls}` | `{_func}` | `{_acc}` | `{_idx}` | {'是' if _guard else '—'} | {_verdict} |")
 out.append("")
 out.append(
-    f"槽位入口函数体里的非字面下标站点去重后 **{len(set(accessor_dyn))}** 处（原始读取 {len(accessor_dyn)} 次），"
-    f"其中未证明 **{len(dyn_unproven)}** 处；"
+    f"槽位入口函数体里的非字面下标站点去重后 **{len(set(accessor_dyn))}** 处（原始读取 {len(accessor_dyn)} 次），其中未证明 **{len(dyn_unproven)}** 处；"
 )
 out.append(
-    f"另有 **{len(set(accessor_dyn_helper))}** 处落在文件作用域 helper 内"
-    "（`GraphicsDrawG` 族的 `ReadGraphics`/`ReadColor`/`ReadPoint`/`ReadRectangle`/`ReadColormatrix`："
+    f"另有 **{len(set(accessor_dyn_helper))}** 处落在文件作用域 helper 内（`GraphicsDrawG` 族的 `ReadGraphics`/`ReadColor`/`ReadPoint`/`ReadRectangle`/`ReadColormatrix`："
 )
 out.append("调用点传常量 `argNo`、规则表把那些槽标成必填，故这些 helper 体内不写守卫，由调用点担保）。")
 out.append("helper 内明细：")

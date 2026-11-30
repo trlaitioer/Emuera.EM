@@ -47,7 +47,7 @@ def load_sources(paths=None):
     位置沿用**拼接文本**坐标系：类不跨文件，故类边界与类内方法归因不受影响；`parse_blocks` 的 `line`
     只在拼接文本内有意义。
     """
-    return "".join(open(p, encoding="utf-8-sig").read() for p in (paths or BUILTIN_METHOD_SRC))
+    return "".join(open(p, encoding="utf-8").read() for p in (paths or BUILTIN_METHOD_SRC))
 
 
 # ── 类签名：缩进不敏感，同时覆盖两族布局 —— 阶段 A（backlog-18）之后 183 个内建函数子类是

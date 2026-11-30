@@ -1,4 +1,4 @@
-﻿using Xunit.Sdk;
+using Xunit.Sdk;
 using Xunit.v3;
 
 // Emuera 解释器核心存在大量共享静态状态(LexicalAnalyzer.UseMacro、Config、GlobalStatic 等),

@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Config.JSON;
+using MinorShift.Emuera.Runtime.Config.JSON;
 using Xunit;
 
 // 本目录的用例统一用 Emuera.Tests.Runtime:命名空间若叫 ...Runtime.Config 会把产品类型 Config 遮蔽掉

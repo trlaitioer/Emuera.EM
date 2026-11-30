@@ -1,4 +1,4 @@
-﻿using Emuera.Tests.Runtime.Script.Loader;
+using Emuera.Tests.Runtime.Script.Loader;
 using MinorShift.Emuera;
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.Runtime.Script;

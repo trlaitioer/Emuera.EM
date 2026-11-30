@@ -1,4 +1,4 @@
-﻿namespace MinorShift.Emuera.Runtime.Script.Statements;
+namespace MinorShift.Emuera.Runtime.Script.Statements;
 
 /// <summary>
 /// 命令の引数タイプ
@@ -64,7 +64,7 @@ internal enum FunctionArgType
 	SP_SHIFT_ARRAY, //<可変変数>,<数値>,<数値or文字列>(,<数値>,<数値>)
 	SP_SORTARRAY, //<対象変数>, (<ソート順序>, <範囲初値>, <範囲終値>)
 	INT_ANY, //1つ以上の数値を任意数
-	FORM_STR_ANY, //1つ以上のFORM文字列を任意数  
+	FORM_STR_ANY, //1つ以上のFORM文字列を任意数
 	SP_COPYCHARA, //<数値>(, <数値)第二引数省略可
 	SP_COPY_ARRAY, //<文字列式>,<文字列式>
 	SP_SAVEVAR, //<数値>,<文字列式>, <変数>（, <変数>...）

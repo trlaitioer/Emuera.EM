@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Config;
+using MinorShift.Emuera.Runtime.Config;
 using Xunit;
 
 // 命名空间不能取 Emuera.Tests.Runtime.Config:那会让同项目其它文件里的 Config 解析成命名空间而非类型。

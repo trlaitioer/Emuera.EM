@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.GameData.Function;
+using MinorShift.Emuera.GameData.Function;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
@@ -271,8 +271,8 @@ internal sealed partial class FunctionIdentifier
 		addFunction(FunctionCode.CONTINUE, new CONTINUE_Instruction()); //REPEATに戻る
 		addFunction(FunctionCode.BREAK, new BREAK_Instruction()); //RENDの次の行まで
 
-		addFunction(FunctionCode.RETURN, new RETURN_Instruction()); //関数の終了。RESULTに整数を格納可能。省略した場合、０。(次の@～～がRETURNと見なされる。)  
-		addFunction(FunctionCode.RETURNFORM, new RETURNFORM_Instruction()); //関数の終了。RESULTに整数を格納可能。省略した場合、０。(次の@～～がRETURNと見なされる。)  
+		addFunction(FunctionCode.RETURN, new RETURN_Instruction()); //関数の終了。RESULTに整数を格納可能。省略した場合、０。(次の@～～がRETURNと見なされる。)
+		addFunction(FunctionCode.RETURNFORM, new RETURNFORM_Instruction()); //関数の終了。RESULTに整数を格納可能。省略した場合、０。(次の@～～がRETURNと見なされる。)
 		addFunction(FunctionCode.RETURNF, new RETURNF_Instruction());
 
 		addFunction(FunctionCode.STRLEN, new STRLEN_Instruction(false, false));

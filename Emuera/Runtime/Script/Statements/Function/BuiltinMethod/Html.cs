@@ -1,4 +1,4 @@
-﻿// HTML builtins (html系).
+// HTML builtins (html系).
 
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;

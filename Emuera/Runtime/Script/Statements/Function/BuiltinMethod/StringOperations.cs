@@ -1,4 +1,4 @@
-﻿// String builtins (文字列操作系), plus EM_私家版's REPLACE extension.
+// String builtins (文字列操作系), plus EM_私家版's REPLACE extension.
 
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Data;

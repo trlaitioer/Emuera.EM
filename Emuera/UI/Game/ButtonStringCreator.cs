@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Script.Parser;
+using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
 using System.Text;
@@ -161,7 +161,7 @@ internal static class ButtonStringCreator
 					input = inpL;
 					canSelect = true;
 					state = 1;
-				} //((state & 2) == 2) || 
+				} //((state & 2) == 2) ||
 				else if (alignmentLeft)
 				{
 					//bufferが説明を含んでいる、又は強制的に左配置

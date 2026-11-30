@@ -1,4 +1,4 @@
-﻿// CSV character-data builtins (CSVデータ関係).
+// CSV character-data builtins (CSVデータ関係).
 
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;

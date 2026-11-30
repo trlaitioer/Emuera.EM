@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Utils;
+using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.UI;
 using System;
@@ -571,7 +571,7 @@ internal static class Config
 
 	/// <summary>
 	/// 関数名・属性名的な名前のIgnoreCaseフラグ
-	/// 関数・属性・BEGINのキーワード 
+	/// 関数・属性・BEGINのキーワード
 	/// どうせeramaker用の互換処理なのでEmuera専用構文については適当に。
 	/// </summary>
 	public static bool IgnoreCase { get; private set; }

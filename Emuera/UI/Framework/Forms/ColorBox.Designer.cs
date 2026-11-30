@@ -1,13 +1,13 @@
-﻿namespace MinorShift.Emuera.Forms
+namespace MinorShift.Emuera.Forms
 {
 	partial class ColorBox
 	{
-		/// <summary> 
+		/// <summary>
 		/// 必要なデザイナ変数です。
 		/// </summary>
 		private System.ComponentModel.IContainer components = null;
 
-		/// <summary> 
+		/// <summary>
 		/// 使用中のリソースをすべてクリーンアップします。
 		/// </summary>
 		/// <param name="disposing">マネージ リソースが破棄される場合 true、破棄されない場合は false です。</param>
@@ -22,8 +22,8 @@
 
 		#region コンポーネント デザイナで生成されたコード
 
-		/// <summary> 
-		/// デザイナ サポートに必要なメソッドです。このメソッドの内容を 
+		/// <summary>
+		/// デザイナ サポートに必要なメソッドです。このメソッドの内容を
 		/// コード エディタで変更しないでください。
 		/// </summary>
 		private void InitializeComponent()
@@ -34,23 +34,23 @@
 			this.pictureBox1 = new System.Windows.Forms.PictureBox();
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
 			this.SuspendLayout();
-			// 
+			//
 			// button
-			// 
+			//
 			resources.ApplyResources(this.button, "button");
 			this.button.Name = "button";
 			this.button.UseVisualStyleBackColor = true;
 			this.button.Click += new System.EventHandler(this.button_Click);
-			// 
+			//
 			// pictureBox1
-			// 
+			//
 			this.pictureBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
 			resources.ApplyResources(this.pictureBox1, "pictureBox1");
 			this.pictureBox1.Name = "pictureBox1";
 			this.pictureBox1.TabStop = false;
-			// 
+			//
 			// ColorBox
-			// 
+			//
 			resources.ApplyResources(this, "$this");
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
 			this.Controls.Add(this.pictureBox1);

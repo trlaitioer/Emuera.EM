@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera;
+using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using Xunit;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;

@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='utf-8'?>
+<?xml version='1.0' encoding='utf-8'?>
 <lang>
     <name>English</name>
     <culture>en</culture>
@@ -1069,7 +1069,7 @@ The drawing process cannot continue and will be terminated.]]></tr>
     <tr id="SystemLine.ReloadCompleted"><![CDATA[Reload complete]]></tr>
     <tr id="SystemLine.LogFileHasBeenCreated"><![CDATA[※※※Log file {0} has been created. Please provide stacktrace or save data with steps to reproduce to help fix it※※※]]></tr>
     <tr id="SystemLine.MinusWontWork"><![CDATA[The minus operation to the Int64 minimum will not take effect]]></tr>
-    
+
     <tr id="UI.ConfigDialog.Rikai"><![CDATA[Rikai]]></tr>
 	<tr id="UI.ConfigDialog.Rikai.RikaiEnable"><![CDATA[Enable popup dictionary]]></tr>
 	<tr id="UI.ConfigDialog.Rikai.RikaiFilename"><![CDATA[Dictionary filename]]></tr>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using System.Collections.Generic;
 using System.Linq;

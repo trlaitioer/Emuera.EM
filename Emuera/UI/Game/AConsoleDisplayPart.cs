@@ -1,4 +1,4 @@
-﻿namespace MinorShift.Emuera.GameView;
+namespace MinorShift.Emuera.GameView;
 
 /// <summary>
 /// 描画の最小単位

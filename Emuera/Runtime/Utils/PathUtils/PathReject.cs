@@ -1,4 +1,4 @@
-﻿namespace MinorShift.Emuera.Runtime.Utils.PathUtils;
+namespace MinorShift.Emuera.Runtime.Utils.PathUtils;
 
 /// <summary>
 /// Why a raw string was refused by <see cref="GamePath"/>. Callers map the value to a user facing

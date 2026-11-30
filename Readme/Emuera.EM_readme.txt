@@ -1,4 +1,4 @@
-﻿◆ HTML_PRINTの<space>タグでparaに負数を指定できます
+◆ HTML_PRINTの<space>タグでparaに負数を指定できます
 
 ◆ プログラム動作中Resourceフォルダーの画像ファイルを常時占用しないようにしました
 
@@ -34,7 +34,7 @@
    変数が整数型の場合、返り値 setbit 1
    変数が文字列型の場合、返り値 setbit 2
    変数が定数の場合、返り値 setbit 3
-   変数が2次元配列の場合、返り値 setbit 4 
+   変数が2次元配列の場合、返り値 setbit 4
    変数が3次元配列の場合、返り値 setbit 5
    例：
       #DEFINE VAR_IS_NUM 1
@@ -59,7 +59,7 @@
       ENDIF
    結果：
       TRUE
-      FALSE   
+      FALSE
 
 ◆ int ENUMFUNCBEGINSWITH str
    int ENUMVARBEGINSWITH str
@@ -126,7 +126,7 @@
       > IDX == 1,2,3,4
       > AA == 4,2,3,1
       > BB == 2,3,1,5
-      
+
       > IDX == 4,3,2,1
       > AA == 1,3,2,4
       > BB == 5,1,3,2
@@ -143,7 +143,7 @@
 
 ◆ int XML_RELEASE id
    id(整数型)に対応するXmlDocumentを削除する。1を返す
-   
+
 ◆ int XML_EXIST id
    id(整数型)に対応するXmlDocumentが存在してい場合1を返す，そうでない場合0を返す
 
@@ -195,7 +195,7 @@
    <1> 保存したXmlDocumentの内容をxml2で上書きする
    <2> xmlに対し、xpath(文字列型)の規則で選択した要素ノード(ルートノードではない)をxml2で上書きする
    成功した場合，合致結果の数を返す。失敗した場合，0を返す。保存したXmlDocumentが存在しない場合，-1を返す
-   
+
 ◆ int XML_ADDATTRIBUTE xml, xpath, name(, value, addmethod, setall)
    第1引数は整数の場合，それをIDにみなして保存したXmlDocumentを使う。そうでない場合，第1引数が文字列変数でなければならない
    第1引数で指定したXMLに対して:

@@ -1,4 +1,4 @@
-﻿//using System.Drawing.Imaging;
+//using System.Drawing.Imaging;
 
 using MinorShift.Emuera.Forms;
 //using MinorShift.Emuera.GameData;
@@ -3216,7 +3216,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (Config.RikaiEnabled && rikaichan.enabled)
 		{
-			//if (_pointingString != _lastPointingString && 
+			//if (_pointingString != _lastPointingString &&
 			if (pointing == null || pointing.StrArray.Length == 0)
 			{
 				goto rikaichan_not_found;
@@ -3391,7 +3391,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			// https://referencesource.microsoft.com/#mscorlib/system/random.cs
 			// * Approach 2 is to make a new random seed on every save,
 			// that requires a bit less storage but can potentially modify the way game works.
-			// It would probably still require making your 
+			// It would probably still require making your
 			// * Approach 3 is to pretend that UseNewRandom doesn't exist.
 			// I'm not sure what games currently use that anyway.
 		}

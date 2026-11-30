@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text;
 
@@ -28,14 +28,14 @@ public static class EncodingHandler
 			using StreamReader sr = new(filePath, UTF8Encoding);
 			//Peek for detecting any BOM encoding
 			sr.Peek();
-			//If any BOM was detected durig Peek(), sr.CurrentEncoding won't be the same 
+			//If any BOM was detected durig Peek(), sr.CurrentEncoding won't be the same
 			//as the encoding we passed as a argument
 			if (!UTF8Encoding.Equals(sr.CurrentEncoding))
 			{
 				return sr.CurrentEncoding;
 			}
 
-			//Here the used encoding is still UTF8, if it detects any 
+			//Here the used encoding is still UTF8, if it detects any
 			//invalid byte, it means its not UTF8 in which case we assume its SHIFT-JIS
 			sr.ReadToEnd();
 			sr.Dispose();

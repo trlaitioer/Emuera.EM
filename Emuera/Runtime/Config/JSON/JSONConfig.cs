@@ -1,4 +1,4 @@
-﻿//新設したコンフィグ設定のロード、セーブ、公開を担当する。
+//新設したコンフィグ設定のロード、セーブ、公開を担当する。
 
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using System.IO;

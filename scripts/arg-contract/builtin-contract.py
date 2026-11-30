@@ -748,8 +748,7 @@ def dump_mode(rows):
     for e in rows:
         blocks = e["blocks"]
         print(
-            f"{e['reg']['name']:26s} {e['reg']['cls']:32s} ret={e['ret'] or '?':4s} blocks={0 if blocks is None else len(blocks)}"
-            f" note={'有' if e['note'].get('desc') else '—'}"
+            f"{e['reg']['name']:26s} {e['reg']['cls']:32s} ret={e['ret'] or '?':4s} blocks={0 if blocks is None else len(blocks)} note={'有' if e['note'].get('desc') else '—'}"
         )
         if blocks:
             for b in blocks:
@@ -768,7 +767,7 @@ def say(text):
 def main():
     global CODE
     raw = load_sources()
-    with open(FUNCTION_SRC, encoding="utf-8-sig") as source:
+    with open(FUNCTION_SRC, encoding="utf-8") as source:
         func_src = source.read()
     CODE = strip_keep_lines(raw)
     flags = parse_argtype(func_src)
