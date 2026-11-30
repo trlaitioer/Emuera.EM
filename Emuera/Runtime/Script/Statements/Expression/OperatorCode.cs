@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Expression;

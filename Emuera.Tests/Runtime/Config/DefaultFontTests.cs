@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using MinorShift.Emuera.UI;
 using Xunit;
 

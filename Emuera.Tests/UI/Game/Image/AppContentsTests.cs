@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Utils.PathUtils;
+using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.UI.Game.Image;
 using Xunit;
 

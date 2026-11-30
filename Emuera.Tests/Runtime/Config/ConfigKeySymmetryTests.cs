@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera;
+using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Config;
 using System.Reflection;
 using Xunit;

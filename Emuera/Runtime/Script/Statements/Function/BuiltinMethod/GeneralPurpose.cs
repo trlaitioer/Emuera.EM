@@ -1,4 +1,4 @@
-﻿// General-purpose builtins (汎用処理系), plus the EE font-file additions.
+// General-purpose builtins (汎用処理系), plus the EE font-file additions.
 
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;

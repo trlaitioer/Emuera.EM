@@ -1,4 +1,4 @@
-﻿// Constant getters (定数取得).
+// Constant getters (定数取得).
 
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;

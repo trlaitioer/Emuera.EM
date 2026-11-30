@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using MinorShift.Emuera.Runtime.Config;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;

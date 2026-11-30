@@ -1,4 +1,4 @@
-﻿// The EE / daughter-patch / Bitmap Cache / Hotkey / Outputlog tail (EE_EXISTSOUND onward).
+// The EE / daughter-patch / Bitmap Cache / Hotkey / Outputlog tail (EE_EXISTSOUND onward).
 
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Data;

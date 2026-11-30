@@ -1,4 +1,4 @@
-﻿namespace MinorShift.Emuera.Forms
+namespace MinorShift.Emuera.Forms
 {
 	partial class DebugDialog
 	{
@@ -54,9 +54,9 @@
 			this.tabPageTrace.SuspendLayout();
 			this.tabPageConsole.SuspendLayout();
 			this.SuspendLayout();
-			// 
+			//
 			// menuStrip1
-			// 
+			//
 			this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.toolStripMenuItem1,
 			this.設定ToolStripMenuItem});
@@ -65,9 +65,9 @@
 			this.menuStrip1.Size = new System.Drawing.Size(384, 24);
 			this.menuStrip1.TabIndex = 3;
 			this.menuStrip1.Text = "menuStrip1";
-			// 
+			//
 			// デバッグモードで再起動ToolStripMenuItem
-			// 
+			//
 			this.toolStripMenuItem1.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.ウォッチリストの保存ToolStripMenuItem,
 			this.ウォッチリストの読込ToolStripMenuItem,
@@ -75,45 +75,45 @@
 			this.toolStripMenuItem1.Name = "toolStripMenuItem1";
 			this.toolStripMenuItem1.Size = new System.Drawing.Size(67, 20);
 			this.toolStripMenuItem1.Text = "ファイル(&F)";
-			// 
+			//
 			// ウォッチリストの保存ToolStripMenuItem
-			// 
+			//
 			this.ウォッチリストの保存ToolStripMenuItem.Name = "ウォッチリストの保存ToolStripMenuItem";
 			this.ウォッチリストの保存ToolStripMenuItem.Size = new System.Drawing.Size(167, 22);
 			this.ウォッチリストの保存ToolStripMenuItem.Text = "ウォッチリストの保存";
 			this.ウォッチリストの保存ToolStripMenuItem.Click += new System.EventHandler(this.ウォッチリストの保存ToolStripMenuItem_Click);
-			// 
+			//
 			// ウォッチリストの読込ToolStripMenuItem
-			// 
+			//
 			this.ウォッチリストの読込ToolStripMenuItem.Name = "ウォッチリストの読込ToolStripMenuItem";
 			this.ウォッチリストの読込ToolStripMenuItem.Size = new System.Drawing.Size(167, 22);
 			this.ウォッチリストの読込ToolStripMenuItem.Text = "ウォッチリストの読込";
 			this.ウォッチリストの読込ToolStripMenuItem.Click += new System.EventHandler(this.ウォッチリストの読込ToolStripMenuItem_Click);
-			// 
+			//
 			// 閉じるToolStripMenuItem
-			// 
+			//
 			this.閉じるToolStripMenuItem.Name = "閉じるToolStripMenuItem";
 			this.閉じるToolStripMenuItem.Size = new System.Drawing.Size(167, 22);
 			this.閉じるToolStripMenuItem.Text = "閉じる";
 			this.閉じるToolStripMenuItem.Click += new System.EventHandler(this.閉じるToolStripMenuItem_Click);
-			// 
+			//
 			// 設定ToolStripMenuItem
-			// 
+			//
 			this.設定ToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
 			this.設定ToolStripMenuItem1});
 			this.設定ToolStripMenuItem.Name = "設定ToolStripMenuItem";
 			this.設定ToolStripMenuItem.Size = new System.Drawing.Size(58, 20);
 			this.設定ToolStripMenuItem.Text = "設定(&C)";
-			// 
+			//
 			// 設定ToolStripMenuItem1
-			// 
+			//
 			this.設定ToolStripMenuItem1.Name = "設定ToolStripMenuItem1";
 			this.設定ToolStripMenuItem1.Size = new System.Drawing.Size(130, 22);
 			this.設定ToolStripMenuItem1.Text = "コンフィグ(&C)";
 			this.設定ToolStripMenuItem1.Click += new System.EventHandler(this.設定ToolStripMenuItem1_Click);
-			// 
+			//
 			// tabControlMain
-			// 
+			//
 			this.tabControlMain.Controls.Add(this.tabPageConsole);
 			this.tabControlMain.Controls.Add(this.tabPageWatch);
 			this.tabControlMain.Controls.Add(this.tabPageTrace);
@@ -124,9 +124,9 @@
 			this.tabControlMain.Size = new System.Drawing.Size(384, 197);
 			this.tabControlMain.TabIndex = 4;
 			this.tabControlMain.Selected += new System.Windows.Forms.TabControlEventHandler(this.tabControlMain_Selected);
-			// 
+			//
 			// tabPageWatch
-			// 
+			//
 			this.tabPageWatch.Controls.Add(this.listViewWatch);
 			this.tabPageWatch.Location = new System.Drawing.Point(4, 22);
 			this.tabPageWatch.Name = "tabPageWatch";
@@ -135,9 +135,9 @@
 			this.tabPageWatch.TabIndex = 0;
 			this.tabPageWatch.Text = "変数ウォッチ";
 			this.tabPageWatch.UseVisualStyleBackColor = true;
-			// 
+			//
 			// listViewWatch
-			// 
+			//
 			this.listViewWatch.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
 			this.columnHeader1,
 			this.columnHeader3});
@@ -152,20 +152,20 @@
 			this.listViewWatch.View = System.Windows.Forms.View.Details;
 			this.listViewWatch.KeyUp += new System.Windows.Forms.KeyEventHandler(this.listViewWatch_KeyUp);
 			this.listViewWatch.MouseUp += new System.Windows.Forms.MouseEventHandler(this.listViewWatch_MouseUp);
-			// 
+			//
 			// columnHeader1
-			// 
+			//
 			this.columnHeader1.Text = "対象";
 			this.columnHeader1.Width = 147;
-			// 
+			//
 			// columnHeader3
-			// 
+			//
 			this.columnHeader3.Text = "値";
 			this.columnHeader3.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
 			this.columnHeader3.Width = 97;
-			// 
+			//
 			// tabPageTrace
-			// 
+			//
 			this.tabPageTrace.Controls.Add(this.textBoxTrace);
 			this.tabPageTrace.Location = new System.Drawing.Point(4, 22);
 			this.tabPageTrace.Name = "tabPageTrace";
@@ -174,9 +174,9 @@
 			this.tabPageTrace.TabIndex = 1;
 			this.tabPageTrace.Text = "スタックトレース";
 			this.tabPageTrace.UseVisualStyleBackColor = true;
-			// 
+			//
 			// textBoxTrace
-			// 
+			//
 			this.textBoxTrace.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.textBoxTrace.Font = new System.Drawing.Font("ＭＳ ゴシック", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
 			this.textBoxTrace.Location = new System.Drawing.Point(3, 3);
@@ -186,9 +186,9 @@
 			this.textBoxTrace.ScrollBars = System.Windows.Forms.ScrollBars.Both;
 			this.textBoxTrace.Size = new System.Drawing.Size(370, 165);
 			this.textBoxTrace.TabIndex = 0;
-			// 
+			//
 			// tabPageConsole
-			// 
+			//
 			this.tabPageConsole.Controls.Add(this.textBoxCommand);
 			this.tabPageConsole.Controls.Add(this.textBoxConsole);
 			this.tabPageConsole.Location = new System.Drawing.Point(4, 22);
@@ -198,18 +198,18 @@
 			this.tabPageConsole.TabIndex = 2;
 			this.tabPageConsole.Text = "コンソール";
 			this.tabPageConsole.UseVisualStyleBackColor = true;
-			// 
+			//
 			// textBoxCommand
-			// 
+			//
 			this.textBoxCommand.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.textBoxCommand.Location = new System.Drawing.Point(3, 149);
 			this.textBoxCommand.Name = "textBoxCommand";
 			this.textBoxCommand.Size = new System.Drawing.Size(370, 19);
 			this.textBoxCommand.TabIndex = 0;
 			this.textBoxCommand.KeyDown += new System.Windows.Forms.KeyEventHandler(this.textBoxCommand_KeyDown);
-			// 
+			//
 			// textBoxConsole
-			// 
+			//
 			this.textBoxConsole.Dock = System.Windows.Forms.DockStyle.Top;
 			this.textBoxConsole.Font = new System.Drawing.Font("ＭＳ ゴシック", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(128)));
 			this.textBoxConsole.Location = new System.Drawing.Point(3, 3);
@@ -219,9 +219,9 @@
 			this.textBoxConsole.ScrollBars = System.Windows.Forms.ScrollBars.Both;
 			this.textBoxConsole.Size = new System.Drawing.Size(370, 143);
 			this.textBoxConsole.TabIndex = 1;
-			// 
+			//
 			// checkBoxTopMost
-			// 
+			//
 			this.checkBoxTopMost.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
 			this.checkBoxTopMost.Appearance = System.Windows.Forms.Appearance.Button;
 			this.checkBoxTopMost.AutoSize = true;
@@ -232,9 +232,9 @@
 			this.checkBoxTopMost.Text = "最前面に表示";
 			this.checkBoxTopMost.UseVisualStyleBackColor = true;
 			this.checkBoxTopMost.CheckedChanged += new System.EventHandler(this.checkBoxTopMost_CheckedChanged);
-			// 
+			//
 			// button1
-			// 
+			//
 			this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.button1.Location = new System.Drawing.Point(283, 229);
 			this.button1.Name = "button1";
@@ -243,9 +243,9 @@
 			this.button1.Text = "閉じる";
 			this.button1.UseVisualStyleBackColor = true;
 			this.button1.Click += new System.EventHandler(this.button1_Click);
-			// 
+			//
 			// button2
-			// 
+			//
 			this.button2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
 			this.button2.Location = new System.Drawing.Point(188, 229);
 			this.button2.Name = "button2";
@@ -254,9 +254,9 @@
 			this.button2.Text = "データ更新";
 			this.button2.UseVisualStyleBackColor = true;
 			this.button2.Click += new System.EventHandler(this.button2_Click);
-			// 
+			//
 			// DebugDialog
-			// 
+			//
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
 			this.ClientSize = new System.Drawing.Size(384, 263);

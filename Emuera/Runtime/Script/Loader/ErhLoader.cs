@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.GameData.Variable;
+using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.GameView;
 using MinorShift.Emuera.Runtime.Script.Data;
@@ -19,7 +19,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 	private Queue<DimLineWC> dimlines = null!;
 
 	/// <summary>
-	/// 
+	///
 	/// </summary>
 	/// <param name="displayReport"></param>
 	/// <returns></returns>
@@ -162,7 +162,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 
 	//#define FOO (～～)     id to wc
 	//#define BAR($1) (～～)     idwithargs to wc(replaced)
-	//#diseble FOOBAR             
+	//#diseble FOOBAR
 	//#dim piyo, i
 	//#dims puyo, j
 	//static List<string> keywordsList = new List<string>();

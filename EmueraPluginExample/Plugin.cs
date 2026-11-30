@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Utils.PluginSystem;
+using MinorShift.Emuera.Runtime.Utils.PluginSystem;
 using System.Windows;
 using System.Windows.Forms;
 
@@ -8,7 +8,7 @@ namespace EmueraPluginExample
 	//class MUST be named PluginManifest
 	public class PluginManifest : PluginManifestAbstract
     {
-        public PluginManifest() { 
+        public PluginManifest() {
             //Add all Methods
             methods.Add(new HelloWorldMethod());
             methods.Add(new ParametersAndReferencesMethod());

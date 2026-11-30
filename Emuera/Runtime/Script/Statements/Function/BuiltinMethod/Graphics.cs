@@ -1,4 +1,4 @@
-﻿// Graphics and sprite builtins (画像処理系), plus the EE/EM graphics patches built around them.
+// Graphics and sprite builtins (画像処理系), plus the EE/EM graphics patches built around them.
 
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;

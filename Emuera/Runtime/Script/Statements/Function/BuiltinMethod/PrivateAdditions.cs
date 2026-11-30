@@ -1,4 +1,4 @@
-﻿// EM_私家版 additions (EM_私家版_追加関数): XML, Map, DataTable, textbox and the rest.
+// EM_私家版 additions (EM_私家版_追加関数): XML, Map, DataTable, textbox and the rest.
 
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;

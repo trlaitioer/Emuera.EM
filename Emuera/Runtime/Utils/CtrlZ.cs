@@ -1,4 +1,4 @@
-﻿//This is used by ctrl-z shortcut to undo last input.
+//This is used by ctrl-z shortcut to undo last input.
 //It does this by loading last save, and repeating all inputs except last one.
 //TONOTDO:
 //* Maybe add ctrl-shift-z hotkey that will undo AND refresh RNG at the end.

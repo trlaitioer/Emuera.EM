@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using MinorShift.Emuera.GameData.Function;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;

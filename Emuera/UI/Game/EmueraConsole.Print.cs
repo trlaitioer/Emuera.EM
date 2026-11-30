@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Config;
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
@@ -495,7 +495,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	}
 
 	/// <summary>
-	/// 
+	///
 	/// </summary>
 	/// <param name="str"></param>
 	/// <param name="position"></param>
@@ -926,7 +926,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	}
 
 	/// <summary>
-	/// 
+	///
 	/// </summary>
 	/// <param name="force">バッファーが空でも改行する</param>
 	public void PrintFlush(bool force)

@@ -1,4 +1,4 @@
-﻿// Graphics argument readers shared by the builtins in Graphics.cs, which call them unqualified through a
+// Graphics argument readers shared by the builtins in Graphics.cs, which call them unqualified through a
 // `using static`. Not registered itself: this class carries no [BuiltinMethod] factory.
 
 using MinorShift.Emuera.Runtime.Script.Statements;

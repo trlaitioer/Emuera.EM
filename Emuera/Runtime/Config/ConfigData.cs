@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.Runtime.Script.Statements.Expression;
+using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.Sub;
@@ -743,7 +743,7 @@ internal sealed class ConfigData
 						item = GetRequiredConfigItem(ConfigCode.CompatiLinefeedAs1739);
 						break;
 					//if ((item.Code == ConfigCode.IgnoreWarningFiles))
-					//{ 
+					//{
 					//    if (!defineIgnoreWarningFiles)
 					//        (item.GetValue<List<string>>()).Clear();
 					//    defineIgnoreWarningFiles = true;

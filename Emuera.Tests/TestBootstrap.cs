@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using MinorShift.Emuera;
 using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.Runtime.Config;

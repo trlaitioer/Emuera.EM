@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.GameData.Variable;
+using MinorShift.Emuera.GameData.Variable;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -741,7 +741,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 		}
 
 		/// <summary>
-		/// 
+		///
 		/// </summary>
 		/// <param name="refArray">データを書き出す先。読み捨てるならnull</param>
 		/// <param name="needInit">データがない部分を0で埋める必要があるか</param>

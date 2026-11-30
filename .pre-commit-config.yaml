@@ -5,6 +5,13 @@ repos:
     -   id: check-merge-conflict
     -   id: check-added-large-files
     -   id: check-yaml
+    -   id: check-case-conflict
+    -   id: check-illegal-windows-names
+    -   id: check-symlinks
+    -   id: check-xml
+    -   id: detect-private-key
+    -   id: trailing-whitespace
+    -   id: fix-byte-order-marker
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.0
     hooks:
@@ -12,11 +19,3 @@ repos:
         args: [ --fix ]
     -   id: ruff-format
         types_or: [ python, pyi, jupyter, markdown ]
--   repo: local
-    hooks:
-    -   id: restore-bom
-        name: restore UTF-8 BOM
-        entry: uv run --script scripts/restore_bom.py
-        language: system
-        pass_filenames: true
-        files: ^Emuera(\.Tests)?/.*\.cs$

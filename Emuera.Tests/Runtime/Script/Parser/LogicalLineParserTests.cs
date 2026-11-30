@@ -1,4 +1,4 @@
-﻿using MinorShift.Emuera.GameProc.Function;
+using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;

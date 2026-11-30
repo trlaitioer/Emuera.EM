@@ -24,9 +24,7 @@
 
 ### 编码
 
-- `Emuera/`、`Emuera.Tests/` 下的 `.cs` 为 **UTF-8 with BOM**
-  - 编码差异不影响程序运行，由 pre-commit 钩子 `restore-bom` 处理
-- `docs/` 下的 `.md` 为 UTF-8
+- 所有文件（代码、文档等）统一使用 `UTF-8` 编码
 
 ### 文档 / 注释
 
@@ -74,10 +72,9 @@ C# 写法在修改相关代码时按需更新，参见 [ADR-0001](docs/adr/0001-
 
 ## 提交前检查
 
-仓库使用 [pre-commit](.pre-commit-config.yaml)，钩子如下：
+仓库使用 [pre-commit](.pre-commit-config.yaml)：
 - `ruff-check` / `ruff-format`（Python lint 与格式化，见上方「格式化」）
-- [restore-bom](scripts/restore_bom.py)（补回 C# 的 BOM）
-- 通用检查（check-merge-conflict、check-added-large-files、check-yaml）
+- 通用检查（`check-merge-conflict`、`check-added-large-files`、`check-yaml` 等）
 
 安装 `pre-commit` 和 `uv` 后，在仓库根目录运行 `pre-commit run --all-files --show-diff-on-failure` 检查所有已跟踪文件。若钩子修复了文件，检查差异后重新运行。
 

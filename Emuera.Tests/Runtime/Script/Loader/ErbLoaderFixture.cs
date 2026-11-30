@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.Runtime.Script.Statements;

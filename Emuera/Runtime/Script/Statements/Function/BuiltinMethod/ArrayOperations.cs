@@ -1,4 +1,4 @@
-﻿// Variable-operation builtins (変数操作系), plus the EE_ERD and ARRAYMSORT string-array additions.
+// Variable-operation builtins (変数操作系), plus the EE_ERD and ARRAYMSORT string-array additions.
 
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Script.Statements;
