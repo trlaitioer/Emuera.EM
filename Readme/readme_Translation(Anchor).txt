@@ -58,18 +58,18 @@ In order to translate character files and their contents, you need to use a syst
 
 1) Create a file named TRCHARA.csv inside the root CSV one or any of its sub-folders, this will contain the translated content.
 	1b) As long as the filename starts with 'TRCHARA' (all caps) and ends with '.csv', it may have any name.
-		"TRCHARA(ÉLÉ~ÉLÉX).csv" for example is a valid TRCHARA filename.
+		"TRCHARA(„Ç≠„Éü„Ç≠„Çπ).csv" for example is a valid TRCHARA filename.
 	1a) For better organization, you can create multiple TRCHARA.csv files, each having different character translation data.
 		Better yet if you name each differently
 
 2) Add translation data for each character in the TRCHARA file, as follows:
 	2a) First start with "NO,XXX" where XXX is the character number on the character csv file.
-		It'll accept "î‘çÜ,XXX" as well, if you prefer to copy&paste from the original file.
+		It'll accept "Áï™Âè∑,XXX" as well, if you prefer to copy&paste from the original file.
 	2b) From here on, all steps are optional, add just what you wish to translate, each on a single line of text:
-		"NAME,Full Translated Name," or "ñºëO,Full Translated Name,"
-	2c) "CALLNAME,Nickname," or "åƒÇ—ñº,Nickname,". Remember, there's an "," at the end.
-	2d) "NICKNAME,Nickname," or "Ç†Çæñº,Nickname" <-- only add if it Ç†Çæñº exists on the original file
-		"MASTERNAME,How they adress their master," or "éÂêlÇÃåƒÇ—ï˚,Name of Master," <-- only add if éÂêlÇÃåƒÇ—ï˚ is present on the original file
+		"NAME,Full Translated Name," or "ÂêçÂâç,Full Translated Name,"
+	2c) "CALLNAME,Nickname," or "Âëº„Å≥Âêç,Nickname,". Remember, there's an "," at the end.
+	2d) "NICKNAME,Nickname," or "„ÅÇ„Å†Âêç,Nickname" <-- only add if it „ÅÇ„Å†Âêç exists on the original file
+		"MASTERNAME,How they adress their master," or "‰∏ª‰∫∫„ÅÆÂëº„Å≥Êñπ,Name of Master," <-- only add if ‰∏ª‰∫∫„ÅÆÂëº„Å≥Êñπ is present on the original file
 	2e) "CSTR,XX,Character string to be translated". Do note there's no "," on the end of the line of CSTR data. The XX number must be equal to the original number.
 	2f) When the translation data for that character is complete, add a new line with "ENDCHR,XXX," with XXX as the number of the character
 		You may also use "ENDCHR,," to the same effect, but the above is better for organization purposes
@@ -88,7 +88,7 @@ str TR_NAME (string code, int index)
 	As some scripts may make use of CSTRs, you as the scripter should make sure to deal with the problems that could arise from using TR_NAME before publishing your changes.
 	Also note that TRCHARA translated strings are always translated due to the nature of the beast, so there's no need for a character-equivalent command to exist.
 	Some valid uses as follows:
-		PRINTFORML %TR_NAME(ABL,"ä¥ê´")%
-		CSTR:99 = The string %TR_NAME("ABL",25)% is a translation of ä¥ê´
+		PRINTFORML %TR_NAME(ABL,"ÊÑüÊÄß")%
+		CSTR:99 = The string %TR_NAME("ABL",25)% is a translation of ÊÑüÊÄß
 
 If you have any bug reports or comments or it just doesn't work @Bartoum or @JVN on the discord channel or post in the /hgg/ thread.

@@ -1,4 +1,4 @@
-﻿タイトル：EmueraEE 最終更新日:2022/05/31
+タイトル：EmueraEE 最終更新日:2022/05/31
 バージョン：1.824+v15+EMv8+EEv15
 改変者：Enter
 元となったアプリケーション：Emuera1.824+v15（妊）|дﾟ)の中の人、及びMinorShift制作）、WebP-wrapper(JosePineiro制作)、Emuera.EM（EvilMask制作）

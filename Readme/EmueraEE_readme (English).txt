@@ -1,4 +1,4 @@
-﻿App name:EmueraEE Latest update:2022/05/21
+App name:EmueraEE Latest update:2022/05/21
 Version:1.824+v15+EMv7+EEv14
 Developer:Enter
 Original Application:Emuera1.824+v15(Developed by 妊）|дﾟ)の中の人 and MinorShift),WebP-wrapper(Developed by JosePineiro)
