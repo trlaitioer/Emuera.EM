@@ -18,13 +18,18 @@ internal static class ErbLoaderFixture
 	/// 返回「无差错装载」标志与该 (唯一) 函数的指令行。夹具放在 Depth==0 的系统标签里:
 	/// 默认 Config.IgnoreUncalledFunction 会跳过未被调用的普通函数。
 	/// </summary>
-	public static async Task<(bool Loaded, List<InstructionLine> Body)> LoadErb(string rootName, params string[] fileLines)
+	public static Task<(bool Loaded, List<InstructionLine> Body)> LoadErb(string rootName, params string[] fileLines)
 	{
 		string root = GameRootScope.UseTempRoot(rootName);
 		string erbDir = Path.Combine(root, "erb");
 		Directory.CreateDirectory(erbDir);
 		string path = Path.Combine(erbDir, "test.erb");
 		File.WriteAllLines(path, fileLines, new UTF8Encoding(false));
+		return LoadErbFile(path);
+	}
+
+	public static async Task<(bool Loaded, List<InstructionLine> Body)> LoadErbFile(string path)
+	{
 		// EraStreamReader 走 Preload 的缓存,未预读的文件在 OpenOnCache 里直接 KeyNotFound
 		await Preload.Load(path);
 
