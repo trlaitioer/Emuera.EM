@@ -263,6 +263,50 @@ public class EraBinaryDataReaderTests
 		Assert.Null(EraBinaryDataReader.CreateReader(save));
 	}
 
+	[Fact]
+	public void CreateReader_OnStreamShorterThanHeader_ReturnsNull()
+	{
+		using MemoryStream save = new(new byte[7]);
+
+		Assert.Null(EraBinaryDataReader.CreateReader(save));
+	}
+
+	[Fact]
+	public void CreateReader_WhenHeaderReadFails_ReportsSaveDataError()
+	{
+		using HeaderReadFailureStream save = new();
+
+		FileEE error = Assert.Throws<FileEE>(() => EraBinaryDataReader.CreateReader(save));
+		Assert.Equal($"{trerror.CorruptedSaveData.Text} (IOException: {HeaderReadFailureStream.ErrorDetail})", error.Message);
+		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(error));
+	}
+
+	private sealed class HeaderReadFailureStream() : MemoryStream(BitConverter.GetBytes(EraBDConst.Header))
+	{
+		public const string ErrorDetail = "Save header read failed.";
+
+		public override int Read(Span<byte> buffer) => throw new IOException(ErrorDetail);
+
+		public override int Read(byte[] buffer, int offset, int count) => throw new IOException(ErrorDetail);
+	}
+
+	[Fact]
+	public void CreateReader_WhenLengthQueryFails_ReportsSaveDataError()
+	{
+		using LengthQueryFailureStream save = new();
+
+		FileEE error = Assert.Throws<FileEE>(() => EraBinaryDataReader.CreateReader(save));
+		Assert.Equal($"{trerror.CorruptedSaveData.Text} (IOException: {LengthQueryFailureStream.ErrorDetail})", error.Message);
+		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(error));
+	}
+
+	private sealed class LengthQueryFailureStream : MemoryStream
+	{
+		public const string ErrorDetail = "Save length query failed.";
+
+		public override long Length => throw new IOException(ErrorDetail);
+	}
+
 	/// <summary>内容级损坏的出口之一(nullable-migration-34 第 2 组):重复键。它坏的是内容而不是流,
 	/// 故不在 <c>SaveDataReader.Guarded</c> 的漏斗里,旧写法把 BCL 的 <see cref="ArgumentException"/>
 	/// 漏给兜底分支;现在与解码失败同档同文案。</summary>

@@ -249,30 +249,30 @@ internal abstract class EraBinaryDataReader : IDisposable
 	#endregion
 
 	{
-		if (fs == null || fs.Length < sizeof(ulong))
+		if (fs == null)
 		{
 			return null;
+		}
+
+		try
+		{
+			if (fs.Length < sizeof(ulong))
+			{
+				return null;
+			}
+		}
+		catch (IOException e)
+		{
+			throw CorruptedSaveDataError(e);
 		}
 
 		SaveDataReader reader = new(fs, true);
 
 		#region EM_私家版_セーブ圧縮
 
-		ulong header;
-		try
+		ulong header = reader.ReadUInt64();
+		if (header != EraBDConst.Header && header != EraBDConst.ZipHeader)
 		{
-			//if (reader.ReadUInt64() != EraBDConst.Header)
-			//	return null;
-			header = reader.ReadUInt64();
-			if (header != EraBDConst.Header && header != EraBDConst.ZipHeader)
-			{
-				return null;
-			}
-		}
-		catch (Exception)
-		{
-			// The magic itself could not be read (a failure from the medium). The file never said it was a
-			// binary save, so the text fallback stays the answer.
 			return null;
 		}
 
