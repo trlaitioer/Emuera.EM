@@ -44,15 +44,11 @@ internal static class GlobalStatic
 	public static LabelDictionary LabelDictionary = null!;
 
 
-	//ERBloaderに引数解析の結果を渡すための橋渡し変数
-	//1756 Processから移動。Program.AnalysisMode用
-	public static readonly Dictionary<string, long> tempDic = new(StringComparer.OrdinalIgnoreCase);
+	// Undefined expression functions found outside ERB diagnostic collection, including ERH declarations.
+	public static readonly Dictionary<string, long> UndefinedExpressionCountsOutsideErb = new(StringComparer.OrdinalIgnoreCase);
 
-	/// <summary>
-	/// Guards <see cref="tempDic"/>. In AnalysisMode the dictionary is written from the depth-layer
-	/// workers of ErbLoader.ParseScript, so every write and the read-back enumeration take this lock.
-	/// </summary>
-	public static readonly object TempDicLock = new();
+	/// <summary>Guards updates and snapshots of <see cref="UndefinedExpressionCountsOutsideErb"/>.</summary>
+	public static readonly object UndefinedExpressionCountsLock = new();
 
 	#region EE_FORCE_QUIT_AND_RESTART
 
@@ -89,6 +85,6 @@ internal static class GlobalStatic
 		//MainWindow = null;
 		LabelDictionary = null!;
 		IdentifierDictionary = null!;
-		tempDic.Clear();
+		UndefinedExpressionCountsOutsideErb.Clear();
 	}
 }

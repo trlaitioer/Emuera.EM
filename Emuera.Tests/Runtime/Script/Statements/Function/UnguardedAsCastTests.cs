@@ -175,9 +175,6 @@ public class UnguardedAsCastTests : IDisposable
 		Directory.CreateDirectory(erbDir);
 		string path = Path.Combine(erbDir, "test.erb");
 		File.WriteAllLines(path, ["@SYSTEM_TITLE", ConstArray, assignment], new UTF8Encoding(false));
-		// Preload 是装载期的缓存入口,未预读的文件在 OpenOnCache 里直接 KeyNotFound
-		await Preload.Load(path);
-
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原
 		LogicalLine? placeholder = GlobalStatic.Process.scaningLine;
 		GlobalStatic.LabelDictionary.RemoveAll();
@@ -185,7 +182,7 @@ public class UnguardedAsCastTests : IDisposable
 		try
 		{
 			var loader = new ErbLoader(null!, GlobalStatic.EMediator, GlobalStatic.Process);
-			await loader.LoadErbList([path], GlobalStatic.LabelDictionary);
+			await loader.LoadErbList([path], GlobalStatic.LabelDictionary, ErbPreloadMode.Refresh);
 
 			FunctionLabelLine label = Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false));
 			List<InstructionLine> body = [];

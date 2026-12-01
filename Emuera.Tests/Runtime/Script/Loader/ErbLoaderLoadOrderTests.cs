@@ -50,6 +50,36 @@ public class ErbLoaderLoadOrderTests : IDisposable
 	}
 
 	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadErbList_KeepsFirstOccurrenceOfEachFile(bool analysisMode)
+	{
+		GameRootScope.UseTempRoot("erb-list-duplicate");
+		string first = WriteErb("a.erb", "@EVENTFIRST", "RETURN 0");
+		string second = WriteErb("b.erb", "@EVENTFIRST", "RETURN 1");
+		string firstSpelling = Path.Combine(Program.ErbRoot.FullName, ".", "a.erb");
+		await Preload.Load(first);
+		File.WriteAllLines(first, ["@EVENTFIRST", "RETURN 2"]);
+		bool previousAnalysisMode = Program.AnalysisMode;
+		try
+		{
+			Program.AnalysisMode = analysisMode;
+			string initialPath = analysisMode ? firstSpelling : first;
+			Assert.True(await ErbLoaderFixture.LoadErbFiles([initialPath, second, first, firstSpelling]));
+
+			string[] expectedNames = analysisMode ? [firstSpelling, second] : ["a.erb", "b.erb"];
+			List<FunctionLabelLine> events = GlobalStatic.LabelDictionary.GetEventLabels("EVENTFIRST")![2];
+			Assert.Equal(expectedNames, events.Select(label => label.Position!.Value.Filename));
+			Assert.True(Preload.TryGetFileLines(first, out string[]? lines));
+			Assert.Equal(["@EVENTFIRST", analysisMode ? "RETURN 0" : "RETURN 2"], lines);
+		}
+		finally
+		{
+			Program.AnalysisMode = previousAnalysisMode;
+		}
+	}
+
+	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
 	public async Task LoadErbDir_DynamicCallformKeepsUncalledFunctionsUsable(bool dynamicCall)
@@ -113,6 +143,55 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		Assert.Empty(next.Diagnostics);
 		Assert.Empty(next.ErrorLines);
 		Assert.Equal(4, result.Diagnostics.Count);
+	}
+
+	[Fact]
+	public async Task LoadErb_AnalysisCountsUndefinedExpressionFunctionsAcrossStages()
+	{
+		GameRootScope.UseTempRoot("erb-analysis-diagnostics");
+		const string expressionFunction = "MISSING_EXPRESSION_FUNCTION";
+		string path = WriteErb("analysis.erb", "@SYSTEM_TITLE",
+			$"VARI REVIEWVAR = {expressionFunction}()",
+			$"PRINTFORM {{{expressionFunction}()}}",
+			"CALL MISSING_CALL_TARGET",
+			"CALL ANALYSIS_DEFAULT_ARG, 1",
+			$"@ANALYSIS_DEFAULT_ARG, ARG:0 = {expressionFunction}()",
+			"RETURN 0");
+		bool previousAnalysisMode = Program.AnalysisMode;
+		try
+		{
+			Program.AnalysisMode = true;
+			ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([path]);
+
+			Assert.True(result.Succeeded);
+			Assert.Empty(result.ErrorLines);
+			Assert.Equal<ParserDiagnostic>(
+				[
+					MissingExpression(1),
+					MissingExpression(5),
+					MissingExpression(2),
+					new(string.Format(trerror.NotDefinedFunc.Text, "MISSING_CALL_TARGET"),
+						new ScriptPosition(path, 3), 2, Kind: ParserDiagnosticKind.UndefinedFunction)
+				],
+				result.Diagnostics);
+			IReadOnlyDictionary<string, long> counts = ErbLoader.CountUndefinedExpressionFunctions(result.Diagnostics,
+				[new(expressionFunction.ToLowerInvariant(), 2), new("HEADER_EXPRESSION_FUNCTION", 1)]);
+			Assert.Equal(2, counts.Count);
+			Assert.Equal(5L, counts[expressionFunction]);
+			Assert.Equal(1L, counts["HEADER_EXPRESSION_FUNCTION"]);
+			lock (GlobalStatic.UndefinedExpressionCountsLock)
+			{
+				Assert.DoesNotContain(expressionFunction, GlobalStatic.UndefinedExpressionCountsOutsideErb.Keys);
+			}
+		}
+		finally
+		{
+			Program.AnalysisMode = previousAnalysisMode;
+		}
+
+		ParserDiagnostic MissingExpression(int line) => new(
+			string.Format(trerror.NotDefinedUserFunc.Text, expressionFunction), new ScriptPosition(path, line), 2,
+			Kind: ParserDiagnosticKind.UndefinedExpressionFunction, FunctionName: expressionFunction);
 	}
 
 	[Theory]
