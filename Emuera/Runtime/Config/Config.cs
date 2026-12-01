@@ -344,11 +344,24 @@ internal static class Config
 		EmueraLang = instance.GetConfigValue<string>(ConfigCode.EmueraLang);
 	}
 
-	public static void SetLanguageSetting(ConfigData instance, string lang)
+	public static bool SetLanguageSetting(ConfigData instance, string lang)
 	{
-		instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(lang);
+		ConfigItem<string> item = instance.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
+		if (item.Fixed || item.Value == lang)
+		{
+			return false;
+		}
+
+		string previous = item.Value;
+		item.Value = lang;
+		if (!instance.SaveConfig())
+		{
+			item.Value = previous;
+			return false;
+		}
+
 		UpdateLangSetting(instance);
-		instance.SaveConfig();
+		return true;
 	}
 
 	#endregion

@@ -141,8 +141,8 @@ internal static class Program
 
 		#region EM_私家版_Emuera多言語化改造
 
-		Lang.LoadLanguageFiles();
-		Lang.SetLanguage();
+		Lang.LoadLanguageFiles(GameRoot);
+		ApplyUiLanguage();
 
 		#endregion
 
@@ -319,6 +319,15 @@ internal static class Program
 			Application.Restart();
 		#endregion
 		*/
+	}
+
+	internal static void ApplyUiLanguage()
+	{
+		string? unavailableLanguage = Lang.ApplyLanguage(Config.EmueraLang, CultureInfo.CurrentUICulture);
+		if (unavailableLanguage != null)
+		{
+			Dialog.Show(Lang.MessageBox.ConfigError.Text, string.Format(Lang.MessageBox.LanguagePackUnavailable.Text, unavailableLanguage));
+		}
 	}
 
 	/// <summary>

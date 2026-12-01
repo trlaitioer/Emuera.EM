@@ -23,6 +23,7 @@
     <tr id="UI.MainWindow.Help"><![CDATA[Help(&H)]]></tr>
     <tr id="UI.MainWindow.Help.Config"><![CDATA[Setting(&C)]]></tr>
     <tr id="UI.MainWindow.Language"><![CDATA[Language(&L)]]></tr>
+    <tr id="UI.MainWindow.Language.FollowSystem"><![CDATA[Follow system]]></tr>
     <tr id="UI.MainWindow.ContextMenu.KeyMacro"><![CDATA[Macro]]></tr>
     <tr id="UI.MainWindow.ContextMenu.Cut"><![CDATA[Cut]]></tr>
     <tr id="UI.MainWindow.ContextMenu.Copy"><![CDATA[Copy]]></tr>

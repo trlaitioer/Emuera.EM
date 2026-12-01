@@ -153,7 +153,8 @@ internal sealed class ConfigItem<T> : AConfigItem
 	/// ジェネリック化大失敗。なんかうまい方法ないかな～
 	public override bool TryParse(string? param)
 	{
-		if (string.IsNullOrEmpty(param))
+		// A blank interface language explicitly follows the system, even over a game's default.
+		if (param == null || (param.Length == 0 && Code != ConfigCode.EmueraLang))
 		{
 			return false;
 		}
