@@ -1,7 +1,8 @@
+using Microsoft.VisualBasic;
 using MinorShift.Emuera.GameData.Function;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
-using System.Reflection;
+using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
 
@@ -93,33 +94,36 @@ public class FunctionMethodTests
 		Assert.Equal("123", InvokeWith(m, [new SingleLongTerm(123)], null));
 	}
 
-	[Fact]
-	public void Tofull_ConvertsToFullWidth()
+	[Theory]
+	[InlineData(nameof(UseLanguage.JAPANESE), 0x0411, 6)]
+	[InlineData(nameof(UseLanguage.KOREAN), 0x0412, 7)]
+	[InlineData(nameof(UseLanguage.CHINESE_HANS), 0x0804, 8)]
+	[InlineData(nameof(UseLanguage.CHINESE_HANT), 0x0404, 7)]
+	public void ScriptLanguageControlsByteLengthsAndWidthConversion(string language, int expectedLocale, int expectedBytes)
 	{
-		Assert.Equal("ａｂｃ", InvokeWithJapaneseLanguage("TOFULL", "abc"));
-	}
-
-	[Fact]
-	public void Tohalf_ConvertsToHalfWidth()
-	{
-		Assert.Equal("abc", InvokeWithJapaneseLanguage("TOHALF", "ａｂｃ"));
-	}
-
-	private static object InvokeWithJapaneseLanguage(string name, string input)
-	{
-		PropertyInfo language = typeof(Config).GetProperty(nameof(Config.Language), BindingFlags.Public | BindingFlags.Static)
-			?? throw new InvalidOperationException("Config.Language not found");
-		int previousLanguage = Config.Language;
+		UseLanguage previousLanguage = Config.ScriptLanguage;
 		try
 		{
-			language.SetValue(null, 0x0411);
-			var method = FunctionMethodCreator.GetMethodList()[name];
-			return InvokeWith(method, [new SingleStrTerm(input)], null);
+			Config.ApplyScriptLanguage(Enum.Parse<UseLanguage>(language));
+
+			Assert.Equal(expectedLocale, Config.ScriptLocaleId);
+			Assert.Equal((long)expectedBytes, Assert.IsType<long>(InvokeWith(Method("STRLENS"), [new SingleStrTerm("Aあ가汉龘")], null)));
+			Assert.Equal("ａｂｃ", InvokeWith(Method("TOFULL"), [new SingleStrTerm("abc")], null));
+			Assert.Equal("abc", InvokeWith(Method("TOHALF"), [new SingleStrTerm("ａｂｃ")], null));
 		}
 		finally
 		{
-			language.SetValue(null, previousLanguage);
+			Config.ApplyScriptLanguage(previousLanguage);
 		}
+	}
+
+	[Fact]
+	public void UnsupportedWidthConversionReportsTheFunctionAndLocale()
+	{
+		CodeEE error = Assert.Throws<CodeEE>(() => LangManager.ConvertWidth("abc", VbStrConv.Wide, 0x0409, "TOFULL"));
+
+		Assert.Contains("TOFULL", error.Message, StringComparison.Ordinal);
+		Assert.Contains("0x0409", error.Message, StringComparison.Ordinal);
 	}
 
 	#endregion

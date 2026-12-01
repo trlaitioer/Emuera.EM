@@ -212,26 +212,7 @@ internal static class Config
 		Ctrl_Z_Enabled = instance.GetConfigValue<bool>(ConfigCode.Ctrl_Z_Enabled);
 
 
-		UseLanguage lang = instance.GetConfigValue<UseLanguage>(ConfigCode.useLanguage);
-		switch (lang)
-		{
-			case UseLanguage.JAPANESE:
-				Language = 0x0411;
-				LangManager.setEncode(932);
-				break;
-			case UseLanguage.KOREAN:
-				Language = 0x0412;
-				LangManager.setEncode(949);
-				break;
-			case UseLanguage.CHINESE_HANS:
-				Language = 0x0804;
-				LangManager.setEncode(936);
-				break;
-			case UseLanguage.CHINESE_HANT:
-				Language = 0x0404;
-				LangManager.setEncode(950);
-				break;
-		}
+		ApplyScriptLanguage(instance.GetConfigValue<UseLanguage>(ConfigCode.useLanguage));
 
 		if (FontSize < 8)
 		{
@@ -342,6 +323,21 @@ internal static class Config
 	{
 		EnglishConfigOutput = instance.GetConfigValue<bool>(ConfigCode.EnglishConfigOutput);
 		EmueraLang = instance.GetConfigValue<string>(ConfigCode.EmueraLang);
+	}
+
+	internal static void ApplyScriptLanguage(UseLanguage language)
+	{
+		(int localeId, int codePage) = language switch
+		{
+			UseLanguage.JAPANESE => (JapaneseScriptLocaleId, 932),
+			UseLanguage.KOREAN => (0x0412, 949),
+			UseLanguage.CHINESE_HANS => (0x0804, 936),
+			UseLanguage.CHINESE_HANT => (0x0404, 950),
+			_ => throw new ArgumentOutOfRangeException(nameof(language), language, null)
+		};
+		LangManager.SetEncoding(codePage);
+		ScriptLocaleId = localeId;
+		ScriptLanguage = language;
 	}
 
 	public static bool SetLanguageSetting(ConfigData instance, string lang)
@@ -704,7 +700,9 @@ internal static class Config
 	public static bool SystemNoTarget { get; private set; }
 	public static bool SystemIgnoreStringSet { get; private set; }
 
-	public static int Language { get; private set; }
+	private const int JapaneseScriptLocaleId = 0x0411;
+	internal static int ScriptLocaleId { get; private set; } = JapaneseScriptLocaleId;
+	internal static UseLanguage ScriptLanguage { get; private set; } = UseLanguage.JAPANESE;
 
 	public static GamePath SavDir { get; private set; } = null!;
 	public static GamePath ForceSavDir { get; private set; } = null!;

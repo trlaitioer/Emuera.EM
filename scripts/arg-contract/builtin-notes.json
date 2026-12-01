@@ -1859,9 +1859,9 @@
   "STRLENS": {
    "category": "字符串操作・参照",
    "upstream": "测量字符串长度并赋值给 RESULT:0，以 SHIFT-JIS 字节数为准，全角按 2 计",
-   "desc": "按当前语言编码的字节数计算字符串长度（全角计 2）并返回",
+   "desc": "按脚本处理语言计算并返回字符串的字节长度",
    "empty_slot": "—（少写或留空均报错）",
-   "notes": "字节数取 Config.Language 的编码，默认日语即 SHIFT-JIS；纯 ASCII 时直接返回字符数",
+   "notes": "ASCII 字符按 1 字节计。其他字符的编码与回退规则见[脚本处理语言](specs/language-settings.md#脚本处理语言)",
    "uncertain": false
   },
   "STRLENSU": {
@@ -1909,7 +1909,7 @@
    "upstream": "将半角字符转换为全角，赋值给 RESULTS:0 或作为返回值；也支持指令形式",
    "desc": "把半角字符转成全角（英数、片假名、空格等），返回转换后的字符串",
    "empty_slot": "—（少写或留空均报错）",
-   "notes": "半角空格会变成全角空格（见文档示例）；空串返回空串；走 VB StrConv(Wide)",
+   "notes": "半角空格转为全角空格，空串返回空串。转换条件见[脚本处理语言](specs/language-settings.md#脚本处理语言)",
    "uncertain": false
   },
   "TOHALF": {
@@ -1917,7 +1917,7 @@
    "upstream": "将全角字符转换为半角；没有对应半角字符的全角字符保持不变",
    "desc": "把全角字符转成半角（片假名转半角片假名等），返回转换后的字符串",
    "empty_slot": "—（少写或留空均报错）",
-   "notes": "无对应半角的字符原样保留；片假名会拆成半角+浊点半角字符（如 ﾊﾟ）",
+   "notes": "无对应半角的字符原样保留，带浊点或半浊点的片假名可拆成两个半角字符。转换条件见[脚本处理语言](specs/language-settings.md#脚本处理语言)",
    "uncertain": false
   },
   "TOINT": {

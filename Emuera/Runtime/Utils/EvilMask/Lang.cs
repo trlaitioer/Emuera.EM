@@ -242,7 +242,7 @@ internal sealed partial class Lang
 				[Managed] public static TranslatableString SystemFuncOverrideWarn { get; } = new("システム関数が上書きされたとき警告を表示する");
 				[Managed] public static TranslatableString DuplicateFuncWarn { get; } = new("同名の非イベント関数が複数定義されたとき警告する");
 				[Managed] public static TranslatableString WSIncludesFullWidth { get; } = new("全角スペースをホワイトスペースに含める");
-				[Managed] public static TranslatableString ANSI { get; } = new("内部で使用する東アジア言語");
+				[Managed] public static TranslatableString ANSI { get; } = new("スクリプト処理の言語（再起動後に反映）");
 			}
 
 			[Translate("システム2")]
@@ -459,6 +459,10 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString NotExistColorSpecifier { get; } = new("値をColor指定子として認識できません");
 		[Managed] public static TranslatableString ContainsNonNumericCharacters { get; } = new("数字でない文字が含まれています");
 		[Managed] public static TranslatableString InvalidSpecification { get; } = new("不正な指定です");
+		[Managed] public static TranslatableString InvalidScriptLanguage { get; } = new("スクリプト処理の言語「{0}」は無効です。既存の設定を使用します。");
+		[Managed]
+		public static TranslatableString StringWidthConversionUnavailable { get; } =
+			new("{0}を実行できません。スクリプト処理の言語（LCID 0x{1:X4}）に対応する全角・半角変換をWindowsで利用できるか確認してください。");
 		[Managed] public static TranslatableString DoesNotMatchCdflagElements { get; } = new("CDFLAGの要素数とCDFLAGNAME1及びCDFLAGNAME2の要素数が一致していません");
 
 		[Managed]

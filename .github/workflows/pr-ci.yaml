@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        culture: [ja-JP, zh-CN]
+        culture: [ja-JP, zh-CN, en-US]
 
     steps:
       - name: Checkout
@@ -81,6 +81,7 @@ jobs:
           if ($actual -ne '${{ matrix.culture }}') {
             throw "Expected culture '${{ matrix.culture }}', got '$actual'"
           }
+          Write-Host "Windows system locale: $((Get-WinSystemLocale).Name), UI culture: $((Get-UICulture).Name)"
 
       - name: Test NAudio (Debug-NAudio x64)
         run: dotnet run --project Emuera.Tests/Emuera.Tests.csproj -c Debug-NAudio -p:Platform=x64

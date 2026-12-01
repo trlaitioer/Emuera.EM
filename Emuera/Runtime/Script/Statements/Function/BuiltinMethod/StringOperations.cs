@@ -1,5 +1,6 @@
 // String builtins (文字列操作系), plus EM_私家版's REPLACE extension.
 
+using Microsoft.VisualBasic;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Parser;
@@ -506,8 +507,6 @@ internal sealed class StrChangeStyleMethod : FunctionMethod
 			return "";
 		}
 
-		// The `!` below only suppresses CS8603 from StrConv's `string?` return, which exists for a null
-		// input; str is non-null here, and an unsupported conversion throws ArgumentException.
 		switch (strType)
 		{
 			case StrFormType.Upper:
@@ -515,9 +514,9 @@ internal sealed class StrChangeStyleMethod : FunctionMethod
 			case StrFormType.Lower:
 				return str.ToLower();
 			case StrFormType.Half:
-				return Microsoft.VisualBasic.Strings.StrConv(str, Microsoft.VisualBasic.VbStrConv.Narrow, Config.Language)!;
+				return LangManager.ConvertWidth(str, VbStrConv.Narrow, Config.ScriptLocaleId, Name);
 			case StrFormType.Full:
-				return Microsoft.VisualBasic.Strings.StrConv(str, Microsoft.VisualBasic.VbStrConv.Wide, Config.Language)!;
+				return LangManager.ConvertWidth(str, VbStrConv.Wide, Config.ScriptLocaleId, Name);
 		}
 
 		return "";
