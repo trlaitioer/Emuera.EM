@@ -150,7 +150,7 @@ public class ExpressionArrayArgumentTests
 
 	private static (bool Built, InstructionLine Line) Parse(string text)
 	{
-		LogicalLine? parsed = LogicalLineParser.ParseLine(new CharStream(text), Pos, null);
+		LogicalLine? parsed = LogicalLineParser.ParseLine(new CharStream(text), Pos);
 		InstructionLine line = Assert.IsType<InstructionLine>(parsed);
 		bool built = ArgumentParser.SetArgumentTo(line);
 		return (built, line);

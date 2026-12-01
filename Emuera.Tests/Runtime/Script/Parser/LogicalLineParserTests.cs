@@ -23,7 +23,7 @@ public class LogicalLineParserTests
 
 	/// <summary>解析函数体行(不含 @/$/# 路由,console 传 null)。</summary>
 	private static LogicalLine? ParseBodyLine(string line)
-		=> LogicalLineParser.ParseLine(new CharStream(line), Pos, null);
+		=> LogicalLineParser.ParseLine(new CharStream(line), Pos);
 
 	/// <summary>解析标签行(@函数 / $跳转标签)。</summary>
 	private static LogicalLine ParseLabelLine(string line)
@@ -32,8 +32,8 @@ public class LogicalLineParserTests
 	[Fact]
 	public void EmptyLine_ReturnsNull()
 	{
-		Assert.Null(LogicalLineParser.ParseLine("", null!));
-		Assert.Null(LogicalLineParser.ParseLine("   \t ", null!));
+		Assert.Null(LogicalLineParser.ParseLine(""));
+		Assert.Null(LogicalLineParser.ParseLine("   \t "));
 	}
 
 	/// <summary>首个 @函数 之前的 VARI/VARS 没有可登记的父标签:给出脚本可见的解析错误,
@@ -43,7 +43,7 @@ public class LogicalLineParserTests
 	{
 		foreach (string text in new[] { "VARI X", "VARI ARR, 3", "VARS X", "VARS ARR, 2" })
 		{
-			var line = Assert.IsType<InvalidLine>(LogicalLineParser.ParseLine(new CharStream(text), Pos, null, null));
+			var line = Assert.IsType<InvalidLine>(LogicalLineParser.ParseLine(new CharStream(text), Pos));
 			Assert.Equal(trerror.LineBeforeFunc.Text, line.ErrMes);
 		}
 	}
@@ -54,8 +54,8 @@ public class LogicalLineParserTests
 	{
 		FunctionLabelLine parent = Assert.IsType<FunctionLabelLine>(ParseLabelLine("@FUNC_DIM"));
 
-		var vari = Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream("VARI X"), Pos, null, parent));
-		var vars = Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream("VARS Y"), Pos, null, parent));
+		var vari = Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream("VARI X"), Pos, parent));
+		var vars = Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream("VARS Y"), Pos, parent));
 
 		Assert.Equal(FunctionCode.VARI, vari.Function.Code);
 		Assert.Equal(FunctionCode.VARS, vars.Function.Code);
@@ -211,7 +211,7 @@ public class LogicalLineParserTests
 			}
 			else
 			{
-				parsed = LogicalLineParser.ParseLine(st, Pos, null, current);
+				parsed = LogicalLineParser.ParseLine(st, Pos, current);
 			}
 			Assert.NotNull(parsed);
 			Assert.False(parsed is InvalidLine || parsed is InvalidLabelLine,

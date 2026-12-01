@@ -1,8 +1,10 @@
 using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Data;
+using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
+using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
@@ -73,6 +75,84 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		{
 			ignoreUncalledFunction.SetValue(null, previous);
 		}
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task LoadErb_ReturnsDiagnosticsInFileAndParseOrder(bool fromDirectory)
+	{
+		GameRootScope.UseTempRoot("erb-diagnostic-order");
+		string priorityName = Path.Combine("priority#", "same.erb");
+		string ordinary = WriteErb("same.erb", "#LOCALSIZE 2", "@EVENTFIRST", "CALL ISSUE10_MISSING_ORDINARY");
+		string priority = WriteErb(priorityName, "@SYSTEM_TITLE", "RESULT == 1", "CALL ISSUE10_MISSING_PRIORITY");
+		string? directory = fromDirectory ? Program.ErbRoot.FullName : null;
+		string first = fromDirectory ? priorityName : "same.erb";
+		string second = fromDirectory ? "same.erb" : priorityName;
+		ParserDiagnostic ordinaryWarning = new(trerror.InvalidSharp.Text, new ScriptPosition("same.erb", 0), 1);
+		ParserDiagnostic priorityWarning = new(trerror.Use2EqualToAssign.Text, new ScriptPosition(priorityName, 1), 0);
+		ParserDiagnostic MissingCall(string file) => new(
+			string.Format(trerror.NotDefinedFunc.Text, file == priorityName ? "ISSUE10_MISSING_PRIORITY" : "ISSUE10_MISSING_ORDINARY"),
+			new ScriptPosition(file, 2), 2, Kind: ParserDiagnosticKind.UndefinedFunction);
+
+		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([ordinary, priority], directory);
+
+		Assert.True(result.Succeeded);
+		Assert.Null(result.Failure);
+		Assert.Equal<ParserDiagnostic>(
+			[fromDirectory ? priorityWarning : ordinaryWarning, fromDirectory ? ordinaryWarning : priorityWarning, MissingCall(first), MissingCall(second)],
+			result.Diagnostics);
+		Assert.Equal<ScriptErrorLine>(
+			[new(new ScriptPosition(first, 2), MissingCall(first).Message), new(new ScriptPosition(second, 2), MissingCall(second).Message)],
+			result.ErrorLines);
+
+		GlobalStatic.LabelDictionary = new LabelDictionary();
+		string clean = WriteErb("clean.erb", "@SYSTEM_TITLE", "RETURN 0");
+		ErbLoadResult next = await ErbLoaderFixture.LoadErbResult([clean]);
+		Assert.True(next.Succeeded);
+		Assert.Empty(next.Diagnostics);
+		Assert.Empty(next.ErrorLines);
+		Assert.Equal(4, result.Diagnostics.Count);
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task LoadErb_ReturnsDiagnosticsCollectedBeforeFailure(bool fromDirectory)
+	{
+		GameRootScope.UseTempRoot("erb-diagnostic-failure");
+		string broken = WriteErb("broken.erb", "@SYSTEM_TITLE", "RESULT == 1", "}");
+
+		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([broken], fromDirectory ? Program.ErbRoot.FullName : null);
+
+		Assert.False(result.Succeeded);
+		var failure = Assert.IsType<CodeEE>(result.Failure);
+		Assert.Equal(trerror.UnexpectedContinuationEnd.Text, failure.Message);
+		Assert.Equal(new ScriptPosition("broken.erb", 2), failure.Position);
+		Assert.Equal(new ParserDiagnostic(trerror.Use2EqualToAssign.Text, new ScriptPosition("broken.erb", 1), 0),
+			Assert.Single(result.Diagnostics));
+	}
+
+	[Fact]
+	public async Task LoadErb_IncludesErrorLineWhenSameLayerCallPropagatesCalleeError()
+	{
+		GameRootScope.UseTempRoot("erb-diagnostic-call-edge");
+		string path = WriteErb("call-edge.erb", "@EVENTFIRST", "CALL SYSTEM_TITLE, 1", "@SYSTEM_TITLE, ARG:0", "RETURN 0");
+
+		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([path]);
+
+		Assert.Null(result.Failure);
+		var callee = GlobalStatic.LabelDictionary.GetNonEventLabel("SYSTEM_TITLE")!;
+		var caller = Assert.Single(GlobalStatic.LabelDictionary.GetEventLabels("EVENTFIRST")![2]);
+		Assert.Equal(caller.Depth, callee.Depth);
+		var call = Assert.Single(ErbLoaderFixture.InstructionLines(caller));
+		string message = string.Format(trerror.SystemFuncHasArg.Text, "SYSTEM_TITLE");
+		Assert.True(call.IsError);
+		Assert.Equal(message, call.ErrMes);
+		Assert.Equal(new ParserDiagnostic(message, new ScriptPosition("call-edge.erb", 2), 2), Assert.Single(result.Diagnostics));
+		Assert.Equal<ScriptErrorLine>(
+			[new(new ScriptPosition("call-edge.erb", 2), message), new(new ScriptPosition("call-edge.erb", 1), message)],
+			result.ErrorLines);
 	}
 
 	private static string WriteErb(string name, params string[] lines)

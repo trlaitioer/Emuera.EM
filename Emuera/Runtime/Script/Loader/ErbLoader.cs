@@ -21,155 +21,156 @@ using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
 
-internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Process parentProcess)
-{
-	private readonly HashSet<string> ignoredFNFWarningFiles = new(StringComparer.OrdinalIgnoreCase);
-	private int ignoredFNFWarningCount;
+internal sealed record ErbLoadResult(
+	bool Succeeded,
+	IReadOnlyList<ParserDiagnostic> Diagnostics,
+	IReadOnlyList<ScriptErrorLine> ErrorLines,
+	Exception? Failure);
 
+internal sealed class ErbLoader(
+	EmueraConsole? output,
+	ExpressionMediator exm,
+	Process parentProcess,
+	Action<IReadOnlyList<ParserDiagnostic>, int>? reportDiagnostics = null)
+{
 	private int enabledLineCount;
 	private LabelDictionary labelDic = null!;
-
 	private bool noError = true;
 
-	/// <summary>
-	/// 複数のファイルを読む
-	/// </summary>
-	public async Task<bool> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary)
+	public Task<ErbLoadResult> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary)
 	{
-		BeginLoad(labelDictionary);
-		List<string> isOnlyEvent = [];
 		DateTime startTime = DateTime.Now;
-
-		try
+		return LoadAsync(labelDictionary, displayReport, startTime, async diagnostics =>
 		{
+			List<string> isOnlyEvent = [];
 			FileEnumerationOptions options = new(Config.Config.SearchSubdirectory, Config.Config.SortWithFilename, PrioritizeHashDirectories: true);
 			List<KeyValuePair<string, string>> erbFiles = FileEnumeration.Enumerate(erbDir, erbDir, "*.ERB", options);
 			labelDic.RemoveAll();
-
 			foreach ((string filename, string file) in erbFiles)
 			{
+				if (displayReport)
+				{
 #if DEBUG
-				if (displayReport)
-				{
-					output.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - startTime).TotalMilliseconds, filename));
-				}
+					output?.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - startTime).TotalMilliseconds, filename));
 #else
-				if (displayReport)
-				{
-					output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
-				}
+					output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
 #endif
-				await Task.Run(() => loadErb(file, filename, isOnlyEvent));
+				}
+				await Task.Run(() => loadErb(file, filename, isOnlyEvent, diagnostics));
 			}
+		});
+	}
 
-			await CompleteLoadAsync(displayReport, startTime);
+	public Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary)
+	{
+		return LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
+		{
+			await Task.Run(() =>
+			{
+				List<string> isOnlyEvent = [];
+				PurePath erbRoot = Program.ErbRoot;
+				foreach (string fpath in paths)
+				{
+					string fname = fpath;
+					// An analyzed file may live outside erb, so its own path is the name to show.
+					if (!Program.AnalysisMode
+						&& PurePath.TryFrom(fpath, out PurePath? filePath, out _)
+						&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
+					{
+						fname = relative.ToString();
+					}
+					if (Program.AnalysisMode)
+					{
+						output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, fname));
+					}
+					loadErb(fpath, fname, isOnlyEvent, diagnostics);
+				}
+			});
+			if (Program.AnalysisMode)
+			{
+				output?.NewLine();
+			}
+		});
+	}
+
+	private async Task<ErbLoadResult> LoadAsync(
+		LabelDictionary labelDictionary,
+		bool displayReport,
+		DateTime? startTime,
+		Func<ParserDiagnostics, Task> loadFiles)
+	{
+		noError = true;
+		enabledLineCount = 0;
+		useCallForm = false;
+		warningDic.Clear();
+		labelDic = labelDictionary;
+		labelDic.Initialized = false;
+
+		ParserDiagnostics collected = new();
+		ParserDiagnostics pending = new();
+		Exception? failure = null;
+		try
+		{
+			using (ParserMediator.Capture(pending))
+			{
+				await loadFiles(pending);
+			}
+			CompleteStage();
+
 			if (displayReport)
 			{
-				output.PrintSystemLine(trsl.LoadComplete.Text);
+				output?.PrintSystemLine(trsl.BuildingUserFunc.Text);
+			}
+			using (ParserMediator.Capture(pending))
+			{
+				setLabelsArg();
+			}
+			CompleteStage();
+			labelDic.Initialized = true;
+			if (displayReport)
+			{
+				output?.PrintSystemLine(trsl.CheckingSyntax.Text);
+			}
+
+			ScriptParseSummary summary;
+			using (ParserMediator.Capture(pending))
+			{
+				summary = await Task.Run(() => ParseScript(pending));
+			}
+			IReadOnlyList<ParserDiagnostic> visible = SelectFunctionWarnings(pending.Diagnostics, out int ignoredMissingFunctions);
+			int soundCount = Math.Min(1, pending.ParseErrorCount);
+			PrintParseSummary(summary, ignoredMissingFunctions);
+			CompleteStage(visible, soundCount);
+			PrintParseTotals(summary.UsedLabels);
+			if (displayReport)
+			{
+				output?.PrintSystemLine(trsl.LoadComplete.Text);
 			}
 		}
 		catch (Exception e)
 		{
-			ParserMediator.FlushWarningList();
-			System.Media.SystemSounds.Hand.Play();
-			output.PrintError(string.Format(trerror.UnexpectedErrorFrom.Text, AssemblyData.EmueraVersionText));
-			output.PrintError(e.GetType() + ":" + e.Message);
-			return false;
+			failure = e;
+			CompleteStage(SelectFunctionWarnings(pending.Diagnostics, out _), Math.Min(1, pending.ParseErrorCount));
 		}
 		finally
 		{
 			parentProcess.scaningLine = null!;
 		}
+		return new ErbLoadResult(noError && failure is null, collected.Snapshot(), collected.SnapshotErrorLines(), failure);
 
-		return noError;
-	}
-
-	/// <summary>
-	/// 指定されたファイルを読み込む
-	/// </summary>
-	public async Task<bool> LoadErbList(List<string> paths, LabelDictionary labelDictionary)
-	{
-		BeginLoad(labelDictionary);
-		List<string> isOnlyEvent = [];
-
-		await Task.Run(() =>
+		void CompleteStage(IReadOnlyList<ParserDiagnostic>? visible = null, int? soundCount = null)
 		{
-			PurePath erbRoot = Program.ErbRoot;
-			foreach (string fpath in paths)
-			{
-				string fname;
-				// An analyzed file may live outside erb\, so its own path is the name to show.
-				if (!Program.AnalysisMode
-					&& PurePath.TryFrom(fpath, out PurePath? filePath, out _)
-					&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
-				{
-					fname = relative.ToString();
-				}
-				else
-				{
-					fname = fpath;
-				}
-
-				if (Program.AnalysisMode)
-				{
-					output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, fname));
-				}
-
-				loadErb(fpath, fname, isOnlyEvent);
-			}
-		});
-		if (Program.AnalysisMode)
-		{
-			output.NewLine();
-		}
-
-		await CompleteLoadAsync(displayReport: false);
-		parentProcess.scaningLine = null!;
-		return noError;
-	}
-
-	private void BeginLoad(LabelDictionary labelDictionary)
-	{
-		noError = true;
-		labelDic = labelDictionary;
-		labelDic.Initialized = false;
-	}
-
-	private async Task CompleteLoadAsync(bool displayReport, DateTime? startTime = null)
-	{
-		ParserMediator.FlushWarningList();
+			ParserDiagnostics finished = pending;
+			pending = new ParserDiagnostics();
+			collected.Append(finished);
+			reportDiagnostics?.Invoke(visible ?? finished.Diagnostics, soundCount ?? finished.ParseErrorCount);
 #if DEBUG
-		PrintElapsedTime();
-#endif
-		if (displayReport)
-		{
-			output.PrintSystemLine(trsl.BuildingUserFunc.Text);
-		}
-
-		setLabelsArg();
-		ParserMediator.FlushWarningList();
-		labelDic.Initialized = true;
-#if DEBUG
-		PrintElapsedTime();
-#endif
-		if (displayReport)
-		{
-			output.PrintSystemLine(trsl.CheckingSyntax.Text);
-		}
-
-		await Task.Run(ParseScript);
-		ParserMediator.FlushWarningList();
-#if DEBUG
-		PrintElapsedTime();
-
-		void PrintElapsedTime()
-		{
 			if (startTime is DateTime start)
 			{
 				output?.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - start).TotalMilliseconds));
 			}
-		}
 #endif
+		}
 	}
 
 	private sealed class PPState
@@ -350,18 +351,19 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 	/// <summary>
 	/// ファイル一つを読む
 	/// </summary>
-	private void loadErb(string filepath, string filename, List<string> isOnlyEvent)
+	private void loadErb(string filepath, string filename, List<string> isOnlyEvent, ParserDiagnostics diagnostics)
 	{
 		//一部ファイルの再読み込み時の処理用
 		labelDic.IfFileLoadClearLabelWithPath(filename);
 
 		if (!Preload.TryGetFileLines(filepath, out string[]? lines))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, filename));
+			diagnostics.Add(new ParserDiagnostic(string.Format(trerror.FailedOpenFile.Text, filename),
+				new ScriptPosition(filename, -1), 2, Kind: ParserDiagnosticKind.FileReadError));
 			return;
 		}
 
-		using EraStreamReader eReader = new(Config.Config.UseRenameFile && ParserMediator.RenameDic != null);
+		using EraStreamReader eReader = new(Config.Config.UseRenameFile ? parentProcess.RenameReplacements : null);
 		eReader.OpenLines(filename, lines);
 
 		PPState ppstate = new();
@@ -371,7 +373,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 		int funcCount = 0;
 		if (Program.AnalysisMode)
 		{
-			output.PrintSystemLine(" ");
+			output?.PrintSystemLine(" ");
 		}
 
 		while (eReader.ReadEnabledLine(ppstate.Disabled) is { } st)
@@ -439,6 +441,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					{
 						noError = false;
 
+						ParserMediator.TrackErrorLine(nextLine);
 						ParserMediator.Warn(nextLine.ErrMes, position, 2);
 						labelDic.AddInvalidLabel(label);
 					}
@@ -450,7 +453,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 							FunctionLabelLine? seniorLabel = labelDic.GetSameNameLabel(label);
 							if (seniorLabel != null)
 							{
-								//output.NewLine();
+								//output?.NewLine();
 								// FunctionLabelLine and InstructionLine are only built by
 								// LogicalLineParser (ParseLabelLine / ParseLine), each with a position.
 								ParserMediator.Warn(
@@ -463,8 +466,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 						funcCount++;
 						if (Program.AnalysisMode && Config.Config.PrintCPerLine > 0 && funcCount % Config.Config.PrintCPerLine == 0)
 						{
-							output.NewLine();
-							output.PrintSystemLine(" ");
+							output?.NewLine();
+							output?.PrintSystemLine(" ");
 						}
 					}
 				}
@@ -488,6 +491,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				if (nextLine is InvalidLine)
 				{
 					noError = false;
+					ParserMediator.TrackErrorLine(nextLine);
 					ParserMediator.Warn(nextLine.ErrMes, position, 2);
 				}
 			}
@@ -496,14 +500,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				//1808alpha006 処理位置変更
 				////全置換はここで対応
 				////1756beta1+++ 最初に全置換してしまうと関数定義を_Renameでとか論外なことができてしまうので永久封印した
-				//if (ParserMediator.RenameDic != null && st.CurrentEqualTo("[[") && (rowLine.TrimEnd().IndexOf("]]") == rowLine.TrimEnd().Length - 2))
-				//{
-				//    string replacedLine = st.Substring();
-				//    foreach (KeyValuePair<string, string> pair in ParserMediator.RenameDic)
-				//        replacedLine = replacedLine.Replace(pair.Key, pair.Value);
-				//    st = new StringStream(replacedLine);
-				//}
-				nextLine = LogicalLineParser.ParseLine(st, position, output, lastLabelLine);
+				nextLine = LogicalLineParser.ParseLine(st, position, lastLabelLine);
 
 				// A line before the first @function has no parent label. VARI/VARS report that themselves
 				// (they need a function to register the private variable on), so a line that already failed
@@ -519,6 +516,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 						continue;
 					case InvalidLine:
 						noError = false;
+						ParserMediator.TrackErrorLine(nextLine);
 						ParserMediator.Warn(nextLine.ErrMes, position, 2);
 						break;
 					case InstructionLine instruction when JSONConfig.Data.UseNewRandom:
@@ -581,7 +579,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			}
 			catch (Exception exc)
 			{
-				System.Media.SystemSounds.Hand.Play();
+				ParserMediator.TryCountParseError();
 				string errmes = exc.Message;
 				if (!(exc is EmueraException))
 				{
@@ -590,7 +588,6 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 
 				ParserMediator.Warn(string.Format(trerror.FuncArgError.Text, label.LabelName, errmes), label, 2, true, false);
 				label.ErrMes = trerror.CalledFailedFunc.Text;
-				label.IsError = true;
 			}
 			finally
 			{
@@ -824,98 +821,15 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 	/// </summary>
 	public bool useCallForm;
 
-	/// <summary>
-	/// 事前処理したファイルをさらに解析し実行可能な状態にする
-	/// </summary>
-	private void ParseScript()
-	{
-		//Parse errors are collected instead of beeping per error: this method runs on a worker
-		//thread (both call sites wrap it in Task.Run) and must not touch the UI.
-		ParserMediator.DeferParseErrorSound = true;
-		try
-		{
-			ParseScriptCore();
-		}
-		finally
-		{
-			ParserMediator.DeferParseErrorSound = false;
-		}
-	}
+	internal readonly record struct CallEdge(InstructionLine Line, SpCallArgment Argument, CalledFunction Callee);
+	private readonly record struct ScriptParseSummary(int UsedLabels, int IgnoredUncalledFunctions, DisplayWarningFlag UncalledWarning);
 
-	/// <summary>
-	/// Re-decides the static CALL edges that were resolved inside one Depth layer.
-	/// </summary>
-	/// <remarks>
-	/// Within a layer the parse order comes from LabelDictionary.AddLabel insertion order, so a caller
-	/// may be parsed before its callee. Such a caller reads the callee's IsError while it is still
-	/// false and keeps its call site usable, which is one of the two outcomes the serial parser could
-	/// reach for that edge. Once the layer is joined every IsError in it is final, so those
-	/// read-before-write edges are decided here instead. The check reads only the callee, and the write
-	/// goes to a calling line whose owning worker has already finished, so the pass runs in parallel.
-	/// <para>
-	/// The reads need no lock, here and in CALL_Instruction.SetJumpTo. IsError is a plain field, so a
-	/// concurrent read is atomic and, while a same-layer callee may still be parsing, it sees either
-	/// the pre-write or the post-write value rather than anything in between. The assignment only ever
-	/// goes false to true, so a callee that was already final cannot be lost, and an edge whose read
-	/// was early is exactly what this method re-decides. Layers are kept apart by the join of the
-	/// previous Parallel.ForEach.
-	/// </para>
-	/// <para>
-	/// The decision re-runs ConvertArg rather than assuming its result, because the serial parser ran
-	/// it as part of the same branch: that is what reproduces the call site's diagnostics. When the
-	/// call's own arguments are at fault it warns exactly as that branch does, and only a callee that
-	/// failed elsewhere leaves the call site carrying the callee's message. Skipping it would report
-	/// the callee's message for a call site whose own arguments were what the serial parse rejected.
-	/// </para>
-	/// <para>
-	/// CallFunc is not back-filled: Process.ScriptProc throws CodeEE on an error line before it
-	/// reaches the instruction, so the resolved call is never read. The outcome is independent of the
-	/// enumeration order either way.
-	/// </para>
-	/// </remarks>
-	private static void ReconcileLayerErrors(
-		System.Collections.Concurrent.ConcurrentBag<(InstructionLine Line, SpCallArgment Arg, CalledFunction Callee)> edges
-	)
-	{
-		if (edges.IsEmpty)
-		{
-			return;
-		}
-
-		Parallel.ForEach(edges, static edge =>
-		{
-			if (edge.Line.IsError || !edge.Callee.TopLabel.IsError)
-			{
-				return;
-			}
-
-			//Mirrors CALL_Instruction.SetJumpTo, which is the branch a serial parse took whenever the
-			//callee had already been parsed in its enumeration order.
-			if (edge.Arg.UDFArgument == null)
-			{
-				if (!edge.Callee.TryConvertArg(edge.Arg.RowArgs, out string? errMes, out UserDefinedFunctionArgument? argument))
-				{
-					ParserMediator.Warn(errMes, edge.Line, 2, true, false);
-					return;
-				}
-
-				edge.Arg.UDFArgument = argument;
-			}
-
-			edge.Line.IsError = true;
-			edge.Line.ErrMes = edge.Callee.TopLabel.ErrMes;
-		});
-	}
-
-	private void ParseScriptCore()
+	private ScriptParseSummary ParseScript(ParserDiagnostics diagnostics)
 	{
 		int usedLabelCount = 0;
 		int labelDepth = -1;
 		List<FunctionLabelLine> labelList = labelDic.GetAllLabels(true);
 		List<FunctionLabelLine> currentLayer = [];
-		//Collects the static CALL edges resolved inside the current layer.
-		System.Collections.Concurrent.ConcurrentBag<(InstructionLine Line, SpCallArgment Arg, CalledFunction Callee)> callEdges = [];
-		ParserMediator.CallEdgeRecorder = callEdges;
 		while (true)
 		{
 			labelDepth++;
@@ -936,14 +850,56 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			//a not-yet-numbered function (Depth < 0) be parsed and pick up setJumpTo's -2
 			//normalization, shifting every later layer number. Within a layer the concurrent writes
 			//to Depth are harmless: every writer stores the same k+1.
-			Parallel.ForEach(currentLayer, ParseFunctionWithCatch);
-			//Repair same-layer read-before-write errors before the next layer is parsed, because the
-			//next layer's SetJumpTo must observe the corrected IsError.
-			ReconcileLayerErrors(callEdges);
-			callEdges.Clear();
+			var layer = new (ParserDiagnostics? Diagnostics, List<CallEdge> Edges)[currentLayer.Count];
+			try
+			{
+				Parallel.For(0, currentLayer.Count, index =>
+				{
+					ParserDiagnostics functionDiagnostics = new();
+					List<CallEdge> edges = [];
+					layer[index] = (functionDiagnostics, edges);
+					using var capture = ParserMediator.Capture(functionDiagnostics);
+					ParseFunctionWithCatch(currentLayer[index], functionDiagnostics, edges);
+				});
+			}
+			finally
+			{
+				// Merge after the workers have joined, in label and then instruction order.
+				foreach (var (functionDiagnostics, _) in layer)
+				{
+					if (functionDiagnostics != null)
+					{
+						diagnostics.Append(functionDiagnostics);
+					}
+				}
+			}
+
+			// A same-layer callee's error state is final only after all functions in the layer finish.
+			foreach (var (_, edges) in layer)
+			{
+				foreach (CallEdge edge in edges)
+				{
+					if (edge.Line.IsError)
+					{
+						continue;
+					}
+					if (edge.Callee.TopLabel.IsError)
+					{
+						ParserMediator.MarkError(edge.Line, edge.Callee.TopLabel.ErrMes);
+					}
+					else if (!edge.Callee.TryConvertArg(edge.Argument.RowArgs, out string? message, out UserDefinedFunctionArgument? argument))
+					{
+						ParserMediator.Warn(message, edge.Line, 2, true, false);
+					}
+					else
+					{
+						edge.Argument.UDFArgument = argument;
+						edge.Argument.CallFunc = edge.Callee;
+					}
+				}
+			}
 		}
 
-		ParserMediator.CallEdgeRecorder = null;
 		labelDepth = -1;
 		HashSet<string> ignoredFNCWarningFiles = new(StringComparer.OrdinalIgnoreCase);
 		int ignoredFNCWarningCount = 0;
@@ -956,7 +912,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			//callform系が使われたら全ての関数が呼び出されたとみなす。
 			if (Program.AnalysisMode)
 			{
-				output.PrintSystemLine(trerror.BeNotFuncCheckBecauseUseCallform.Text);
+				output?.PrintSystemLine(trerror.BeNotFuncCheckBecauseUseCallform.Text);
 			}
 
 			foreach (FunctionLabelLine label in labelList)
@@ -966,7 +922,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					continue;
 				}
 
-				ParseFunctionWithCatch(label);
+				ParseFunctionWithCatch(label, diagnostics);
 			}
 		}
 		else
@@ -982,7 +938,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				//解析モード時は呼ばれなかったものをここで解析
 				if (Program.AnalysisMode)
 				{
-					ParseFunctionWithCatch(label);
+					ParseFunctionWithCatch(label, diagnostics);
 				}
 
 				bool ignore = false;
@@ -1017,7 +973,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 
 				if (!ignoreUncalledFunction)
 				{
-					ParseFunctionWithCatch(label);
+					ParseFunctionWithCatch(label, diagnostics);
 				}
 				else if (
 					label.NextLine is not NullLine
@@ -1025,23 +981,19 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 					&& !label.NextLine.IsError
 				)
 				{
-					label.NextLine.IsError = true;
-					label.NextLine.ErrMes = trerror.CalledIgnoredFunction.Text;
+					ParserMediator.MarkError(label.NextLine, trerror.CalledIgnoredFunction.Text);
 				}
 			}
 		}
 
-		//Parse-error notification sound. It used to be played per error from ParseFunctionWithCatch
-		//and ArgumentParser, but both can be reached from the parallel region, so it is played once
-		//after every parse pass has finished instead.
-		if (ParserMediator.TakeParseErrorCount() > 0)
-		{
-			System.Media.SystemSounds.Hand.Play();
-		}
+		return new ScriptParseSummary(usedLabelCount, ignoredFNCWarningCount, notCalledWarning);
+	}
 
+	private void PrintParseSummary(ScriptParseSummary summary, int ignoredMissingFunctions)
+	{
 		if (Program.AnalysisMode && (warningDic.Count > 0 || GlobalStatic.tempDic.Count > 0))
 		{
-			output.PrintError(trerror.UndefinedFunctions.Text);
+			output?.PrintError(trerror.UndefinedFunctions.Text);
 			//Both dictionaries are written from the depth-layer workers in AnalysisMode; enumerate
 			//snapshots under the same locks instead of the live collections.
 			List<KeyValuePair<string, long>> generalFuncs;
@@ -1052,10 +1004,10 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 
 			if (generalFuncs.Count > 0)
 			{
-				output.PrintError(trerror.GeneralFunc.Text);
+				output?.PrintError(trerror.GeneralFunc.Text);
 				foreach (KeyValuePair<string, long> pair in generalFuncs)
 				{
-					output.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
+					output?.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
 				}
 			}
 
@@ -1067,30 +1019,34 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 
 			if (sentenceFuncs.Count > 0)
 			{
-				output.PrintError(trerror.SentenceFunc.Text);
+				output?.PrintError(trerror.SentenceFunc.Text);
 				foreach (KeyValuePair<string, long> pair in sentenceFuncs)
 				{
-					output.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
+					output?.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
 				}
 			}
 		}
 		else
 		{
-			if (ignoredFNCWarningCount > 0 && Config.Config.DisplayWarningLevel <= 1 && notCalledWarning != DisplayWarningFlag.IGNORE)
+			if (summary.IgnoredUncalledFunctions > 0
+				&& Config.Config.DisplayWarningLevel <= 1
+				&& summary.UncalledWarning != DisplayWarningFlag.IGNORE)
 			{
-				output.PrintError(string.Format(trerror.IgnoredFuncNeverCalled.Text, ignoredFNCWarningCount));
+				output?.PrintError(string.Format(trerror.IgnoredFuncNeverCalled.Text, summary.IgnoredUncalledFunctions));
 			}
 
-			if (ignoredFNFWarningCount > 0 && Config.Config.DisplayWarningLevel <= 2 && notCalledWarning != DisplayWarningFlag.IGNORE)
+			if (ignoredMissingFunctions > 0 && Config.Config.DisplayWarningLevel <= 2 && summary.UncalledWarning != DisplayWarningFlag.IGNORE)
 			{
-				output.PrintError(string.Format(trerror.IgnoredUndefinedFuncCall.Text, ignoredFNFWarningCount));
+				output?.PrintError(string.Format(trerror.IgnoredUndefinedFuncCall.Text, ignoredMissingFunctions));
 			}
 		}
+	}
 
-		ParserMediator.FlushWarningList();
+	private void PrintParseTotals(int usedLabelCount)
+	{
 		if (Config.Config.DisplayReport)
 		{
-			output.PrintError(string.Format(trerror.TotalFunc.Text, enabledLineCount, labelDic.Count, usedLabelCount));
+			output?.PrintError(string.Format(trerror.TotalFunc.Text, enabledLineCount, labelDic.Count, usedLabelCount));
 		}
 
 		if (!Config.Config.AllowFunctionOverloading || !Config.Config.WarnFunctionOverloading)
@@ -1104,130 +1060,95 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			return;
 		}
 
-		output.NewLine();
-		output.PrintError(trerror.OverWriteSystemFuncWarn1.Text);
+		output?.NewLine();
+		output?.PrintError(trerror.OverWriteSystemFuncWarn1.Text);
 		foreach (string funcname in overloadedList)
 		{
-			output.PrintSystemLine(string.Format(trerror.OverWriteSystemFuncWarn2.Text, funcname));
+			output?.PrintSystemLine(string.Format(trerror.OverWriteSystemFuncWarn2.Text, funcname));
 		}
 
-		output.PrintSystemLine(trerror.OverWriteSystemFuncWarn3.Text);
-		output.NewLine();
-		output.PrintSystemLine(trerror.OverWriteSystemFuncWarn4.Text);
-		output.PrintSystemLine(trerror.OverWriteSystemFuncWarn5.Text);
-		output.PrintSystemLine(trerror.OverWriteSystemFuncWarn6.Text);
-		output.PrintSystemLine(trerror.OverWriteSystemFuncWarn7.Text);
+		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn3.Text);
+		output?.NewLine();
+		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn4.Text);
+		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn5.Text);
+		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn6.Text);
+		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn7.Text);
 	}
 
 
-	public Dictionary<string, long> warningDic = [];
-
-	//setJumpTo reaches this warning path from several threads during the parallel parse of a Depth
-	//layer. warningDic and ignoredFNFWarningFiles are a Dictionary and a HashSet, so their writes
-	//are serialized.
+	private readonly Dictionary<string, long> warningDic = [];
 	private readonly Lock warningDicLock = new();
 
-	private void printFunctionNotFoundWarning(string str, InstructionLine line, int level, bool isError)
+	private void ReportUndefinedFunction(string name, InstructionLine line, ParserDiagnostics diagnostics)
 	{
+		string message = string.Format(trerror.NotDefinedFunc.Text, name);
 		if (Program.AnalysisMode)
 		{
 			lock (warningDicLock)
 			{
-				if (warningDic.TryGetValue(str, out long value))
+				warningDic.TryGetValue(name, out long count);
+				warningDic[name] = count + 1;
+			}
+		}
+		else
+		{
+			ParserMediator.MarkError(line, message);
+		}
+		diagnostics.Add(new ParserDiagnostic(message, line.Position, 2, Kind: ParserDiagnosticKind.UndefinedFunction));
+	}
+
+	private static IReadOnlyList<ParserDiagnostic> SelectFunctionWarnings(
+		IReadOnlyList<ParserDiagnostic> diagnostics, out int ignoredMissingFunctions)
+	{
+		ignoredMissingFunctions = 0;
+		if (!diagnostics.Any(static entry => entry.Kind == ParserDiagnosticKind.UndefinedFunction))
+		{
+			return diagnostics;
+		}
+
+		DisplayWarningFlag policy = Config.Config.FunctionNotFoundWarning;
+		HashSet<string> reportedFiles = new(StringComparer.OrdinalIgnoreCase);
+		List<ParserDiagnostic> visible = [];
+		foreach (ParserDiagnostic entry in diagnostics)
+		{
+			if (entry.Kind != ParserDiagnosticKind.UndefinedFunction)
+			{
+				visible.Add(entry);
+			}
+			else if (!Program.AnalysisMode && entry.Level >= Config.Config.DisplayWarningLevel)
+			{
+				string? filename = entry.Position?.Filename;
+				bool ignore = policy == DisplayWarningFlag.IGNORE
+					|| (policy == DisplayWarningFlag.ONCE && !string.IsNullOrEmpty(filename) && !reportedFiles.Add(filename));
+				if (ignore)
 				{
-					warningDic[str] = ++value;
+					ignoredMissingFunctions++;
 				}
 				else
 				{
-					warningDic.Add(str, 1);
+					visible.Add(entry);
 				}
 			}
-
-			return;
 		}
-
-		if (isError)
-		{
-			//Only ErbLoader.setJumpTo calls this, inside the worker that parses that function's body,
-			//so the line has a single writer and does not need warningListLock as ParserMediator.Warn
-			//does. Runtime callers on other threads only read the flag.
-			line.IsError = true;
-			line.ErrMes = str;
-		}
-
-		if (level < Config.Config.DisplayWarningLevel)
-		{
-			return;
-		}
-
-		bool ignore = false;
-		DisplayWarningFlag warnFlag = Config.Config.FunctionNotFoundWarning;
-		switch (warnFlag)
-		{
-			case DisplayWarningFlag.IGNORE:
-				ignore = true;
-				break;
-			case DisplayWarningFlag.DISPLAY:
-				ignore = false;
-				break;
-			case DisplayWarningFlag.ONCE:
-			{
-				// InstructionLine is built by LogicalLineParser.ParseLine with a position
-				string filename = line.Position!.Value.Filename;
-				if (!string.IsNullOrEmpty(filename))
-				{
-					lock (warningDicLock)
-					{
-						if (ignoredFNFWarningFiles.Contains(filename))
-						{
-							ignore = true;
-						}
-						else
-						{
-							ignore = false;
-							ignoredFNFWarningFiles.Add(filename);
-						}
-					}
-				}
-
-				break;
-			}
-		}
-
-		if (ignore && !Program.AnalysisMode)
-		{
-			Interlocked.Increment(ref ignoredFNFWarningCount);
-			return;
-		}
-
-		ParserMediator.Warn(str, line, level, isError, false);
+		return visible;
 	}
 
-	private void ParseFunctionWithCatch(FunctionLabelLine label)
+	private void ParseFunctionWithCatch(FunctionLabelLine label, ParserDiagnostics diagnostics, List<CallEdge>? edges = null)
 	{
 		//ここでエラーを捕まえることは本来はないはず。ExeEE相当。
 		try
 		{
 			setArgument(label);
 			nestCheck(label);
-			setJumpTo(label);
+			setJumpTo(label, diagnostics, edges);
 		}
 		catch (Exception exc)
 		{
-			//A function body is parsed on a thread pool thread here, so no UI may be touched. Errors
-			//are accumulated through ParserMediator.Warn and the notification sound is played once
-			//outside the parallel region (in the ParseScript layer loop).
-			//1756beta2+v6.1 修正の効率化のために何かパース関係でハンドリングできてないエラーが出た場合はスタックトレースを投げるようにした
 			string errmes = exc is EmueraException ? exc.Message : exc.GetType() + ":" + exc.Message;
 			ParserMediator.Warn(string.Format(trerror.FuncAnalysisError.Text, label.LabelName, errmes), label, 2, true, false,
 				exc is not EmueraException ? exc.StackTrace : null);
 			label.ErrMes = trerror.CalledFailedFunc.Text;
-			//The label is re-decided through CallEdgeRecorder after the layer is joined, and that pass
-			//skips a callee whose label still has IsError false. Warn already set IsError, and this
-			//keeps the pair complete if that ever stops being the case, so the failure reaches the
-			//call sites.
-			label.IsError = true;
-			ParserMediator.NotifyParseError();
+			diagnostics.CountParseError();
 		}
 		finally
 		{
@@ -1286,8 +1207,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 		// only the error flag is set here.
 		static void markUnpaired(InstructionLine line, string message)
 		{
-			line.IsError = true;
-			line.ErrMes = message;
+			ParserMediator.MarkError(line, message);
 		}
 
 		while (true)
@@ -1949,7 +1869,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 		SelectcaseStack.Clear();
 	}
 
-	private void setJumpTo(FunctionLabelLine label)
+	private void setJumpTo(FunctionLabelLine label, ParserDiagnostics diagnostics, List<CallEdge>? edges)
 	{
 		//3周目/3周
 		//フロー制御命令のジャンプ先を設定
@@ -1986,7 +1906,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				string? FunctionNotFoundName = null;
 				try
 				{
-					func.Function.Instruction.SetJumpTo(ref useCallForm, func, depth, ref FunctionNotFoundName);
+					func.Function.Instruction.SetJumpTo(ref useCallForm, func, depth, ref FunctionNotFoundName, edges);
 				}
 				catch (CodeEE e)
 				{
@@ -1996,16 +1916,8 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 
 				if (FunctionNotFoundName != null)
 				{
-					if (!Program.AnalysisMode)
-					{
-						printFunctionNotFoundWarning(string.Format(trerror.NotDefinedFunc.Text, FunctionNotFoundName), func, 2, true);
-					}
-					else
-					{
-						printFunctionNotFoundWarning(FunctionNotFoundName, func, 2, true);
-					}
+					ReportUndefinedFunction(FunctionNotFoundName, func, diagnostics);
 				}
-
 				continue;
 			}
 

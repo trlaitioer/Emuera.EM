@@ -1,3 +1,4 @@
+using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime;
 using MinorShift.Emuera.Runtime.Config;
@@ -1444,7 +1445,7 @@ internal sealed partial class FunctionIdentifier
 			flag = EXTENDED | METHOD_SAFE | FORCE_SETARG;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			if (!func.BuiltArgument.IsConst)
 			{
@@ -1529,7 +1530,7 @@ internal sealed partial class FunctionIdentifier
 			return ret;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			if (!func.BuiltArgument.IsConst)
 			{
@@ -1594,7 +1595,7 @@ internal sealed partial class FunctionIdentifier
 			flag = EXTENDED | METHOD_SAFE | FORCE_SETARG;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			if (!func.BuiltArgument.IsConst)
 			{
@@ -3751,7 +3752,7 @@ internal sealed partial class FunctionIdentifier
 			flag = METHOD_SAFE | FLOW_CONTROL | PARTIAL | FORCE_SETARG;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			LogicalLine jumpto = func.NextLine;
 			if (jumpto == null || jumpto.NextLine == null ||
@@ -4299,7 +4300,7 @@ internal sealed partial class FunctionIdentifier
 			flag = METHOD_SAFE | EXTENDED | FLOW_CONTROL;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			FunctionLabelLine label = func.ParentLabelLine!;
 			if (!label.IsMethod)
@@ -4376,7 +4377,7 @@ internal sealed partial class FunctionIdentifier
 		private readonly bool isJump;
 		private readonly bool isTry;
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			if (!func.BuiltArgument.IsConst)
 			{
@@ -4401,22 +4402,17 @@ internal sealed partial class FunctionIdentifier
 					call.TopLabel.Depth = currentDepth + 1;
 				}
 
-				//Hand the resolved edge to the loader so it can decide it again once the whole Depth
-				//layer is parsed: a same-layer callee may not have had its error state set yet, and
-				//this branch is the one the serial parser may have taken instead.
-				ParserMediator.RecordCallEdge(func, callArg, call);
-				//IsError is a plain field: the read is atomic, so it cannot observe a half-written
-				//value, but a same-layer callee may still be parsing, which makes this either the
-				//pre-write or the post-write value. Either way that callee's own worker has finished
-				//by the time the layer joins, and ReconcileLayerErrors decides the edge from the final
-				//state, so the outcome does not depend on which of the two this read saw.
-				if (call.TopLabel.IsError)
+				if (callEdges != null && call.TopLabel.Depth == currentDepth)
 				{
-					func.IsError = true;
-					func.ErrMes = call.TopLabel.ErrMes;
+					// Argument conversion reads the callee's error state. Resolve after this layer joins.
+					callEdges.Add(new ErbLoader.CallEdge(func, callArg, call));
 					return;
 				}
-
+				if (call.TopLabel.IsError)
+				{
+					ParserMediator.MarkError(func, call.TopLabel.ErrMes);
+					return;
+				}
 				if (!call.TryConvertArg(callArg.RowArgs, out string? errMes, out UserDefinedFunctionArgument? argument))
 				{
 					ParserMediator.Warn(errMes, func, 2, true, false);
@@ -4479,7 +4475,7 @@ internal sealed partial class FunctionIdentifier
 			flag = FLOW_CONTROL | EXTENDED;
 		}
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			//EVENT関数からCALLされた先でCALLEVENTされるようなパターンはIntoFunctionで捕まえる
 			FunctionLabelLine label = func.ParentLabelLine!;
@@ -4530,7 +4526,7 @@ internal sealed partial class FunctionIdentifier
 
 		private readonly bool isTry;
 
-		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+		public override void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 		{
 			GotoLabelLine? jumpto;
 			func.JumpTo = null;

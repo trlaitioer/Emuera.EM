@@ -2,6 +2,7 @@ using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -11,13 +12,13 @@ namespace MinorShift.Emuera.Sub;
 
 internal sealed partial class EraStreamReader : IDisposable
 {
-	public EraStreamReader(bool useRename)
+	public EraStreamReader(IReadOnlyDictionary<string, string>? replacements = null)
 	{
-		this.useRename = useRename;
+		this.replacements = replacements;
 	}
 
 	private string filename = null!;
-	private readonly bool useRename;
+	private readonly IReadOnlyDictionary<string, string>? replacements;
 	private int curNo;
 	private int nextNo = 1;
 	private string[] _fileLines = null!;
@@ -89,13 +90,13 @@ internal sealed partial class EraStreamReader : IDisposable
 
 			//Ordinal消して大丈夫なのかわからないのでコメントアウト
 			//if (useRename && (line.IndexOf("[[", StringComparison.Ordinal) >= 0) && (line.IndexOf("]]", StringComparison.Ordinal) >= 0))
-			if (useRename)
+			if (replacements is { Count: > 0 })
 			{
 				Match match = regexRenameIdentifer().Match(line);
 				while (match.Success)
 				{
 					//この段階でマッチしないパターンもある
-					if (ParserMediator.RenameDic.TryGetValue(match.Value, out string? targetStr))
+					if (replacements.TryGetValue(match.Value, out string? targetStr))
 					{
 						line = line.Replace(match.Value, targetStr);
 					}
@@ -144,13 +145,13 @@ internal sealed partial class EraStreamReader : IDisposable
 			}
 
 			//if (useRename && (line.IndexOf("[[", StringComparison.Ordinal) >= 0) && (line.IndexOf("]]", StringComparison.Ordinal) >= 0))
-			if (useRename)
+			if (replacements is { Count: > 0 })
 			{
 				//この段階でマッチしないパターンもある
 				Match match = regexRenameIdentifer().Match(line);
 				while (match.Success)
 				{
-					if (ParserMediator.RenameDic.TryGetValue(match.Value, out string? targetStr))
+					if (replacements.TryGetValue(match.Value, out string? targetStr))
 					{
 						line = line.Replace(match.Value, targetStr);
 					}

@@ -119,7 +119,7 @@ internal sealed partial class GameBase
 		}
 
 		ScriptPosition? pos = null;
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(basePath))
 		{
 			//output.PrintLine(eReader.Filename + "のオープンに失敗しました");

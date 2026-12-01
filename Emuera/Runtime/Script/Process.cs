@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
@@ -34,6 +35,7 @@ internal sealed partial class Process(EmueraConsole view)
 	private LabelDictionary labelDic = null!;
 
 	public LabelDictionary LabelDictionary => labelDic;
+	internal IReadOnlyDictionary<string, string>? RenameReplacements { get; private set; }
 
 	/// <summary>
 	/// 変数全部。スクリプト中で必要になる変数は（ユーザーが直接触れないものも含め）この中にいれる
@@ -158,7 +160,7 @@ internal sealed partial class Process(EmueraConsole view)
 						console.PrintSystemLine(trsl.LoadingRename.Text);
 					}
 
-					ParserMediator.LoadEraExRenameFile(Program.CsvRoot.CombineName("_Rename.csv").FullName);
+					RenameReplacements = RenameFile.Load(Program.CsvRoot.CombineName("_Rename.csv").FullName);
 				}
 				else
 				{
@@ -236,17 +238,22 @@ internal sealed partial class Process(EmueraConsole view)
 
 			//ERB読込
 			logWriter?.WriteLine($"Proc:Init:ERB:Start {stopWatch.ElapsedMilliseconds}ms");
-			ErbLoader loader = new(console, exm, this);
+			ErbLoader loader = CreateErbLoader();
 			if (Program.AnalysisMode)
 			{
 				// Program.cs fills AnalysisFiles exactly when it turns AnalysisMode on, so it is non-null here.
 				List<string> analysisFiles = Program.AnalysisFiles!;
 				await Preload.LoadMissingFiles(analysisFiles);
-				noError = await loader.LoadErbList(analysisFiles, labelDic);
+				ErbLoadResult result = await loader.LoadErbList(analysisFiles, labelDic);
+				if (result.Failure is { } failure)
+				{
+					ExceptionDispatchInfo.Throw(failure);
+				}
+				noError = result.Succeeded;
 			}
 			else
 			{
-				noError = await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic);
+				noError = ReportDirectoryLoadResult(await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic));
 			}
 
 			logWriter?.WriteLine($"Proc:Init:ERB:End {stopWatch.ElapsedMilliseconds}ms");
@@ -278,8 +285,7 @@ internal sealed partial class Process(EmueraConsole view)
 		await Preload.Load(Program.CsvRoot.FullName);
 		saveCurrentState(false);
 		state.SystemState = SystemStateCode.System_Reloaderb;
-		ErbLoader loader = new(console, exm, this);
-		await loader.LoadErbDir(Program.ErbRoot.FullName, false, labelDic);
+		ReportDirectoryLoadResult(await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic));
 		console.ReadAnyKey();
 	}
 
@@ -288,9 +294,47 @@ internal sealed partial class Process(EmueraConsole view)
 		saveCurrentState(false);
 		state.SystemState = SystemStateCode.System_Reloaderb;
 		await Preload.Load(paths);
-		ErbLoader loader = new(console, exm, this);
-		await loader.LoadErbList(paths, labelDic);
+		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic);
+		if (result.Failure is { } failure)
+		{
+			ExceptionDispatchInfo.Throw(failure);
+		}
 		console.ReadAnyKey();
+	}
+
+	private ErbLoader CreateErbLoader() => new(console, exm, this, ReportErbDiagnostics);
+
+	private void ReportErbDiagnostics(IReadOnlyList<ParserDiagnostic> diagnostics, int soundCount)
+	{
+		for (int i = 0; i < soundCount; i++)
+		{
+			System.Media.SystemSounds.Hand.Play();
+		}
+		ParserMediator.FlushWarningList();
+		foreach (ParserDiagnostic entry in diagnostics)
+		{
+			if (entry.Kind == ParserDiagnosticKind.FileReadError)
+			{
+				console.PrintError(entry.Message);
+			}
+			else if (!console.RunERBFromMemory
+				&& (Program.AnalysisMode || entry.Level >= Config.DisplayWarningLevel)
+				&& (!entry.IsBackCompatibility || Config.WarnBackCompatibility))
+			{
+				console.PrintParserWarning(entry);
+			}
+		}
+	}
+
+	private bool ReportDirectoryLoadResult(ErbLoadResult result)
+	{
+		if (result.Failure is { } failure)
+		{
+			System.Media.SystemSounds.Hand.Play();
+			console.PrintError(string.Format(trerror.UnexpectedErrorFrom.Text, AssemblyData.EmueraVersionText));
+			console.PrintError(failure.GetType() + ":" + failure.Message);
+		}
+		return result.Succeeded;
 	}
 
 	public void SetCommnds(long count)

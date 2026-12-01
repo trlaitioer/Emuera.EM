@@ -1,20 +1,58 @@
 using MinorShift.Emuera.GameView;
 using MinorShift.Emuera.Runtime.Config;
-using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace MinorShift.Emuera;
 
 //1756 新設。ParserやLexicalAnalyzerなどが知りたい情報をまとめる
 //本当は引数として渡すべきなのかもしれないが全てのParserの引数を書きなおすのが面倒なのでstatic
-internal partial class ParserMediator
+internal static class ParserMediator
 {
+	private static readonly AsyncLocal<ParserDiagnostics?> currentDiagnostics = new();
+
+	public static IDisposable Capture(ParserDiagnostics diagnostics) => new DiagnosticScope(diagnostics);
+
+	private sealed class DiagnosticScope : IDisposable
+	{
+		private readonly ParserDiagnostics? previous = currentDiagnostics.Value;
+
+		public DiagnosticScope(ParserDiagnostics diagnostics) => currentDiagnostics.Value = diagnostics;
+		public void Dispose() => currentDiagnostics.Value = previous;
+	}
+
+	public static bool TryCountParseError()
+	{
+		if (currentDiagnostics.Value is not { } diagnostics)
+		{
+			return false;
+		}
+		diagnostics.CountParseError();
+		return true;
+	}
+
+	public static void TrackErrorLine(LogicalLine line) => currentDiagnostics.Value?.TrackErrorLine(line);
+
+	public static void MarkError(LogicalLine line, string message)
+	{
+		if (currentDiagnostics.Value is { } diagnostics)
+		{
+			line.IsError = true;
+			line.ErrMes = message;
+			diagnostics.TrackErrorLine(line);
+			return;
+		}
+
+		lock (warningListLock)
+		{
+			line.IsError = true;
+			line.ErrMes = message;
+		}
+	}
+
 	/// <summary>
 	/// emuera.config等で発生した警告
 	/// Initializeより前に発生する
@@ -28,7 +66,10 @@ internal partial class ParserMediator
 			return;
 		}
 
-		warningList.Add(new ParserWarning(str, pos, level, stack));
+		lock (warningListLock)
+		{
+			warningList.Add(new ParserDiagnostic(str, pos, level, stack));
+		}
 	}
 
 	private static EmueraConsole? console;
@@ -38,115 +79,16 @@ internal partial class ParserMediator
 		ParserMediator.console = console;
 	}
 
-	/// <summary>
-	/// True while a parse-error notification sound must be deferred. Set only for the duration of
-	/// ErbLoader.ParseScript, whose worker threads must not touch the UI. Checked from
-	/// ArgumentParser.SetArgumentTo, which is also reached from runtime callers that still want the
-	/// immediate sound.
-	/// </summary>
-	public static bool DeferParseErrorSound { get; set; }
-
-	private static int parseErrorCount;
-
-	/// <summary>
-	/// Records that a parse error occurred. Thread-safe. When <see cref="DeferParseErrorSound"/> is
-	/// false the caller is on the UI thread and the sound is played right away; otherwise the count
-	/// is kept for <see cref="TakeParseErrorCount"/>.
-	/// </summary>
-	public static void NotifyParseError()
-	{
-		if (DeferParseErrorSound)
-		{
-			Interlocked.Increment(ref parseErrorCount);
-			return;
-		}
-
-		System.Media.SystemSounds.Hand.Play();
-	}
-
-	/// <summary>
-	/// Returns the number of parse errors recorded while deferring, and resets the counter.
-	/// </summary>
-	public static int TakeParseErrorCount()
-	{
-		return Interlocked.Exchange(ref parseErrorCount, 0);
-	}
-
-	/// <summary>
-	/// Records a resolved static CALL edge while ErbLoader.ParseScript runs. It is installed only for
-	/// the duration of ParseScript. The loader reads the edges of each Depth layer back once the layer
-	/// is joined, so a call site whose callee had not been parsed yet is decided the way the serial
-	/// parser decided it when the callee came first. The resolved call and the call argument travel
-	/// with the edge because deciding it again re-runs the argument conversion.
-	/// </summary>
-	// Installed only for the duration of ErbLoader.ParseScript; absent the rest of the time
-	public static System.Collections.Concurrent.ConcurrentBag<
-		(InstructionLine Line, SpCallArgment Arg, CalledFunction Callee)>? CallEdgeRecorder
-	{ get; set; }
-
-	/// <summary>
-	/// Reports a resolved static CALL edge to <see cref="CallEdgeRecorder"/> when one is installed.
-	/// </summary>
-	public static void RecordCallEdge(InstructionLine line, SpCallArgment arg, CalledFunction callee)
-	{
-		CallEdgeRecorder?.Add((line, arg, callee));
-	}
-
-	#region Rename
-
-	public static Dictionary<string, string> RenameDic { get; } = [];
-
-	//1756 Process.Load.csより移動
-	public static void LoadEraExRenameFile(string filepath)
-	{
-		if (!File.Exists(filepath))
-		{
-			return;
-		}
-
-		if (RenameDic.Count > 0)
-		{
-			RenameDic.Clear();
-		}
-
-		string[] fileLine = File.ReadAllLines(filepath, EncodingHandler.DetectEncoding(filepath));
-		ScriptPosition? pos = null;
-		Regex regex = unEscapedCommaRegex();
-		try
-		{
-			int lineNo = 0;
-			foreach (string line in fileLine)
-			{
-				pos = new ScriptPosition(filepath, lineNo);
-				if (line.StartsWith(';'))
-				{
-					continue;
-				}
-
-				string[] tokens = regex.Split(line);
-				if (tokens.Length == 2)
-				{
-					//右がERB中の表記、左が変換先になる。
-					string key = $"[[{tokens[1].Trim()}]]";
-					string value = tokens[0].Trim();
-					RenameDic[key] = value;
-				}
-
-				lineNo++;
-			}
-		}
-		catch (Exception e)
-		{
-			throw new CodeEE(e.Message, pos);
-		}
-	}
-
-	#endregion
-
 	private static readonly Lock warningListLock = new();
 
 	public static void Warn(string str, ScriptPosition? pos, int level, string? stack = null)
 	{
+		if (currentDiagnostics.Value is { } diagnostics)
+		{
+			diagnostics.Add(new ParserDiagnostic(str, pos, level, stack));
+			return;
+		}
+
 		if (level < Config.DisplayWarningLevel && !Program.AnalysisMode)
 		{
 			return;
@@ -159,7 +101,7 @@ internal partial class ParserMediator
 
 		lock (warningListLock)
 		{
-			warningList.Add(new ParserWarning(str, pos, level, stack));
+			warningList.Add(new ParserDiagnostic(str, pos, level, stack));
 		}
 	}
 
@@ -173,13 +115,12 @@ internal partial class ParserMediator
 	{
 		if (isError)
 		{
-			//Also written from the depth-layer workers of ErbLoader.ParseScript. Each line has a
-			//single owning worker, but the console may flush from the UI thread concurrently.
-			lock (warningListLock)
-			{
-				line.IsError = true;
-				line.ErrMes = str;
-			}
+			MarkError(line, str);
+		}
+		if (currentDiagnostics.Value is { } diagnostics)
+		{
+			diagnostics.Add(new ParserDiagnostic(str, line.Position, level, stack, isBackComp));
+			return;
 		}
 
 		if (level < Config.DisplayWarningLevel && !Program.AnalysisMode)
@@ -199,12 +140,11 @@ internal partial class ParserMediator
 
 		lock (warningListLock)
 		{
-			warningList.Add(new ParserWarning(str, line.Position, level, stack));
+			warningList.Add(new ParserDiagnostic(str, line.Position, level, stack));
 		}
-		//				console.PrintWarning(str, line.Position, level);
 	}
 
-	private static readonly List<ParserWarning> warningList = [];
+	private static readonly List<ParserDiagnostic> warningList = [];
 
 	public static bool HasWarning
 	{
@@ -227,43 +167,21 @@ internal partial class ParserMediator
 
 	public static void FlushWarningList()
 	{
-		ParserWarning[] pending;
+		if (console is not { } output)
+		{
+			return;
+		}
+
+		ParserDiagnostic[] pending;
 		lock (warningListLock)
 		{
 			pending = [.. warningList];
 			warningList.Clear();
 		}
 
-		foreach (ParserWarning warning in pending)
+		foreach (ParserDiagnostic warning in pending)
 		{
-			// console is non-null whenever warnings reached the list, and the dereference is kept as-is
-			console!.PrintWarning(warning.WarningMes, warning.WarningPos, warning.WarningLevel);
-			if (warning.StackTrace == null)
-			{
-				continue;
-			}
-
-			foreach (string stack in warning.StackTrace.Split('\n'))
-			{
-				console.PrintSystemLine(stack);
-			}
+			output.PrintParserWarning(warning);
 		}
-	}
-
-	private sealed class ParserWarning(string mes, ScriptPosition? pos, int level, string? stackTrace)
-	{
-		public readonly string WarningMes = mes;
-		public readonly ScriptPosition? WarningPos = pos;
-		public readonly int WarningLevel = level;
-		public readonly string? StackTrace = stackTrace;
-	}
-
-	[GeneratedRegex(@"(?<!\\),")]
-	private static partial Regex unEscapedCommaRegex();
-
-	public static void SingleLine(string str)
-	{
-		// Same as above: the console is present whenever this is called
-		console!.PrintSingleLine(str);
 	}
 }

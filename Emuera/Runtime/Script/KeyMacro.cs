@@ -95,7 +95,7 @@ internal static class KeyMacro
 
 	public static void LoadMacroFile(string filename)
 	{
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(filename))
 		{
 			return;

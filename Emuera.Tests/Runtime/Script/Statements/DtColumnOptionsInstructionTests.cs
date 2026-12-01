@@ -39,7 +39,7 @@ public class DtColumnOptionsInstructionTests : IDisposable
 	private static ScriptPosition Pos => new("test.erb", 1);
 
 	private static InstructionLine ParseInstruction(string text)
-		=> Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream(text), Pos, null));
+		=> Assert.IsType<InstructionLine>(LogicalLineParser.ParseLine(new CharStream(text), Pos));
 
 	/// <summary>按装载期的路由解析并构造参数。</summary>
 	private static InstructionLine BuildDtColumnOptions(string table, string column)

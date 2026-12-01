@@ -1,5 +1,8 @@
+using System.Reflection;
 using System.Text;
 using MinorShift.Emuera;
+using MinorShift.Emuera.GameProc;
+using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
@@ -13,6 +16,8 @@ namespace Emuera.Tests.Runtime.Script.Loader;
 /// </summary>
 internal static class ErbLoaderFixture
 {
+	private static readonly FieldInfo processLabels = typeof(Process).GetField("labelDic", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
 	/// <summary>
 	/// 原样写入 <paramref name="fileLines"/> 后经 <see cref="ErbLoader.LoadErbList"/> 装载,
 	/// 返回「无差错装载」标志与该 (唯一) 函数的指令行。夹具放在 Depth==0 的系统标签里:
@@ -37,23 +42,31 @@ internal static class ErbLoaderFixture
 	}
 
 	public static async Task<bool> LoadErbFiles(List<string> paths, string? directory = null)
+		=> (await LoadErbResult(paths, directory)).Succeeded;
+
+	public static async Task<ErbLoadResult> LoadErbResult(List<string> paths, string? directory = null)
 	{
 		// 与游戏装载一致,先预读供 ErbLoader 取行。
 		await Preload.Load(paths);
 
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原,
 		// 否则后续用例的 GetScaningLine 会解引用未初始化的 Process.state。
-		LogicalLine? placeholder = GlobalStatic.Process.scaningLine;
+		Process process = GlobalStatic.Process;
+		LogicalLine? placeholder = process.scaningLine;
+		LabelDictionary? previousLabels = process.LabelDictionary;
+		LabelDictionary labels = GlobalStatic.LabelDictionary;
 		try
 		{
-			var loader = new ErbLoader(null!, GlobalStatic.EMediator, GlobalStatic.Process);
+			processLabels.SetValue(process, labels);
+			var loader = new ErbLoader(null, GlobalStatic.EMediator, process);
 			return directory is null
-				? await loader.LoadErbList(paths, GlobalStatic.LabelDictionary)
-				: await loader.LoadErbDir(directory, false, GlobalStatic.LabelDictionary);
+				? await loader.LoadErbList(paths, labels)
+				: await loader.LoadErbDir(directory, false, labels);
 		}
 		finally
 		{
-			GlobalStatic.Process.scaningLine = placeholder;
+			processLabels.SetValue(process, previousLabels);
+			process.scaningLine = placeholder;
 		}
 	}
 
@@ -62,12 +75,12 @@ internal static class ErbLoaderFixture
 		=> LoadErb(rootName, ["@SYSTEM_TITLE", .. bodyLines]);
 
 	/// <summary>
-	/// 取回标签之后的全部指令行。<c>$标签</c>是 LabelLine,故不能以「链上出现非 InstructionLine」为终止条件。
+	/// 取回当前函数的指令行，跳过函数内的 <c>$</c> 标签。
 	/// </summary>
 	public static List<InstructionLine> InstructionLines(FunctionLabelLine label)
 	{
 		List<InstructionLine> body = [];
-		for (LogicalLine? line = label.NextLine; line != null; line = line.NextLine)
+		for (LogicalLine? line = label.NextLine; line is not (null or NullLine or FunctionLabelLine); line = line.NextLine)
 		{
 			if (line is InstructionLine instruction)
 			{

@@ -12,21 +12,11 @@ namespace Emuera.Tests.Runtime.Script.Statements;
 /// LogicalLineParser.ParseLine → ArgumentParser.SetArgumentTo,断言 InstructionLine.IsError(解析报错)
 /// 或构造出的 Argument 形态。指令的 DoInstruction 需要 EmueraConsole,不在本用例集覆盖。
 /// </summary>
-public class OmittedArgumentTests : IDisposable
+public class OmittedArgumentTests
 {
-	private readonly bool _prevDeferParseErrorSound;
-
 	public OmittedArgumentTests()
 	{
 		TestBootstrap.Initialize();
-		// 解析报错路径会经 NotifyParseError 播放提示音,用例中抑制
-		_prevDeferParseErrorSound = ParserMediator.DeferParseErrorSound;
-		ParserMediator.DeferParseErrorSound = true;
-	}
-
-	public void Dispose()
-	{
-		ParserMediator.DeferParseErrorSound = _prevDeferParseErrorSound;
 	}
 
 	private static ScriptPosition Pos => new("test.erb", 1);
@@ -34,7 +24,7 @@ public class OmittedArgumentTests : IDisposable
 	/// <summary>按 ErbLoader 的路由解析一行命令文并构造参数(等价装载期的 setArgument)。</summary>
 	private static InstructionLine ParseInstruction(string text, FunctionLabelLine? parent = null)
 	{
-		var parsed = LogicalLineParser.ParseLine(new CharStream(text), Pos, null, parent);
+		var parsed = LogicalLineParser.ParseLine(new CharStream(text), Pos, parent);
 		if (parsed is InvalidLine invalid)
 		{
 			Assert.Fail($"行解析失败: {text} → {invalid.ErrMes}");

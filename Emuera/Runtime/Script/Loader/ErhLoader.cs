@@ -91,7 +91,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 			throw new CodeEE(string.Format(trerror.FailedOpenFile.Text, filename));
 		}
 
-		using EraStreamReader eReader = new(true);
+		using EraStreamReader eReader = new(parentProcess.RenameReplacements);
 		eReader.OpenLines(filename, lines);
 
 		try

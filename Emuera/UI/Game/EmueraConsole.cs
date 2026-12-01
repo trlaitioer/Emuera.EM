@@ -2780,9 +2780,9 @@ internal sealed partial class EmueraConsole : IDisposable
 		try
 		{
 			//デバッグコマンドはReadEnabledLineを通してないのでRename変換を入れる
-			if (Config.UseRenameFile && com.Contains("[[") && com.Contains("]]"))
+			if (Config.UseRenameFile && process.RenameReplacements is { } replacements && com.Contains("[[") && com.Contains("]]"))
 			{
-				foreach (KeyValuePair<string, string> pair in ParserMediator.RenameDic)
+				foreach (KeyValuePair<string, string> pair in replacements)
 				{
 					com = com.Replace(pair.Key, pair.Value);
 				}
@@ -2791,7 +2791,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			LogicalLine? line = null;
 			if (!com.StartsWith('@') && !com.StartsWith('"') && !com.StartsWith('\\'))
 			{
-				line = LogicalLineParser.ParseLine(com, null);
+				line = LogicalLineParser.ParseLine(com);
 			}
 
 			if (line is null or InvalidLine)
@@ -2826,7 +2826,7 @@ internal sealed partial class EmueraConsole : IDisposable
 					}
 				}
 
-				line = LogicalLineParser.ParseLine(com, null);
+				line = LogicalLineParser.ParseLine(com);
 			}
 
 			// The rules a single line has to satisfy are shared with PluginManager.ExecuteLine
