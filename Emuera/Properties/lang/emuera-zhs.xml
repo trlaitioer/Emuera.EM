@@ -101,7 +101,7 @@
     <tr id="UI.ConfigDialog.System.SystemFuncOverrideWarn"><![CDATA[系统函数被覆盖时发出警告]]></tr>
     <tr id="UI.ConfigDialog.System.DuplicateFuncWarn"><![CDATA[定义了多个同名的非事件函数时发出警告]]></tr>
     <tr id="UI.ConfigDialog.System.WSIncludesFullWidth"><![CDATA[全角空格视为普通空格]]></tr>
-    <tr id="UI.ConfigDialog.System.ANSI"><![CDATA[程序的非Unicode的言]]></tr>
+    <tr id="UI.ConfigDialog.System.ANSI"><![CDATA[脚本处理语言（重启后生效）]]></tr>
     <tr id="UI.ConfigDialog.System2"><![CDATA[系统2]]></tr>
     <tr id="UI.ConfigDialog.System2.IgnoreTripleSymbol"><![CDATA[不展开FORM中的三联符号]]></tr>
     <tr id="UI.ConfigDialog.System2.SaveInBinary"><![CDATA[存档以二进制的形式保存]]></tr>
@@ -195,6 +195,8 @@ Emuera的历史版本有效的内容变得无效等等现象而设置的。
     <tr id="Error.NotExistColorSpecifier"><![CDATA[无法被解析为颜色名的值]]></tr>
     <tr id="Error.ContainsNonNumericCharacters"><![CDATA[包含非数字的文字]]></tr>
     <tr id="Error.InvalidSpecification"><![CDATA[非法的值]]></tr>
+    <tr id="Error.InvalidScriptLanguage"><![CDATA[脚本处理语言“{0}”无效，将沿用原设置。]]></tr>
+    <tr id="Error.StringWidthConversionUnavailable"><![CDATA[{0} 无法转换字符宽度。请确认 Windows 支持所选脚本处理语言（LCID 0x{1:X4}）的全半角转换。]]></tr>
     <tr id="Error.DoesNotMatchCdflagElements"><![CDATA[CDFLAG的元素数量与CDFLAGNAME1以及CDFLAGNAME2的元素数量不一致]]></tr>
     <tr id="Error.TooManyCdflagElements"><![CDATA[CDFLAG的元素数量过多（CDFLAGNAME1与CDFLAGNAME2的元素数量乘积超过100万）]]></tr>
     <tr id="Error.DuplicateErdKey"><![CDATA[变量"{0}"的替换名"{1}"的定义重复。（文件1 - {2}）（文件2 - {3}）]]></tr>

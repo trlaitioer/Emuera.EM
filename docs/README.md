@@ -39,6 +39,7 @@
 - [C# 可空引用契约](specs/nullable.md)
 - [读档暂存与扩展数据](specs/save-load.md)
 - [游戏画布](specs/console-rendering.md)
+- [界面语言与脚本处理语言](specs/language-settings.md)
 - [ADR-0001 按需采用 C# 新特性和 .NET API](adr/0001-dotnet-modernization.md)
 
 ## 生成文档与审计报告

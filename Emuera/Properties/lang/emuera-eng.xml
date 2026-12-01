@@ -101,7 +101,7 @@ ERB scripts may not work properly.]]></tr>
     <tr id="UI.ConfigDialog.System.SystemFuncOverrideWarn"><![CDATA[Warn about overridden functions]]></tr>
     <tr id="UI.ConfigDialog.System.DuplicateFuncWarn"><![CDATA[Warn when multiple non-event functions use same name]]></tr>
     <tr id="UI.ConfigDialog.System.WSIncludesFullWidth"><![CDATA[Include full-width space in whitespace]]></tr>
-    <tr id="UI.ConfigDialog.System.ANSI"><![CDATA[Internal language used]]></tr>
+    <tr id="UI.ConfigDialog.System.ANSI"><![CDATA[Script processing language (restart required)]]></tr>
     <tr id="UI.ConfigDialog.System2"><![CDATA[System2]]></tr>
     <tr id="UI.ConfigDialog.System2.IgnoreTripleSymbol"><![CDATA[Don't process triple symbols inside FORM]]></tr>
     <tr id="UI.ConfigDialog.System2.SaveInBinary"><![CDATA[Use binary format for save data]]></tr>
@@ -198,6 +198,8 @@ Settings apply only at start]]></tr>
     <tr id="Error.NotExistColorSpecifier"><![CDATA[Value cannot be interpreted as Color specifier]]></tr>
     <tr id="Error.ContainsNonNumericCharacters"><![CDATA[Numeric config item contains non-numeric characters]]></tr>
     <tr id="Error.InvalidSpecification"><![CDATA[invalid specification]]></tr>
+    <tr id="Error.InvalidScriptLanguage"><![CDATA[The script processing language "{0}" is invalid. The previous setting will be used.]]></tr>
+    <tr id="Error.StringWidthConversionUnavailable"><![CDATA[{0} could not convert character width. Check that Windows supports width conversion for the selected script processing language (LCID 0x{1:X4}).]]></tr>
     <tr id="Error.DoesNotMatchCdflagElements"><![CDATA[The element count of CDFLAG does not match the element counts of CDFLAGNAME1 and CDFLAGNAME2]]></tr>
     <tr id="Error.TooManyCdflagElements"><![CDATA[CDFLAG has too many elements (the product of the element counts of CDFLAGNAME1 and CDFLAGNAME2 exceeds 1 million)]]></tr>
     <tr id="Error.DuplicateErdKey"><![CDATA[ERD key "{1}" is already defined at "{0}" variable（File 1 - {2}）（File 2 - {3}）]]></tr>

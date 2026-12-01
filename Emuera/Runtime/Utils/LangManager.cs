@@ -1,4 +1,7 @@
+using Microsoft.VisualBasic;
+using System;
 using System.Text;
+using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -8,11 +11,24 @@ internal static class LangManager
 	private static Encoding lang = null!;
 	private static Encoding japanese = null!;
 
-	public static void setEncode(int code)
+	public static void SetEncoding(int codePage)
 	{
 		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-		lang = Encoding.GetEncoding(code);
+		lang = Encoding.GetEncoding(codePage);
 		japanese = Encoding.GetEncoding(932);
+	}
+
+	internal static string ConvertWidth(string value, VbStrConv conversion, int localeId, string function)
+	{
+		try
+		{
+			// StrConv only returns null for a null input.
+			return Strings.StrConv(value, conversion, localeId)!;
+		}
+		catch (ArgumentException)
+		{
+			throw new CodeEE(string.Format(trerror.StringWidthConversionUnavailable.Text, function, localeId));
+		}
 	}
 
 	private static int GetByteCountLang(string str)

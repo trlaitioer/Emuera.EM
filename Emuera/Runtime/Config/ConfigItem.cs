@@ -264,16 +264,20 @@ internal sealed class ConfigItem<T> : AConfigItem
 			case ConfigItem<DisplayWarningFlag> displayWarningFlagConfigItem when Enum.TryParse(str, true, out DisplayWarningFlag result):
 				displayWarningFlagConfigItem.Value = result;
 				break;
-			case ConfigItem<UseLanguage> useLanguageConfigItem when Enum.TryParse(str, true, out UseLanguage result):
-				useLanguageConfigItem.Value = result;
-				break;
+			case ConfigItem<UseLanguage> scriptLanguageConfigItem:
+				if (str.Contains(',') || !Enum.TryParse(str, true, out UseLanguage scriptLanguage) || !Enum.IsDefined(scriptLanguage))
+				{
+					return false;
+				}
+
+				scriptLanguageConfigItem.Value = scriptLanguage;
+				return true;
 			case ConfigItem<TextEditorType> textEditorTypeConfigItem when Enum.TryParse(str, true, out TextEditorType result):
 				textEditorTypeConfigItem.Value = result;
 				break;
 			case ConfigItem<TextDrawingMode>:
 			case ConfigItem<ReduceArgumentOnLoadFlag>:
 			case ConfigItem<DisplayWarningFlag>:
-			case ConfigItem<UseLanguage>:
 			case ConfigItem<TextEditorType>:
 				throw new CodeEE(Lang.Error.InvalidSpecification.Text);
 		}

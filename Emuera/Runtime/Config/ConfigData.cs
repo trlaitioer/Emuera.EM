@@ -765,9 +765,14 @@ internal sealed class ConfigData
 						break;
 				}
 
-				if (item.TryParse(tokens[1]) && fix)
+				bool parsed = item.TryParse(tokens[1]);
+				if (parsed && fix)
 				{
 					item.Fixed = true;
+				}
+				else if (!parsed && item.Code == ConfigCode.useLanguage && !item.Fixed)
+				{
+					ParserMediator.ConfigWarn(string.Format(trerror.InvalidScriptLanguage.Text, tokens[1].Trim()), pos, 1, null);
 				}
 			}
 		}

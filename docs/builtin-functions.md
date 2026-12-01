@@ -366,12 +366,12 @@
 | `STRFINDU` | int | str, str, int?- | 2–3 | start 省略/留空取 0 | 同 STRFIND，但 start 与返回索引按 UTF-16 代码单元（字符）计；start<0 直接返回 -1（与 STRFIND 变 0 不同）；start≥目标长度也 -1；代理对算 2 个 |
 | `STRFORM` | str | str | 恰好 1 | —（无可省略槽；省略→个数错，留空→ArgCanNotBeNull） | 把参数串按 PRINTFORM 的格式化规则展开，返回展开后的字符串；实参须为 string；展开失败抛 CodeEE(InvalidFormString)；常量实参解析期折叠；指令形式结果入 RESULTS |
 | `STRJOIN` | str | ref* any[…], str?-, int?-, int?- | 1–4 | 槽2=“,”；槽3=0；槽4=余长（一直连到数组末尾） | 把数组（任意元素类型、任意维数）的元素用分隔符连接成一个字符串返回；槽4 显式留空等同省略；省略算出的余长为负时也抛 CodeEE 且报“第4引数”；字符变量的字符串数组运行时报错 |
-| `STRLENS` | int | str | 恰好 1 | —（少写或留空均报错） | 按当前语言编码的字节数计算字符串长度（全角计 2）并返回；字节数取 Config.Language 的编码，默认日语即 SHIFT-JIS；纯 ASCII 时直接返回字符数 |
+| `STRLENS` | int | str | 恰好 1 | —（少写或留空均报错） | 按脚本处理语言计算并返回字符串的字节长度；ASCII 字符按 1 字节计。其他字符的编码与回退规则见[脚本处理语言](specs/language-settings.md#脚本处理语言) |
 | `STRLENSU` | int | str | 恰好 1 | —（少写或留空均报错） | 返回字符串的 UTF-16 码元个数（str.Length），全角字符计 1；按 .NET UTF-16 码元计数，代理对（如 emoji）算 2 而非 1 |
 | `SUBSTRING` | str | str, int?-, int?- | 1–3 | start 省略/留空取 0；length 省略/留空取 -1（取到末尾） | 按当前编码的字节数从 start 起截取 length 字节，返回截得的子串；字节基准随 useLanguage（默认 932），非固定 SHIFT-JIS；start<0 视为 0；切口向后取整可能多出 1 个字符 |
 | `SUBSTRINGU` | str | str, int?-, int?- | 1–3 | start 省略/留空取 0；length 省略/留空取 -1（取到末尾） | 按 UTF-16 代码单元从 start 起取 length 个字符，返回截得的子串；start<0 视为 0；start≥长度或 length=0 返回空串；代理对算 2 个，可能切在代理对中间 |
-| `TOFULL` | str | str | 恰好 1 | —（少写或留空均报错） | 把半角字符转成全角（英数、片假名、空格等），返回转换后的字符串；半角空格会变成全角空格（见文档示例）；空串返回空串；走 VB StrConv(Wide) |
-| `TOHALF` | str | str | 恰好 1 | —（少写或留空均报错） | 把全角字符转成半角（片假名转半角片假名等），返回转换后的字符串；无对应半角的字符原样保留；片假名会拆成半角+浊点半角字符（如 ﾊﾟ） |
+| `TOFULL` | str | str | 恰好 1 | —（少写或留空均报错） | 把半角字符转成全角（英数、片假名、空格等），返回转换后的字符串；半角空格转为全角空格，空串返回空串。转换条件见[脚本处理语言](specs/language-settings.md#脚本处理语言) |
+| `TOHALF` | str | str | 恰好 1 | —（少写或留空均报错） | 把全角字符转成半角（片假名转半角片假名等），返回转换后的字符串；无对应半角的字符原样保留，带浊点或半浊点的片假名可拆成两个半角字符。转换条件见[脚本处理语言](specs/language-settings.md#脚本处理语言) |
 | `TOINT` | int | str | 恰好 1 | —（少写或留空均报错） | 把参数字符串转成整数返回；无法解释为数值时返回 0；识别 0x/0b/指数与前导 ±；小数只取整数部分（1.9→1）；超 int64 或 0b2 会抛 CodeEE 而非返回 0 |
 | `TOLOWER` | str | str | 恰好 1 | —（少写或留空均报错） | 把字符串中的字母转成小写，返回转换后的字符串；用当前区域性 ToLower（未指定 InvariantCulture）；空串返回空串 |
 | `TOSTR` | str | int, str?- | 1–2 | 槽2 省略或留空 = i.ToString()，即无格式的十进制 | 按可选格式串把整数转成字符串返回，如 "X8"、"#,###"、"0000万0000"；格式串直接交给 Int64.ToString；格式非法抛 CodeEE(InvalidFormat)；格式为空串按通用格式输出 |

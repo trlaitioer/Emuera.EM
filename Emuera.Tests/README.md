@@ -43,7 +43,7 @@ Phase 2 起的用例(变量求值/StrForm/LogicalLineParser)依赖 `TestBootstra
 - `ParserMediator.Initialize(null)` + `console` 传 null:`LogicalLineParser` 在非 AnalysisMode 下不参与解析,无需 STA/WinForms
 - `Config.SetReplace(ConfigData.Instance)`:填充 `PalamLvDef` 等 replace 系静态默认值(`VariableData.SetDefaultValue` 依赖)
 - `JSONConfig.Data = new JSONConfigData()`:`FunctionIdentifier` 静态构造读取;`Load()` 依赖 `Program.GameRoot`(由 `SetDirPaths` 设定,本夹具不设游戏目录)
-- `LangManager.setEncode(932)`:`GetStrlenLang` 非 ASCII 路径不设必 NRE
+- `Config.ApplyScriptLanguage(UseLanguage.JAPANESE)` 同时初始化字符串字节计算和全半角转换使用的脚本语言
 - `GlobalStatic.Process.scaningLine` 置占位行:`GetScaningLine` 在其为 null 时解引用仅 `Initialize` 创建的 `state`
 
 ## 共享全局状态(写过的系统变量必须还原)

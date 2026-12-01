@@ -28,7 +28,7 @@ internal static class TestBootstrap
 		Directory.CreateDirectory(csvDir);
 
 		Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-		LangManager.setEncode(932);
+		Config.ApplyScriptLanguage(UseLanguage.JAPANESE);
 		ParserMediator.Initialize(null);
 		// 填充 PalamLvDef/ExpLvDef 等 replace 系静态默认值(VariableData.SetDefaultValue 依赖);
 		// GetConfigValue 直接取 ConfigData 内建默认值,不依赖配置文件

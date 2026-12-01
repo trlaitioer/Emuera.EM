@@ -548,6 +548,7 @@ internal sealed partial class ConfigDialog : Form
 		comboBox4.Enabled = !itemDWF.Fixed;
 
 		ConfigItem<UseLanguage> itemLang = ConfigData.Instance.GetRequiredConfigItem<UseLanguage>(ConfigCode.useLanguage);
+		comboBox1.Enabled = !itemLang.Fixed;
 		switch (itemLang.Value)
 		{
 			case UseLanguage.JAPANESE:

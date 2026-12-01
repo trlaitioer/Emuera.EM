@@ -84,21 +84,26 @@ public class UiLanguageTests : IDisposable
 	}
 
 	[Theory]
-	[InlineData("English", "ja-JP", "Language(&L)")]
-	[InlineData("", "zh-CN", "语言(&L)")]
-	public void SavedLanguage_TakesPrecedenceOverTheGameDefaultAndLoadsOnRestart(string selection, string culture, string expected)
+	[InlineData("English", "ja-JP", "Language(&L)", "JAPANESE")]
+	[InlineData("", "zh-CN", "语言(&L)", "CHINESE_HANT")]
+	[InlineData("简体中文", "en-US", "语言(&L)", "CHINESE_HANT")]
+	public void SavedLanguage_TakesPrecedenceOverTheGameDefaultAndLoadsOnRestart(string selection, string culture, string expected, string scriptLanguage)
 	{
 		Program.SetDirPaths(root);
 		ConfigData saved = ConfigData.Instance.Copy();
 		ConfigItem<string> item = saved.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
 		item.Fixed = false;
 		item.Value = selection;
+		ConfigItem<UseLanguage> scriptItem = saved.GetRequiredConfigItem<UseLanguage>(ConfigCode.useLanguage);
+		scriptItem.Fixed = false;
+		scriptItem.Value = Enum.Parse<UseLanguage>(scriptLanguage);
 		Assert.True(saved.SaveConfig());
 		string userConfig = Path.Combine(root, "emuera.config");
 		byte[] savedContents = File.ReadAllBytes(userConfig);
 
 		ConfigData reloaded = ConfigData.Instance.Copy();
 		reloaded.GetRequiredConfigItem<string>(ConfigCode.EmueraLang).Fixed = false;
+		reloaded.GetRequiredConfigItem<UseLanguage>(ConfigCode.useLanguage).Fixed = false;
 		string defaults = Path.Combine(root, "_default.config");
 		File.WriteAllText(defaults, "EMuera interface language:日本語");
 		Assert.True(reloaded.loadConfig(defaults, false));
@@ -109,6 +114,7 @@ public class UiLanguageTests : IDisposable
 		Assert.Null(Lang.ApplyLanguage(reloaded.GetConfigValue<string>(ConfigCode.EmueraLang), CultureInfo.GetCultureInfo(culture)));
 		Assert.Equal(selection, reloaded.GetConfigValue<string>(ConfigCode.EmueraLang));
 		Assert.Equal(expected, Lang.UI.MainWindow.Language.Text);
+		Assert.Equal(scriptLanguage, reloaded.GetConfigValue<UseLanguage>(ConfigCode.useLanguage).ToString());
 		Assert.Equal(savedContents, File.ReadAllBytes(userConfig));
 	}
 
