@@ -778,13 +778,13 @@ internal sealed partial class VariableData : IDisposable
 
 			string?[] destination = load?.Get(dataStringArray[i]) ?? dataStringArray[i];
 			if (i == (int)(VariableCode.__LOWERCASE__ & VariableCode.STR))
-				{
+			{
 				constant.GetCsvNameList(VariableCode.__DUMMY_STR__).CopyTo(destination, 0);
-				}
+			}
 			else
-				{
+			{
 				Array.Clear(destination);
-				}
+			}
 		}
 
 		foreach (long[,] matrix in dataIntegerArray2D)
