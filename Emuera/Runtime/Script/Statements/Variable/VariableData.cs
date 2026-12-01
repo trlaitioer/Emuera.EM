@@ -18,12 +18,13 @@ internal sealed partial class VariableData : IDisposable
 	#region EM_私家版_XMLDocument_連想配列
 
 	private EMDataState emData = new();
+	internal bool IsLoadingEMData { get; set; }
 
 	public Dictionary<string, XmlDocument> DataXmlDocument => emData.Xmls;
 	public Dictionary<string, Dictionary<string, string>> DataStringMaps => emData.Maps;
 	public Dictionary<string, DataTable> DataDataTables => emData.Tables;
 
-	/// <summary>The MAP/XML/DT state as one unit: a read swaps it for its staging state and swaps it back.</summary>
+	/// <summary>The current MAP/XML/DT state.</summary>
 	internal EMDataState EMData
 	{
 		get => emData;
@@ -627,6 +628,105 @@ internal sealed partial class VariableData : IDisposable
 		}
 	}
 
+	internal sealed class LoadState(VariableData owner)
+	{
+		private readonly Dictionary<Array, Array> arrays = new(ReferenceEqualityComparer.Instance);
+		private Dictionary<string, VariableToken>? tokens;
+
+		public List<CharacterData> Characters { get; } = [];
+		public long Version { get; set; }
+		public string Text { get; set; } = "";
+
+		public void SetDefaults()
+		{
+			owner.SetDefaultValues(owner.constant, this);
+			foreach (VariableLocal local in owner.localvarTokenDic.Values)
+			{
+				local.SetDefault(this);
+			}
+
+			foreach (UserDefinedVariableToken token in owner.userDefinedStaticVarList)
+			{
+				Array destination = Get((Array)token.GetArray());
+				switch (token)
+				{
+					case StaticInt1DVariableToken integer:
+						integer.SetDefault((long[])destination);
+						break;
+					case StaticStr1DVariableToken str:
+						str.SetDefault((string?[])destination);
+						break;
+					default:
+						Array.Clear(destination);
+						break;
+				}
+			}
+		}
+
+		public VariableToken? ResolveToken(string name)
+		{
+			if (tokens == null)
+			{
+				tokens = owner.GetVarTokenDicClone();
+				foreach (UserDefinedVariableToken token in owner.userDefinedGlobalVarList)
+				{
+					tokens.Add(token.Name, token);
+				}
+
+				foreach (UserDefinedVariableToken token in owner.userDefinedStaticVarList)
+				{
+					if (!token.IsPrivate)
+					{
+						tokens.Add(token.Name, token);
+					}
+				}
+
+				foreach (UserDefinedCharaVariableToken token in owner.UserDefinedCharaVarList)
+				{
+					tokens.Add(token.Name, token);
+				}
+			}
+
+			return tokens.TryGetValue(name, out VariableToken? result) && !result.IsForbid ? result : null;
+		}
+
+		public T[] Get<T>(T[] current) => (T[])Get((Array)current);
+		public T[,] Get<T>(T[,] current) => (T[,])Get((Array)current);
+		public T[,,] Get<T>(T[,,] current) => (T[,,])Get((Array)current);
+
+		public Array Get(Array current)
+		{
+			if (!arrays.TryGetValue(current, out Array? staged))
+			{
+				// Old text saves can leave part of an array unchanged.
+				staged = (Array)current.Clone();
+				arrays.Add(current, staged);
+			}
+
+			return staged;
+		}
+
+		public void PrepareSlotCommit() => owner.characterList.EnsureCapacity(Characters.Count);
+
+		public void CommitValues()
+		{
+			foreach ((Array current, Array staged) in arrays)
+			{
+				Array.Copy(staged, current, staged.Length);
+			}
+		}
+
+		public void CommitSlot()
+		{
+			CommitValues();
+			owner.characterList.Clear();
+			owner.characterList.AddRange(Characters);
+			owner.LastLoadVersion = Version;
+			owner.LastLoadText = Text;
+			owner.LastLoadNo = -1;
+		}
+	}
+
 	public void ClearLocalValue()
 	{
 		foreach (VariableLocal local in localvarTokenDic.Values)
@@ -641,111 +741,71 @@ internal sealed partial class VariableData : IDisposable
 	/// </summary>
 	public void SetDefaultValue(ConstantData constant)
 	{
-		for (int i = 0; i < dataInteger.Length; i++)
-		{
-			dataInteger[i] = 0;
-		}
+		SetDefaultValues(constant, null);
+		LastLoadVersion = -1;
+		LastLoadNo = -1;
+		LastLoadText = "";
+	}
 
+	private void SetDefaultValues(ConstantData constant, LoadState? load)
+	{
+		Array.Clear(load?.Get(dataInteger) ?? dataInteger);
+		Array.Clear(load?.Get(dataString) ?? dataString);
 		for (int i = 0; i < dataIntegerArray.Length; i++)
 		{
-			switch (i)
+			if (i == (int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBAL))
 			{
-				case (int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBAL):
-					break;
-				case (int)(VariableCode.__LOWERCASE__ & VariableCode.ITEMPRICE):
-					//constant.ItemPrice.CopyTo(dataIntegerArray[i], 0);
-					Buffer.BlockCopy(constant.ItemPrice, 0, dataIntegerArray[i], 0, 8 * dataIntegerArray[i].Length);
-					break;
-				default:
-					for (int j = 0; j < dataIntegerArray[i].Length; j++)
-					{
-						dataIntegerArray[i][j] = 0;
-					}
-
-					break;
+				continue;
 			}
-		}
 
-		for (int i = 0; i < dataString.Length; i++)
-		{
-			dataString[i] = null;
+			long[] destination = load?.Get(dataIntegerArray[i]) ?? dataIntegerArray[i];
+			if (i == (int)(VariableCode.__LOWERCASE__ & VariableCode.ITEMPRICE))
+			{
+				Buffer.BlockCopy(constant.ItemPrice, 0, destination, 0, sizeof(long) * destination.Length);
+			}
+			else
+			{
+				Array.Clear(destination);
+			}
 		}
 
 		for (int i = 0; i < dataStringArray.Length; i++)
 		{
-			switch (i)
+			if (i == (int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBALS))
 			{
-				case (int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBALS):
-					break;
-				case (int)(VariableCode.__LOWERCASE__ & VariableCode.STR):
-				{
-					string?[] csvStrData = constant.GetCsvNameList(VariableCode.__DUMMY_STR__);
-					csvStrData.CopyTo(dataStringArray[i], 0);
-					break;
-				}
-				default:
-					for (int j = 0; j < dataStringArray[i].Length; j++)
-					{
-						dataStringArray[i][j] = null;
-					}
-
-					break;
+				continue;
 			}
-		}
 
-		for (int i = 0; i < dataIntegerArray2D.Length; i++)
-		{
-			long[,] array2D = dataIntegerArray2D[i];
-			int length0 = array2D.GetLength(0);
-			int length1 = array2D.GetLength(1);
-			for (int x = 0; x < length0; x++)
-				for (int y = 0; y < length1; y++)
+			string?[] destination = load?.Get(dataStringArray[i]) ?? dataStringArray[i];
+			if (i == (int)(VariableCode.__LOWERCASE__ & VariableCode.STR))
 				{
-					array2D[x, y] = 0;
+				constant.GetCsvNameList(VariableCode.__DUMMY_STR__).CopyTo(destination, 0);
+				}
+			else
+				{
+				Array.Clear(destination);
 				}
 		}
 
-		for (int i = 0; i < dataStringArray2D.Length; i++)
+		foreach (long[,] matrix in dataIntegerArray2D)
 		{
-			string?[,] array2D = dataStringArray2D[i];
-			int length0 = array2D.GetLength(0);
-			int length1 = array2D.GetLength(1);
-			for (int x = 0; x < length0; x++)
-				for (int y = 0; y < length1; y++)
-				{
-					array2D[x, y] = null;
-				}
+			Array.Clear(load?.Get(matrix) ?? matrix);
 		}
-
-		for (int i = 0; i < dataIntegerArray3D.Length; i++)
+		foreach (string?[,] matrix in dataStringArray2D)
 		{
-			long[,,] array3D = dataIntegerArray3D[i];
-			int length0 = array3D.GetLength(0);
-			int length1 = array3D.GetLength(1);
-			int length2 = array3D.GetLength(2);
-			for (int x = 0; x < length0; x++)
-				for (int y = 0; y < length1; y++)
-					for (int z = 0; z < length2; z++)
-					{
-						array3D[x, y, z] = 0;
-					}
+			Array.Clear(load?.Get(matrix) ?? matrix);
 		}
-
-		for (int i = 0; i < dataStringArray3D.Length; i++)
+		foreach (long[,,] matrix in dataIntegerArray3D)
 		{
-			string?[,,] array3D = dataStringArray3D[i];
-			int length0 = array3D.GetLength(0);
-			int length1 = array3D.GetLength(1);
-			int length2 = array3D.GetLength(2);
-			for (int x = 0; x < length0; x++)
-				for (int y = 0; y < length1; y++)
-					for (int z = 0; z < length2; z++)
-					{
-						array3D[x, y, z] = null;
-					}
+			Array.Clear(load?.Get(matrix) ?? matrix);
+		}
+		foreach (string?[,,] matrix in dataStringArray3D)
+		{
+			Array.Clear(load?.Get(matrix) ?? matrix);
 		}
 
 		long[] palamlv = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.PALAMLV];
+		palamlv = load?.Get(palamlv) ?? palamlv;
 		List<long> defPalam = Config.PalamLvDef;
 		defPalam.CopyTo(0, palamlv, 0, Math.Min(palamlv.Length, defPalam.Count));
 		//palamlv[0] = 0;
@@ -760,6 +820,7 @@ internal sealed partial class VariableData : IDisposable
 		//palamlv[9] = 250000;
 
 		long[] explv = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.EXPLV];
+		explv = load?.Get(explv) ?? explv;
 		List<long> defExpLv = Config.ExpLvDef;
 		defExpLv.CopyTo(0, explv, 0, Math.Min(explv.Length, defExpLv.Count));
 		//explv[0] = 0;
@@ -772,32 +833,32 @@ internal sealed partial class VariableData : IDisposable
 		//dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.ASSIPLAY][0] = 0;
 		//dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.MASTER][0] = 0;
 		long[] array = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.ASSI];
+		array = load?.Get(array) ?? array;
 		if (array.Length > 0)
 		{
 			array[0] = -1;
 		}
 
 		array = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.TARGET];
+		array = load?.Get(array) ?? array;
 		if (array.Length > 0)
 		{
 			array[0] = 1;
 		}
 
 		array = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.PBAND];
+		array = load?.Get(array) ?? array;
 		if (array.Length > 0)
 		{
 			array[0] = Config.PbandDef;
 		}
 
 		array = dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)VariableCode.EJAC];
+		array = load?.Get(array) ?? array;
 		if (array.Length > 0)
 		{
 			array[0] = 10000;
 		}
-
-		LastLoadVersion = -1;
-		LastLoadNo = -1;
-		LastLoadText = "";
 	}
 
 
@@ -829,26 +890,28 @@ internal sealed partial class VariableData : IDisposable
 		}
 	}
 
-	public void LoadFromStream(EraDataReader reader)
+	public void LoadFromStream(EraDataReader reader, LoadState load)
 	{
+		string?[] strings = load.Get(dataString);
 		for (int i = 0; i < strCount; i++)
 		{
-			dataString[i] = reader.ReadString();
+			strings[i] = reader.ReadString();
 		}
 
+		long[] integers = load.Get(dataInteger);
 		for (int i = 0; i < intCount; i++)
 		{
-			dataInteger[i] = reader.ReadInt64();
+			integers[i] = reader.ReadInt64();
 		}
 
 		for (int i = 0; i < intArrayCount; i++)
 		{
-			reader.ReadInt64Array(dataIntegerArray[i]);
+			reader.ReadInt64Array(load.Get(dataIntegerArray[i]));
 		}
 
 		for (int i = 0; i < strArrayCount; i++)
 		{
-			reader.ReadStringArray(dataStringArray[i]);
+			reader.ReadStringArray(load.Get(dataStringArray[i]));
 		}
 	}
 
@@ -950,7 +1013,7 @@ internal sealed partial class VariableData : IDisposable
 	}
 
 
-	public void LoadFromStreamExtended(EraDataReader reader, int version)
+	public void LoadFromStreamExtended(EraDataReader reader, int version, LoadState load)
 	{
 		Dictionary<string, string> strDic = reader.ReadStringExtended();
 		Dictionary<string, long> intDic = reader.ReadInt64Extended();
@@ -966,7 +1029,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (strDic.ContainsKey(code.ToString()))
 			{
-				dataString[(int)VariableCode.__LOWERCASE__ & (int)code] = strDic[code.ToString()];
+				load.Get(dataString)[(int)VariableCode.__LOWERCASE__ & (int)code] = strDic[code.ToString()];
 			}
 		}
 
@@ -975,7 +1038,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (intDic.ContainsKey(code.ToString()))
 			{
-				dataInteger[(int)VariableCode.__LOWERCASE__ & (int)code] = intDic[code.ToString()];
+				load.Get(dataInteger)[(int)VariableCode.__LOWERCASE__ & (int)code] = intDic[code.ToString()];
 			}
 		}
 
@@ -985,7 +1048,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (strListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray(strListDic[code.ToString()], dataStringArray[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray(strListDic[code.ToString()], load.Get(dataStringArray[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -994,7 +1057,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (intListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray(intListDic[code.ToString()], dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray(intListDic[code.ToString()], load.Get(dataIntegerArray[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -1003,7 +1066,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str2DListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray2D(str2DListDic[code.ToString()], dataStringArray2D[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray2D(str2DListDic[code.ToString()], load.Get(dataStringArray2D[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -1012,7 +1075,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int2DListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray2D(int2DListDic[code.ToString()], dataIntegerArray2D[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray2D(int2DListDic[code.ToString()], load.Get(dataIntegerArray2D[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -1021,7 +1084,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str3DListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray3D(str3DListDic[code.ToString()], dataStringArray3D[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray3D(str3DListDic[code.ToString()], load.Get(dataStringArray3D[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -1030,7 +1093,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int3DListDic.ContainsKey(code.ToString()))
 			{
-				copyListToArray3D(int3DListDic[code.ToString()], dataIntegerArray3D[(int)VariableCode.__LOWERCASE__ & (int)code]);
+				copyListToArray3D(int3DListDic[code.ToString()], load.Get(dataIntegerArray3D[(int)VariableCode.__LOWERCASE__ & (int)code]));
 			}
 		}
 
@@ -1053,7 +1116,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (strListDic.TryGetValue(var.Name, out List<string>? value))
 			{
-				copyListToArray(value, (string[])var.GetArray());
+				copyListToArray(value, load.Get((string[])var.GetArray()));
 			}
 		}
 
@@ -1063,7 +1126,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (intListDic.TryGetValue(var.Name, out List<long>? value))
 			{
-				copyListToArray(value, (long[])var.GetArray());
+				copyListToArray(value, load.Get((long[])var.GetArray()));
 			}
 		}
 
@@ -1073,7 +1136,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str2DListDic.TryGetValue(var.Name, out List<string[]>? value))
 			{
-				copyListToArray2D(value, (string[,])var.GetArray());
+				copyListToArray2D(value, load.Get((string[,])var.GetArray()));
 			}
 		}
 
@@ -1083,7 +1146,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int2DListDic.TryGetValue(var.Name, out List<long[]>? value))
 			{
-				copyListToArray2D(value, (long[,])var.GetArray());
+				copyListToArray2D(value, load.Get((long[,])var.GetArray()));
 			}
 		}
 
@@ -1093,7 +1156,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str3DListDic.TryGetValue(var.Name, out List<List<string[]>>? value))
 			{
-				copyListToArray3D(value, (string[,,])var.GetArray());
+				copyListToArray3D(value, load.Get((string[,,])var.GetArray()));
 			}
 		}
 
@@ -1102,7 +1165,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int3DListDic.TryGetValue(var.Name, out List<List<long[]>>? value))
 			{
-				copyListToArray3D(value, (long[,,])var.GetArray());
+				copyListToArray3D(value, load.Get((long[,,])var.GetArray()));
 			}
 		}
 	}
@@ -1159,10 +1222,10 @@ internal sealed partial class VariableData : IDisposable
 		writer.Write(dataStringArray[(int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBALS)]);
 	}
 
-	public void LoadGlobalFromStream(EraDataReader reader)
+	public void LoadGlobalFromStream(EraDataReader reader, LoadState load)
 	{
-		reader.ReadInt64Array(dataIntegerArray[(int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBAL)]);
-		reader.ReadStringArray(dataStringArray[(int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBALS)]);
+		reader.ReadInt64Array(load.Get(dataIntegerArray[(int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBAL)]));
+		reader.ReadStringArray(load.Get(dataStringArray[(int)(VariableCode.__LOWERCASE__ & VariableCode.GLOBALS)]));
 	}
 
 	public void SaveGlobalToStream1808(EraDataWriter writer)
@@ -1187,7 +1250,7 @@ internal sealed partial class VariableData : IDisposable
 		}
 	}
 
-	public void LoadGlobalFromStream1808(EraDataReader reader)
+	public void LoadGlobalFromStream1808(EraDataReader reader, LoadState load)
 	{
 		Dictionary<string, List<string>> strListDic = reader.ReadStringArrayExtended();
 		Dictionary<string, List<long>> intListDic = reader.ReadInt64ArrayExtended();
@@ -1203,7 +1266,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (strListDic.TryGetValue(var.Name, out List<string>? value))
 			{
-				copyListToArray(value, (string[])var.GetArray());
+				copyListToArray(value, load.Get((string[])var.GetArray()));
 			}
 		}
 
@@ -1213,7 +1276,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (intListDic.TryGetValue(var.Name, out List<long>? value))
 			{
-				copyListToArray(value, (long[])var.GetArray());
+				copyListToArray(value, load.Get((long[])var.GetArray()));
 			}
 		}
 
@@ -1223,7 +1286,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str2DListDic.TryGetValue(var.Name, out List<string[]>? value))
 			{
-				copyListToArray2D(value, (string[,])var.GetArray());
+				copyListToArray2D(value, load.Get((string[,])var.GetArray()));
 			}
 		}
 
@@ -1233,7 +1296,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int2DListDic.TryGetValue(var.Name, out List<long[]>? value))
 			{
-				copyListToArray2D(value, (long[,])var.GetArray());
+				copyListToArray2D(value, load.Get((long[,])var.GetArray()));
 			}
 		}
 
@@ -1243,7 +1306,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (str3DListDic.TryGetValue(var.Name, out List<List<string[]>>? value))
 			{
-				copyListToArray3D(value, (string[,,])var.GetArray());
+				copyListToArray3D(value, load.Get((string[,,])var.GetArray()));
 			}
 		}
 
@@ -1252,7 +1315,7 @@ internal sealed partial class VariableData : IDisposable
 		{
 			if (int3DListDic.TryGetValue(var.Name, out List<List<long[]>>? value))
 			{
-				copyListToArray3D(value, (long[,,])var.GetArray());
+				copyListToArray3D(value, load.Get((long[,,])var.GetArray()));
 			}
 		}
 	}
@@ -1355,9 +1418,9 @@ internal sealed partial class VariableData : IDisposable
 		}
 	}
 
-	public void LoadFromStreamBinary(EraBinaryDataReader bReader)
+	public void LoadFromStreamBinary(EraBinaryDataReader bReader, LoadState load, EMDataState extensions)
 	{
-		while (LoadVariableBinary(bReader))
+		while (LoadVariableBinary(bReader, load, extensions))
 		{ }
 	}
 
@@ -1404,13 +1467,20 @@ internal sealed partial class VariableData : IDisposable
 	/// ファイル終端の場合はfalseを返す
 	/// </summary>
 	/// <param name="reader"></param>
-	public bool LoadVariableBinary(EraBinaryDataReader reader)
+	public bool LoadVariableBinary(EraBinaryDataReader reader, LoadState? load = null, EMDataState? extensions = null)
 	{
 		KeyValuePair<string?, EraSaveDataType> nameAndType = reader.ReadVariableCode();
 		VariableToken? vToken = null;
-		if (nameAndType.Key != null && !GlobalStatic.IdentifierDictionary.getVarTokenIsForbid(nameAndType.Key))
+		if (nameAndType.Key is string name)
 		{
-			vToken = GlobalStatic.IdentifierDictionary.GetVariableToken(nameAndType.Key, null, false);
+			if (load != null)
+			{
+				vToken = load.ResolveToken(name);
+			}
+			else if (!GlobalStatic.IdentifierDictionary.getVarTokenIsForbid(name))
+			{
+				vToken = GlobalStatic.IdentifierDictionary.GetVariableToken(name, null, false);
+			}
 		}
 
 		if (vToken != null && (vToken.IsCharacterData || vToken.IsConst || vToken.IsPrivate || vToken.IsLocal || vToken.IsCalc))
@@ -1428,7 +1498,7 @@ internal sealed partial class VariableData : IDisposable
 				Dictionary<string, string> dict = reader.ReadMap();
 				if (GlobalStatic.ConstantData.SaveMaps.Contains(key) || GlobalStatic.ConstantData.GlobalSaveMaps.Contains(key))
 				{
-					DataStringMaps[key] = dict;
+					(extensions ?? EMData).Maps[key] = dict;
 				}
 
 				break;
@@ -1439,7 +1509,7 @@ internal sealed partial class VariableData : IDisposable
 				XmlDocument doc = reader.ReadXml();
 				if (GlobalStatic.ConstantData.SaveXmls.Contains(key) || GlobalStatic.ConstantData.GlobalSaveXmls.Contains(key))
 				{
-					DataXmlDocument[key] = doc;
+					(extensions ?? EMData).Xmls[key] = doc;
 				}
 
 				break;
@@ -1450,7 +1520,7 @@ internal sealed partial class VariableData : IDisposable
 				DataTable dt = reader.ReadDataTable();
 				if (GlobalStatic.ConstantData.SaveDTs.Contains(key) || GlobalStatic.ConstantData.GlobalSaveDTs.Contains(key))
 				{
-					DataDataTables[key] = dt;
+					(extensions ?? EMData).Tables[key] = dt;
 				}
 
 				break;
@@ -1465,9 +1535,13 @@ internal sealed partial class VariableData : IDisposable
 				{
 					reader.ReadInt(); //該当変数なし、or型不一致なら読み捨てる
 				}
-				else
+				else if (load == null)
 				{
 					vToken.SetValue(reader.ReadInt(), null!);
+				}
+				else
+				{
+					load.Get(dataInteger)[(int)(vToken.Code & VariableCode.__LOWERCASE__)] = reader.ReadInt();
 				}
 
 				break;
@@ -1476,83 +1550,50 @@ internal sealed partial class VariableData : IDisposable
 				{
 					reader.ReadString();
 				}
-				else
+				else if (load == null)
 				{
 					vToken.SetValue(reader.ReadString(), null!);
+				}
+				else
+				{
+					load.Get(dataString)[(int)(vToken.Code & VariableCode.__LOWERCASE__)] = reader.ReadString();
 				}
 
 				break;
 			case EraSaveDataType.IntArray:
-				if (vToken is not { IsInteger: true } || vToken.Dimension != 1)
-				{
-					reader.ReadIntArray(null, true);
-				}
-				else
-				{
-					reader.ReadIntArray((long[])vToken.GetArray(), true);
-				}
-
+				reader.ReadIntArray((long[]?)GetBinaryArray(vToken, typeof(long), 1, load), true);
 				break;
 			case EraSaveDataType.IntArray2D:
-				if (vToken is not { IsInteger: true } || vToken.Dimension != 2)
-				{
-					reader.ReadIntArray2D(null, true);
-				}
-				else
-				{
-					reader.ReadIntArray2D((long[,])vToken.GetArray(), true);
-				}
-
+				reader.ReadIntArray2D((long[,]?)GetBinaryArray(vToken, typeof(long), 2, load), true);
 				break;
 			case EraSaveDataType.IntArray3D:
-				if (vToken is not { IsInteger: true } || vToken.Dimension != 3)
-				{
-					reader.ReadIntArray3D(null, true);
-				}
-				else
-				{
-					reader.ReadIntArray3D((long[,,])vToken.GetArray(), true);
-				}
-
+				reader.ReadIntArray3D((long[,,]?)GetBinaryArray(vToken, typeof(long), 3, load), true);
 				break;
 			case EraSaveDataType.StrArray:
-				if (vToken is not { IsString: true } || vToken.Dimension != 1)
-				{
-					reader.ReadStrArray(null, true);
-				}
-				else
-				{
-					reader.ReadStrArray((string[])vToken.GetArray(), true);
-				}
-
+				reader.ReadStrArray((string?[]?)GetBinaryArray(vToken, typeof(string), 1, load), true);
 				break;
 			case EraSaveDataType.StrArray2D:
-				if (vToken is not { IsString: true } || vToken.Dimension != 2)
-				{
-					reader.ReadStrArray2D(null, true);
-				}
-				else
-				{
-					reader.ReadStrArray2D((string[,])vToken.GetArray(), true);
-				}
-
+				reader.ReadStrArray2D((string?[,]?)GetBinaryArray(vToken, typeof(string), 2, load), true);
 				break;
 			case EraSaveDataType.StrArray3D:
-				if (vToken is not { IsString: true } || vToken.Dimension != 3)
-				{
-					reader.ReadStrArray3D(null, true);
-				}
-				else
-				{
-					reader.ReadStrArray3D((string[,,])vToken.GetArray(), true);
-				}
-
+				reader.ReadStrArray3D((string?[,,]?)GetBinaryArray(vToken, typeof(string), 3, load), true);
 				break;
 			default:
 				throw new FileEE(trerror.AbnormalData.Text);
 		}
 
 		return true;
+	}
+
+	private static Array? GetBinaryArray(VariableToken? token, Type elementType, int dimension, LoadState? load)
+	{
+		if (token == null || token.VariableType != elementType || token.Dimension != dimension)
+		{
+			return null;
+		}
+
+		Array current = (Array)token.GetArray();
+		return load?.Get(current) ?? current;
 	}
 
 	#region IDisposable メンバ

@@ -637,7 +637,7 @@ internal sealed class CharacterData : IDisposable
 		writer.WriteEOC();
 	}
 
-	public void LoadFromStreamBinary(EraBinaryDataReader reader)
+	public void LoadFromStreamBinary(EraBinaryDataReader reader, VariableData.LoadState? load = null)
 	{
 		int codeInt = 0;
 		bool userDefineData = false;
@@ -648,7 +648,11 @@ internal sealed class CharacterData : IDisposable
 			object? array = null;
 			if (nameAndType.Key != null)
 			{
-				if (!GlobalStatic.IdentifierDictionary.getVarTokenIsForbid(nameAndType.Key))
+				if (load != null)
+				{
+					vToken = load.ResolveToken(nameAndType.Key);
+				}
+				else if (!GlobalStatic.IdentifierDictionary.getVarTokenIsForbid(nameAndType.Key))
 				{
 					vToken = GlobalStatic.IdentifierDictionary.GetVariableToken(nameAndType.Key, null, false);
 				}

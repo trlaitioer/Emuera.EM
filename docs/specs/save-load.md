@@ -1,9 +1,9 @@
 # 读档暂存与扩展数据
 
-[`EMDataLoadScope`](../../Emuera/Runtime/Script/Statements/Variable/EMDataLoadScope.cs) 在 `LOADDATA` 和 `LOADGLOBAL` 读取期间暂存 MAP、XML 和 DataTable。读取失败时丢弃暂存值，恢复原有的扩展数据状态。
+文本和二进制 `LOADDATA`、`LOADGLOBAL` 都先暂存变量值和 MAP、XML、DataTable。普通读档同时暂存角色、局部变量的重置和读档元数据。读取失败时丢弃暂存值。提交时原地写入现有变量数组，保留数组引用和各格式的旧档缺省规则。菜单在读档前采样随机数状态，并在读档成功后更新 Ctrl-Z 槽号、输入历史和快照。
 
-提交时合并新值，按目标键移除旧 XML，并原地清空旧 MAP 和 DataTable。清理范围包含存档省略的目标键和被新值替换的实例。插件持有的旧表引用仍能观察到原地清空及其回调。清表按实例去重，先处理存档省略的表。清表抛错时，提交中止并尝试恢复纳入备份的目标表。
+[`EMDataLoadScope`](../../Emuera/Runtime/Script/Statements/Variable/EMDataLoadScope.cs) 在发布暂存值前先原地清空旧目标 DataTable。清表按实例去重，先处理存档省略的表，再处理被存档替换的表。旧插件仍能通过原有表引用观察清表回调。回调可以通过抛错否决读档。所有清表回调结束后，旧目标表必须为空，出现回填时读档失败。清表通过后，提交合并新值、移除旧目标 XML，并原地清空旧目标 MAP。
 
-暂存范围限于扩展数据。普通变量、角色和读档元数据可在提交前改变。插件回调及外键级联也可影响目标表之外的状态。[议题 #1](https://github.com/trlaitioer/Emuera.EM/issues/1) 跟踪这些读档副作用与兼容性问题。
+清表失败时，回滚会尝试恢复旧目标表及其所属 `DataSet` 中所有表的行数据和行状态，然后恢复 `DataSet.EnforceConstraints` 原值。恢复失败时会同时报告清表与恢复错误。插件修改表结构、操作其他对象或执行外部 I/O 的副作用由插件负责。
 
-[`VariableEvaluator`](../../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) 的 `LoadFromFile` 通过异常报告读档失败，路径不存在时抛出 `ExeEE`，存档内容损坏时抛出 `FileEE`。`LoadGlobalFile` 通过 `false` 和 `errorReason` 报告失败。
+[`VariableEvaluator`](../../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) 的 `LoadFromFile` 通过异常报告读档失败，路径不存在时抛出 `ExeEE`，存档内容损坏时抛出 `FileEE`。`LoadGlobalFile` 通过 `false` 和 `errorReason` 报告失败，脚本指令 `LOADGLOBAL` 用 `RESULT=0` 表示失败。

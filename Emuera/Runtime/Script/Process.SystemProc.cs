@@ -1323,13 +1323,14 @@ internal sealed partial class Process
 			return;
 		}
 
-		GlobalStatic.ctrlZ.OnLoad((int)systemResult);
-
-		if (!vEvaluator.LoadFrom((int)systemResult))
+		int saveFile = (int)systemResult;
+		long[]? randomSeed = GlobalStatic.ctrlZ.PrepareLoad();
+		if (!vEvaluator.LoadFrom(saveFile))
 		{
 			throw new ExeEE(trerror.UnexpectedErrorInLoaddata.Text);
 		}
 
+		GlobalStatic.ctrlZ.CommitLoad(saveFile, randomSeed);
 		deletePrevState();
 		beginDataLoaded();
 	}

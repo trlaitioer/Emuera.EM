@@ -1,14 +1,19 @@
 using MinorShift.Emuera;
+using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.GameData.Variable;
+using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
+using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using System.Data;
+using System.Reflection;
 using System.Xml;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
+using Config = MinorShift.Emuera.Runtime.Config.Config;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Variable;
@@ -66,8 +71,7 @@ public class EMDataLoadScopeTests : IDisposable
 		}
 	}
 
-	/// <summary>Commit 前当前字典被换成暂存:旧键不可见;Commit 后未提供键按旧 Remove 语义清空、
-	/// 文件键取新值、非目标键未提供时保留/文件提供时照旧覆盖。</summary>
+	/// <summary>提交前仍可读取旧数据。提交时清空存档省略的目标键，并发布暂存的值。</summary>
 	[Fact]
 	public void Commit_AppliesTheDeferredResetAndTheLoadedData()
 	{
@@ -87,13 +91,13 @@ public class EMDataLoadScopeTests : IDisposable
 
 		using (EMDataLoadScope scope = data.BeginEMSaveDataLoad())
 		{
-			Assert.False(data.DataStringMaps.ContainsKey("OLDMAP"));
-			Assert.False(data.DataXmlDocument.ContainsKey("OLDXML"));
-			Assert.False(data.DataDataTables.ContainsKey("OLDDT"));
+			Assert.Equal("old", data.DataStringMaps["OLDMAP"]["k"]);
+			Assert.True(data.DataXmlDocument.ContainsKey("OLDXML"));
+			Assert.True(data.DataDataTables.ContainsKey("OLDDT"));
 
-			// 读取写入暂存区:文件提供 FILEMAP 的新值,非目标键由文件提供时也照旧覆盖
-			data.DataStringMaps["FILEMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
-			data.DataStringMaps["OTHERFILEMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
+			scope.Staged.Maps["FILEMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
+			scope.Staged.Maps["OTHERFILEMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
+			Assert.Equal("stale", data.DataStringMaps["FILEMAP"]["k"]);
 			scope.Commit();
 		}
 
@@ -147,10 +151,10 @@ public class EMDataLoadScopeTests : IDisposable
 		VariableData data = isolated.Data;
 		EMDataGuard guard = SaveGuard(data, "KEEPMAP", "KEEPXML", "KEEPDT");
 
-		using (data.BeginEMSaveDataLoad())
+		using (EMDataLoadScope scope = data.BeginEMSaveDataLoad())
 		{
-			data.DataStringMaps["KEEPMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
-			data.DataStringMaps["NEWMAP"] = new Dictionary<string, string>();
+			scope.Staged.Maps["KEEPMAP"] = new Dictionary<string, string> { ["k"] = "from-file" };
+			scope.Staged.Maps["NEWMAP"] = new Dictionary<string, string>();
 		}
 
 		guard.AssertPreserved();
@@ -171,7 +175,7 @@ public class EMDataLoadScopeTests : IDisposable
 
 		using (EMDataLoadScope scope = data.BeginEMGlobalDataLoad())
 		{
-			data.DataStringMaps["GLOBALFROMFILE"] = new Dictionary<string, string> { ["k"] = "from-file" };
+			scope.Staged.Maps["GLOBALFROMFILE"] = new Dictionary<string, string> { ["k"] = "from-file" };
 			scope.Commit();
 		}
 
@@ -468,6 +472,269 @@ public class EMDataLoadScopeTests : IDisposable
 		guard.AssertPreserved();
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void LoadGlobalFile_WhenTheBodyEndsLate_PreservesPreviouslyReadVariables(bool binary)
+	{
+		using IsolatedEvaluator isolated = new();
+		VariableData data = isolated.Data;
+		long[] integers = data.DataIntegerArray[(int)(VariableCode.GLOBAL & VariableCode.__LOWERCASE__)];
+		string?[] strings = data.DataStringArray[(int)(VariableCode.GLOBALS & VariableCode.__LOWERCASE__)];
+		integers[0] = 42;
+		strings[0] = "old";
+		string path = WriteGlobalSave(binary, complete: false);
+
+		Assert.False(isolated.Evaluator.LoadGlobalFile(path, out string? reason));
+
+		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(42L, integers[0]);
+		Assert.Equal("old", strings[0]);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void LoadGlobalFile_WhenTheLegacySaveLoads_UsesTheExistingArrays(bool binary)
+	{
+		using IsolatedEvaluator isolated = new();
+		VariableData data = isolated.Data;
+		int integerIndex = (int)(VariableCode.GLOBAL & VariableCode.__LOWERCASE__);
+		int stringIndex = (int)(VariableCode.GLOBALS & VariableCode.__LOWERCASE__);
+		long[] integers = data.DataIntegerArray[integerIndex];
+		string?[] strings = data.DataStringArray[stringIndex];
+		integers[0] = 42;
+		integers[1] = 43;
+		strings[0] = "old";
+		strings[1] = "tail";
+		string path = WriteGlobalSave(binary, complete: true);
+
+		Assert.True(isolated.Evaluator.LoadGlobalFile(path, out string? reason), reason);
+
+		Assert.Same(integers, data.DataIntegerArray[integerIndex]);
+		Assert.Same(strings, data.DataStringArray[stringIndex]);
+		Assert.Equal(99L, integers[0]);
+		Assert.Equal(0L, integers[1]);
+		Assert.Equal(binary ? "old" : "incoming", strings[0]);
+		Assert.Equal(binary ? "tail" : "", strings[1]);
+	}
+
+	[Fact]
+	public void LoadGlobalFile_WhenTheTextExtensionIsShort_KeepsTheCustomVariableTail()
+	{
+		using IsolatedEvaluator isolated = new();
+		const string name = "SAVED_GLOBAL";
+		UserDefinedVariableData declaration = new() { Name = name, Lengths = [2], Global = true, Save = true };
+		UserDefinedVariableToken token = isolated.Data.CreateUserDefVariable(declaration, new DimLineWC(null!, false, false, null));
+		long[] current = (long[])token.GetArray();
+		current[0] = 42;
+		current[1] = 43;
+		string path = NewSavePath();
+		using (FileStream fs = File.Create(path))
+		using (EraDataWriter writer = new(fs))
+		{
+			writer.Write(0L);
+			writer.Write(1000L);
+			writer.Write(Array.Empty<long>());
+			writer.Write(Array.Empty<string>());
+			writer.EmuStart();
+			writer.EmuSeparete();
+			writer.WriteExtended(name, new long[] { 99 });
+			for (int i = 0; i < 5; i++)
+			{
+				writer.EmuSeparete();
+			}
+		}
+
+		Assert.True(isolated.Evaluator.LoadGlobalFile(path, out string? reason), reason);
+
+		Assert.Same(current, token.GetArray());
+		Assert.Equal(new long[] { 99, 43 }, current);
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void LoadFromFile_WhenTheBodyEndsLate_PreservesTheCurrentSlot(bool binary)
+	{
+		using IsolatedEvaluator isolated = new();
+		VariableData data = isolated.Data;
+		int saveStrIndex = (int)(VariableCode.SAVESTR & VariableCode.__LOWERCASE__);
+		int nameIndex = (int)(VariableCode.NAME & VariableCode.__LOWERCASE__);
+		string?[] saveStr = data.DataStringArray[saveStrIndex];
+		saveStr[0] = "incoming";
+		UserDefinedVariableData declaration = new() { Name = "SLOT_VAR", Lengths = [2], DefaultInt = [4], Save = true };
+		UserDefinedVariableToken token = data.CreateUserDefVariable(declaration, new DimLineWC(null!, false, false, null));
+		long[] custom = (long[])token.GetArray();
+		custom[0] = 77;
+		UserDefinedVariableToken privateStatic = data.CreatePrivateVariable(new UserDefinedVariableData
+		{
+			Name = "SLOT_PRIVATE",
+			Lengths = [2],
+			DefaultInt = [3],
+			Private = true,
+		});
+		long[] defaulted = (long[])privateStatic.GetArray();
+		defaulted[0] = 12;
+		defaulted[1] = 13;
+		CharacterData savedCharacter = new(GlobalStatic.ConstantData, data);
+		savedCharacter.DataString[nameIndex] = "incoming character";
+		data.CharacterList.Add(savedCharacter);
+		AddSaveKey(GlobalStatic.ConstantData.SaveMaps, "LATESLOT");
+		data.DataStringMaps["LATESLOT"] = new() { ["key"] = "loaded" };
+		string path = WriteSlotSave(isolated.Evaluator, binary);
+		byte[] intactSave = File.ReadAllBytes(path);
+		if (binary)
+		{
+			using FileStream fs = File.OpenWrite(path);
+			fs.SetLength(fs.Length - 1);
+		}
+		else
+		{
+			string[] lines = File.ReadAllLines(path, Config.SaveEncode);
+			File.WriteAllLines(path, lines[..^1], Config.SaveEncode);
+		}
+
+		saveStr[0] = "old";
+		custom[0] = 55;
+		CharacterData oldCharacter = new(GlobalStatic.ConstantData, data);
+		data.CharacterList.Clear();
+		data.CharacterList.Add(oldCharacter);
+		data.LastLoadVersion = 42;
+		data.LastLoadNo = 7;
+		data.LastLoadText = "old save";
+		FunctionLabelLine label = new(null, "LOAD_TEST", null!) { LocalLength = 1 };
+		LocalVariableToken local = data.GetLocalvarTokenDic()["LOCAL"].GetNewVariableTokenIfAbsent(label.LabelName, label);
+		local.SetValue(88L, [0]);
+
+		Assert.Throws<FileEE>(() => isolated.Evaluator.LoadFromFile(path));
+
+		Assert.Same(saveStr, data.DataStringArray[saveStrIndex]);
+		Assert.Equal("old", saveStr[0]);
+		Assert.Equal(55L, custom[0]);
+		Assert.Equal(new long[] { 12, 13 }, defaulted);
+		Assert.Same(oldCharacter, Assert.Single(data.CharacterList));
+		Assert.Equal(42L, data.LastLoadVersion);
+		Assert.Equal(7L, data.LastLoadNo);
+		Assert.Equal("old save", data.LastLoadText);
+		Assert.Equal(88L, local.GetIntValue(null!, [0]));
+
+		File.WriteAllBytes(path, intactSave);
+		Assert.True(isolated.Evaluator.LoadFromFile(path));
+		Assert.Same(saveStr, data.DataStringArray[saveStrIndex]);
+		Assert.Equal("incoming", saveStr[0]);
+		Assert.Same(custom, token.GetArray());
+		Assert.Equal(77L, custom[0]);
+		Assert.Same(defaulted, privateStatic.GetArray());
+		Assert.Equal(new long[] { 3, 0 }, defaulted);
+		Assert.Equal("incoming character", Assert.Single(data.CharacterList).DataString[nameIndex]);
+		Assert.Equal(GlobalStatic.GameBaseData.ScriptVersion, data.LastLoadVersion);
+		Assert.Equal(-1L, data.LastLoadNo);
+		Assert.Equal("incoming save", data.LastLoadText);
+		Assert.Equal(0L, local.GetIntValue(null!, [0]));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void MenuLoad_UpdatesCtrlZOnlyAfterSuccessAndUsesThePreloadRandomState(bool complete)
+	{
+		using IsolatedEvaluator isolated = new();
+		VariableData data = isolated.Data;
+		string path = NewSavePath();
+		using (FileStream fs = File.Create(path))
+		using (EraBinaryDataWriter writer = new(fs))
+		{
+			writer.WriteHeader();
+			writer.WriteFileType(EraSaveFileType.Normal);
+			writer.WriteInt64(0);
+			writer.WriteInt64(1000);
+			writer.WriteString("incoming");
+			writer.WriteInt64(0);
+			if (complete)
+			{
+				writer.WriteEOF();
+			}
+		}
+
+		MTRandom rand = isolated.Evaluator.Rand;
+		using DataTable table = new();
+		table.Columns.Add("Id", typeof(long));
+		table.Rows.Add(1L);
+		table.TableCleared += (_, _) => rand.NextUInt64();
+		AddSaveKey(GlobalStatic.ConstantData.SaveDTs, "MENU_TABLE");
+		data.DataDataTables["MENU_TABLE"] = table;
+
+		const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+		Process menu = new(null!);
+		ProcessState state = new(null!) { SystemState = SystemStateCode.LoadGame_WaitInput };
+		typeof(Process).GetField("vEvaluator", privateInstance)!.SetValue(menu, isolated.Evaluator);
+		typeof(Process).GetField("state", privateInstance)!.SetValue(menu, state);
+		((bool[])typeof(Process).GetField("dataIsAvailable", privateInstance)!.GetValue(menu)!)[0] = true;
+		MethodInfo handleMenuLoad = typeof(Process).GetMethod("loadGameWaitInput", privateInstance)!;
+
+		PropertyInfo enabledProperty = typeof(Config).GetProperty(nameof(Config.Ctrl_Z_Enabled))!;
+		PropertyInfo saveDirProperty = typeof(Config).GetProperty(nameof(Config.SavDir))!;
+		bool oldEnabled = Config.Ctrl_Z_Enabled;
+		GamePath? oldSaveDir = Config.SavDir;
+		IdentifierDictionary oldIdentifiers = GlobalStatic.IdentifierDictionary;
+		CtrlZ undo = GlobalStatic.ctrlZ;
+		int oldSlot = undo.mLastSave;
+		bool oldRewind = undo.mRewindInProgress;
+		string[] oldInputs = [.. undo.mInputs];
+		long[] oldSeed = (long[])undo.mRandomSeed.Clone();
+		try
+		{
+			enabledProperty.SetValue(null, true);
+			saveDirProperty.SetValue(null, GamePath.FromRoot(PurePath.From(Path.GetDirectoryName(path)!)));
+			GlobalStatic.IdentifierDictionary = new IdentifierDictionary(data);
+			LabelDictionary labels = new();
+			labels.AddLabel(new FunctionLabelLine(new ScriptPosition("test.erb", 1), "SYSTEM_LOADEND", null!));
+			labels.SortLabels();
+			typeof(Process).GetField("labelDic", privateInstance)!.SetValue(menu, labels);
+			data.LastLoadNo = 7;
+			undo.mLastSave = 7;
+			undo.mRewindInProgress = false;
+			undo.mInputs.Clear();
+			undo.mInputs.Add("old input");
+			Array.Fill(undo.mRandomSeed, -1);
+			long[] beforeLoad = new long[undo.mRandomSeed.Length];
+			rand.GetRand(beforeLoad);
+
+			if (complete)
+			{
+				handleMenuLoad.Invoke(menu, null);
+				Assert.Equal(0L, data.LastLoadNo);
+				Assert.Equal(0, undo.mLastSave);
+				Assert.Empty(undo.mInputs);
+				Assert.Equal(beforeLoad, undo.mRandomSeed);
+				long[] afterLoad = new long[beforeLoad.Length];
+				rand.GetRand(afterLoad);
+				Assert.NotEqual(beforeLoad[^1], afterLoad[^1]);
+			}
+			else
+			{
+				var error = Assert.Throws<TargetInvocationException>(() => handleMenuLoad.Invoke(menu, null));
+				Assert.IsType<FileEE>(error.InnerException);
+				Assert.Equal(7L, data.LastLoadNo);
+				Assert.Equal(7, undo.mLastSave);
+				Assert.Equal("old input", Assert.Single(undo.mInputs));
+				Assert.All(undo.mRandomSeed, value => Assert.Equal(-1L, value));
+			}
+		}
+		finally
+		{
+			undo.mLastSave = oldSlot;
+			undo.mRewindInProgress = oldRewind;
+			undo.mInputs.Clear();
+			undo.mInputs.AddRange(oldInputs);
+			oldSeed.CopyTo(undo.mRandomSeed, 0);
+			GlobalStatic.IdentifierDictionary = oldIdentifiers;
+			saveDirProperty.SetValue(null, oldSaveDir);
+			enabledProperty.SetValue(null, oldEnabled);
+		}
+	}
+
 	/// <summary>文本档成功读档:文本格式不保存 MAP/XML/DT,目标键仍按旧语义全部清空,非目标键保留。
 	/// 用 SaveToFile 生成真实的文本档(测试未加载配置,SystemSaveInBinary 保持默认 false)。</summary>
 	[Fact]
@@ -754,6 +1021,8 @@ public class EMDataLoadScopeTests : IDisposable
 		VariableData data = isolated.Data;
 		EMDataGuard guard = GlobalGuard(data, "KEEPMAP", "KEEPXML", "FIRSTDT");
 		DataTable first = data.DataDataTables["FIRSTDT"];
+		long[] global = data.DataIntegerArray[(int)(VariableCode.GLOBAL & VariableCode.__LOWERCASE__)];
+		global[0] = 42;
 		first.AcceptChanges();
 		first.Rows[0]["C"] = 2L;
 		first.Rows[0].BeginEdit();
@@ -784,8 +1053,9 @@ public class EMDataLoadScopeTests : IDisposable
 			child.Rows.Add(7);
 		}
 
-		Assert.False(isolated.Evaluator.LoadGlobalFile(WriteGlobalSaveWithNewMap(), out string? reason));
+		Assert.False(isolated.Evaluator.LoadGlobalFile(WriteGlobalSaveWithNewMap(globalValue: 99), out string? reason));
 		Assert.NotNull(reason);
+		Assert.Equal(42L, global[0]);
 		guard.AssertPreserved();
 		Assert.False(data.DataStringMaps.ContainsKey("NEWMAP"));
 		Assert.Same(parent, data.DataDataTables["PARENT"]);
@@ -891,12 +1161,18 @@ public class EMDataLoadScopeTests : IDisposable
 		Assert.Equal(42, Assert.Single(loaded.Rows.Cast<DataRow>()).Field<int>("Id"));
 	}
 
-	[Fact]
-	public void LoadGlobalFile_WhenClearingAParentCascadesBeforeThrowing_RestoresBothTablesAndEnforcement()
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void LoadGlobalFile_WhenClearingAParentCascadesBeforeThrowing_RestoresBothTablesAndEnforcement(bool childIsTarget)
 	{
 		using IsolatedEvaluator isolated = new();
 		using DataSet set = new();
-		(string parentKey, string childKey) = AddOrderedGlobalTableKeys();
+		(string parentKey, string childKey) = childIsTarget ? AddOrderedGlobalTableKeys() : ("PARENT", "NON_TARGET_CHILD");
+		if (!childIsTarget)
+		{
+			AddGlobalKey(GlobalStatic.ConstantData.GlobalSaveDTs, parentKey);
+		}
 		DataTable parent = set.Tables.Add(parentKey);
 		DataTable child = set.Tables.Add(childKey);
 		DataColumn id = parent.Columns.Add("Id", typeof(int));
@@ -1017,6 +1293,37 @@ public class EMDataLoadScopeTests : IDisposable
 	}
 
 	[Fact]
+	public void LoadGlobalFile_WhenALaterCallbackRefillsAClearedTable_RollsBackTheLoad()
+	{
+		using IsolatedEvaluator isolated = new();
+		VariableData data = isolated.Data;
+		(string firstKey, string secondKey) = AddOrderedGlobalTableKeys();
+		using DataTable first = new(firstKey);
+		using DataTable second = new(secondKey);
+		first.Columns.Add("id", typeof(long));
+		second.Columns.Add("id", typeof(long));
+		first.Rows.Add(7L);
+		second.Rows.Add(8L);
+		data.DataDataTables[firstKey] = first;
+		data.DataDataTables[secondKey] = second;
+		int callbackCount = 0;
+		second.TableCleared += (_, _) =>
+		{
+			callbackCount++;
+			first.Rows.Add(99L);
+		};
+
+		Assert.False(isolated.Evaluator.LoadGlobalFile(WriteGlobalSaveWithNewMap(), out string? reason));
+
+		Assert.Contains(firstKey, reason);
+		Assert.Equal(1, callbackCount);
+		Assert.Same(first, data.DataDataTables[firstKey]);
+		Assert.Same(second, data.DataDataTables[secondKey]);
+		Assert.Equal(7L, Assert.Single(first.Rows.Cast<DataRow>()).Field<long>("id"));
+		Assert.Equal(8L, Assert.Single(second.Rows.Cast<DataRow>()).Field<long>("id"));
+	}
+
+	[Fact]
 	public void LoadGlobalFile_WhenAColumnBecomesReadOnlyDuringAnEdit_RestoresItsProposedValue()
 	{
 		using IsolatedEvaluator isolated = new();
@@ -1054,7 +1361,7 @@ public class EMDataLoadScopeTests : IDisposable
 		return (ordered[0], ordered[1]);
 	}
 
-	private string WriteGlobalSaveWithNewMap((string Key, DataTable Table)? fileTable = null)
+	private string WriteGlobalSaveWithNewMap((string Key, DataTable Table)? fileTable = null, long? globalValue = null)
 	{
 		string path = NewSavePath();
 		using FileStream fs = File.Create(path);
@@ -1064,6 +1371,10 @@ public class EMDataLoadScopeTests : IDisposable
 		writer.WriteInt64(0);
 		writer.WriteInt64(1000);
 		writer.WriteString("");
+		if (globalValue is long value)
+		{
+			writer.WriteWithKey("GLOBAL", new long[] { value });
+		}
 		writer.WriteEOF();
 		writer.WriteWithKey("NEWMAP", new Dictionary<string, string> { ["k"] = "loaded" });
 		if (fileTable is { } entry)
@@ -1071,6 +1382,60 @@ public class EMDataLoadScopeTests : IDisposable
 			writer.WriteWithKey(entry.Key, entry.Table);
 		}
 		writer.WriteEOF();
+		return path;
+	}
+
+	private string WriteGlobalSave(bool binary, bool complete)
+	{
+		string path = NewSavePath();
+		using FileStream fs = File.Create(path);
+		if (binary)
+		{
+			using EraBinaryDataWriter writer = new(fs);
+			writer.WriteHeader();
+			writer.WriteFileType(EraSaveFileType.Global);
+			writer.WriteInt64(0);
+			writer.WriteInt64(1000);
+			writer.WriteString("");
+			writer.WriteWithKey("GLOBAL", new long[] { 99 });
+			writer.WriteEOF();
+			if (!complete)
+			{
+				writer.WriteWithKey("GLOBALS", new string[] { "incoming" });
+			}
+		}
+		else
+		{
+			using EraDataWriter writer = new(fs);
+			writer.Write(0L);
+			writer.Write(1000L);
+			writer.Write(new long[] { 99 });
+			if (complete)
+			{
+				writer.Write(new string[] { "incoming" });
+			}
+			else
+			{
+				writer.Write("incoming");
+			}
+		}
+		return path;
+	}
+
+	private string WriteSlotSave(VariableEvaluator evaluator, bool binary)
+	{
+		string path = NewSavePath();
+		using FileStream fs = File.Create(path);
+		if (binary)
+		{
+			using EraBinaryDataWriter writer = new(fs);
+			evaluator.SaveToStreamBinary(writer, "incoming save");
+		}
+		else
+		{
+			using EraDataWriter writer = new(fs);
+			evaluator.SaveToStream(writer, "incoming save");
+		}
 		return path;
 	}
 
@@ -1167,8 +1532,7 @@ public class EMDataLoadScopeTests : IDisposable
 		}
 	}
 
-	/// <summary>共享单例在整个程序集存活:用例在独立实例上装载,退出时恢复 GlobalStatic 并释放副本。
-	/// 夹具存档只含 MAP/EOF 块、不含变量块,故不会触及绑定在单例 VariableData 上的标识符令牌。</summary>
+	/// <summary>在独立的变量实例上装载，退出时恢复测试程序集共享的评价器。</summary>
 	private sealed class IsolatedEvaluator : IDisposable
 	{
 		private readonly VariableEvaluator previousEvaluator;

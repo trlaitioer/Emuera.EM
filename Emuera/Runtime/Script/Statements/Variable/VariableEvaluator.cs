@@ -3099,7 +3099,7 @@ internal sealed class VariableEvaluator : IDisposable
 		varData.SaveToStreamExtended(writer);
 	}
 
-	public void LoadFromStream(EraDataReader reader)
+	private void LoadFromStream(EraDataReader reader, VariableData.LoadState load)
 	{
 		if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
 		{
@@ -3112,41 +3112,37 @@ internal sealed class VariableEvaluator : IDisposable
 			throw new FileEE(trerror.DifferentVersion.Text);
 		}
 
-		string text = reader.ReadString(); //PUTFORM
-		varData.SetDefaultValue(constant);
-		varData.SetDefaultLocalValue();
-		varData.LastLoadVersion = version;
-		//varData.LastLoadNo = dataIndex;
-		varData.LastLoadText = text;
+		load.Text = reader.ReadString();
+		load.Version = version;
+		load.SetDefaults();
 
 		int charaCount = (int)reader.ReadInt64();
-		varData.CharacterList.Clear();
 		for (int i = 0; i < charaCount; i++)
 		{
 			CharacterData chara = new(constant, varData);
-			varData.CharacterList.Add(chara);
 			chara.LoadFromStream(reader);
+			load.Characters.Add(chara);
 		}
 
-		varData.LoadFromStream(reader);
+		varData.LoadFromStream(reader, load);
 		if (reader.SeekEmuStart())
 		{
 			if (reader.DataVersion < 1803) //キャラ2次元配列追加以前
 			{
 				for (int i = 0; i < charaCount; i++)
 				{
-					varData.CharacterList[i].LoadFromStreamExtended_Old1802(reader);
+					load.Characters[i].LoadFromStreamExtended_Old1802(reader);
 				}
 			}
 			else
 			{
 				for (int i = 0; i < charaCount; i++)
 				{
-					varData.CharacterList[i].LoadFromStreamExtended(reader);
+					load.Characters[i].LoadFromStreamExtended(reader);
 				}
 			}
 
-			varData.LoadFromStreamExtended(reader, reader.DataVersion);
+			varData.LoadFromStreamExtended(reader, reader.DataVersion, load);
 		}
 	}
 
@@ -3248,104 +3244,91 @@ internal sealed class VariableEvaluator : IDisposable
 	public bool LoadGlobalFile(string filepath, out string? errorReason)
 	{
 		errorReason = null;
-		EraDataReader? reader = null;
-		EraBinaryDataReader? bReader = null;
-		FileStream? fs = null;
-
-		#region EM_LOADDATA、LOADGLOBAL、LOADDATA、LOADGLOBAL時にMAP,XML,DataTableを適切に削除するように
-
-		// Staged instead of cleared up front: a read that fails leaves the current global MAP/XML/DT as they
-		// are (nullable-migration-36).
-		using EMDataLoadScope emData = varData.BeginEMGlobalDataLoad();
-
-		#endregion
-
 		try
 		{
-			fs = new FileStream(filepath, FileMode.Open, FileAccess.Read);
-			bReader = EraBinaryDataReader.CreateReader(fs);
-			if (bReader != null)
+			using EMDataLoadScope emData = varData.BeginEMGlobalDataLoad();
+			VariableData.LoadState load = new(varData);
+			using (FileStream fs = new(filepath, FileMode.Open, FileAccess.Read))
 			{
-				EraSaveFileType fileType = bReader.ReadFileType();
-				if (fileType != EraSaveFileType.Global)
+				if (!ReadGlobalSave(fs, load, emData.Staged, out errorReason))
 				{
-					errorReason = trerror.CorruptedSaveData.Text;
 					return false;
-				}
-
-				if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
-				{
-					errorReason = trerror.DifferentGame.Text;
-					return false;
-				}
-
-				long version = bReader.ReadInt64();
-				if (!gamebase.CheckVersion(version))
-				{
-					errorReason = trerror.DifferentVersion.Text;
-					return false;
-				}
-
-				bReader.ReadString(); //saveMes
-				VariableData.LoadFromStreamBinary(bReader);
-
-				#region EM_私家版_セーブ拡張
-
-				if (!bReader.EOF())
-				{
-					VariableData.LoadFromStreamBinary(bReader);
-				}
-
-				#endregion
-			}
-			else
-			{
-				// Not a binary save: the eramaker text format, which the same file may hold.
-				reader = new EraDataReader(fs);
-				if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
-				{
-					errorReason = trerror.DifferentGame.Text;
-					return false;
-				}
-
-				long version = reader.ReadInt64();
-				if (!gamebase.CheckVersion(version))
-				{
-					errorReason = trerror.DifferentVersion.Text;
-					return false;
-				}
-
-				varData.LoadGlobalFromStream(reader);
-				if (reader.SeekEmuStart())
-				{
-					varData.LoadGlobalFromStream1808(reader);
 				}
 			}
 
 			emData.Commit();
+			load.CommitValues();
 			return true;
 		}
 		catch (Exception e)
 		{
-			// Including a FileEE from a truncated data section: the reader graded it, but this path answers
-			// the script with RESULT, so the reason is returned instead of thrown.
 			return FailWith(e, out errorReason);
 		}
-		finally
+	}
+
+	private bool ReadGlobalSave(FileStream fs, VariableData.LoadState load, EMDataState extensions, out string? errorReason)
+	{
+		errorReason = null;
+		using EraBinaryDataReader? bReader = EraBinaryDataReader.CreateReader(fs);
+		if (bReader != null)
 		{
-			if (reader != null)
+			EraSaveFileType fileType = bReader.ReadFileType();
+			if (fileType != EraSaveFileType.Global)
 			{
-				reader.Close();
+				errorReason = trerror.CorruptedSaveData.Text;
+				return false;
 			}
-			else if (bReader != null)
+
+			if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
 			{
-				bReader.Close();
+				errorReason = trerror.DifferentGame.Text;
+				return false;
 			}
-			else
+
+			long version = bReader.ReadInt64();
+			if (!gamebase.CheckVersion(version))
 			{
-				fs?.Close();
+				errorReason = trerror.DifferentVersion.Text;
+				return false;
+			}
+
+			bReader.ReadString(); //saveMes
+			varData.LoadFromStreamBinary(bReader, load, extensions);
+
+			#region EM_私家版_セーブ拡張
+
+			if (!bReader.EOF())
+			{
+				varData.LoadFromStreamBinary(bReader, load, extensions);
+			}
+
+			#endregion
+		}
+		else
+		{
+			// Not a binary save: the eramaker text format, which the same file may hold.
+			using EraDataReader reader = new(fs);
+			if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
+			{
+				errorReason = trerror.DifferentGame.Text;
+				return false;
+			}
+
+			long version = reader.ReadInt64();
+			if (!gamebase.CheckVersion(version))
+			{
+				errorReason = trerror.DifferentVersion.Text;
+				return false;
+			}
+
+			varData.LoadGlobalFromStream(reader, load);
+			if (reader.SeekEmuStart())
+			{
+				varData.LoadGlobalFromStream1808(reader, load);
 			}
 		}
+
+		return true;
 	}
 
 	public void SaveToStreamBinary(EraBinaryDataWriter bWriter, string saveDataText)
@@ -3372,7 +3355,7 @@ internal sealed class VariableEvaluator : IDisposable
 		#endregion
 	}
 
-	public void LoadFromStreamBinary(EraBinaryDataReader bReader)
+	private void LoadFromStreamBinary(EraBinaryDataReader bReader, VariableData.LoadState load, EMDataState extensions)
 	{
 		EraSaveFileType fileType = bReader.ReadFileType();
 		if (fileType != EraSaveFileType.Normal)
@@ -3391,29 +3374,25 @@ internal sealed class VariableEvaluator : IDisposable
 			throw new FileEE(trerror.DifferentVersion.Text);
 		}
 
-		string text = bReader.ReadString(); //PUTFORM
-		varData.SetDefaultValue(constant);
-		varData.SetDefaultLocalValue();
-		varData.LastLoadVersion = version;
-		//varData.LastLoadNo = dataIndex;
-		varData.LastLoadText = text;
+		load.Text = bReader.ReadString();
+		load.Version = version;
+		load.SetDefaults();
 
 		int charaCount = (int)bReader.ReadInt64();
-		varData.CharacterList.Clear();
 		for (int i = 0; i < charaCount; i++)
 		{
 			CharacterData chara = new(constant, varData);
-			varData.CharacterList.Add(chara);
-			chara.LoadFromStreamBinary(bReader);
+			chara.LoadFromStreamBinary(bReader, load);
+			load.Characters.Add(chara);
 		}
 
-		VariableData.LoadFromStreamBinary(bReader);
+		varData.LoadFromStreamBinary(bReader, load, extensions);
 
 		#region EM_私家版_セーブ拡張
 
 		if (!bReader.EOF())
 		{
-			VariableData.LoadFromStreamBinary(bReader);
+			varData.LoadFromStreamBinary(bReader, load, extensions);
 		}
 
 		#endregion
@@ -3495,7 +3474,11 @@ internal sealed class VariableEvaluator : IDisposable
 	public bool LoadFrom(int dataIndex)
 	{
 		bool loaded = LoadFromFile(getSaveDataPath(dataIndex));
-		varData.LastLoadNo = dataIndex;
+		if (loaded)
+		{
+			varData.LastLoadNo = dataIndex;
+		}
+
 		return loaded;
 	}
 
@@ -3503,8 +3486,7 @@ internal sealed class VariableEvaluator : IDisposable
 	/// Loads one save slot's file: returns true when it loaded, and reports a failure by throwing
 	/// (<see cref="ExeEE"/> for a missing slot, <see cref="FileEE"/> for a broken one), the way
 	/// <see cref="LoadFrom"/> always has. Split out of <see cref="LoadFrom"/> because the slot path comes from
-	/// <see cref="Config.Config.SavDir"/>, which a test cannot point anywhere; a path can. MAP/XML/DT are
-	/// staged here so a read that fails leaves the current ones as they are (nullable-migration-36).
+	/// <see cref="Config.Config.SavDir"/>, which a test cannot point anywhere; a path can.
 	/// </summary>
 	public bool LoadFromFile(string filepath)
 	{
@@ -3513,21 +3495,25 @@ internal sealed class VariableEvaluator : IDisposable
 			throw new ExeEE(trerror.NotExistPath.Text);
 		}
 
-		using FileStream fs = new(filepath, FileMode.Open, FileAccess.Read);
-		using EraBinaryDataReader? bReader = EraBinaryDataReader.CreateReader(fs);
 		using EMDataLoadScope emData = varData.BeginEMSaveDataLoad();
-
-		if (bReader != null)
+		VariableData.LoadState load = new(varData);
+		using (FileStream fs = new(filepath, FileMode.Open, FileAccess.Read))
 		{
-			LoadFromStreamBinary(bReader);
-		}
-		else
-		{
-			using EraDataReader reader = new(fs);
-			LoadFromStream(reader);
+			using EraBinaryDataReader? bReader = EraBinaryDataReader.CreateReader(fs);
+			if (bReader != null)
+			{
+				LoadFromStreamBinary(bReader, load, emData.Staged);
+			}
+			else
+			{
+				using EraDataReader reader = new(fs);
+				LoadFromStream(reader, load);
+			}
 		}
 
+		load.PrepareSlotCommit();
 		emData.Commit();
+		load.CommitSlot();
 		return true;
 	}
 

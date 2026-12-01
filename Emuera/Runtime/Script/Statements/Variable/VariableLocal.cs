@@ -157,11 +157,11 @@ internal sealed class VariableLocal
 		}
 	}
 
-	public void SetDefault()
+	public void SetDefault(VariableData.LoadState? load = null)
 	{
 		foreach (KeyValuePair<string, LocalVariableToken> pair in localVarTokens)
 		{
-			pair.Value.SetDefault();
+			pair.Value.SetDefault(load);
 		}
 	}
 }
