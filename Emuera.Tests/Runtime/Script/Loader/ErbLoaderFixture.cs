@@ -30,7 +30,7 @@ internal static class ErbLoaderFixture
 
 	public static async Task<(bool Loaded, List<InstructionLine> Body)> LoadErbFile(string path)
 	{
-		// EraStreamReader 走 Preload 的缓存,未预读的文件在 OpenOnCache 里直接 KeyNotFound
+		// 与游戏装载一致,先预读供 ErbLoader 取行。
 		await Preload.Load(path);
 
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原,

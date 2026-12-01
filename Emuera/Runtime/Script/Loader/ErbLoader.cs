@@ -13,7 +13,6 @@ using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.Sub;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,50 +41,18 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 		labelDic = labelDictionary;
 		labelDic.Initialized = false;
 
-		List<KeyValuePair<string, string>> erbFiles = Config.Config.GetFiles(erbDir, "*.ERB");
 		List<string> isOnlyEvent = [];
 		noError = true;
 		DateTime starttime = DateTime.Now;
 
 		try
 		{
+			FileEnumerationOptions options = new(Config.Config.SearchSubdirectory, Config.Config.SortWithFilename, PrioritizeHashDirectories: true);
+			List<KeyValuePair<string, string>> erbFiles = FileEnumeration.Enumerate(erbDir, erbDir, "*.ERB", options);
 			labelDic.RemoveAll();
-
-			#region EE_ファイル読み込み順拡張
-
-			string[] firstDir = Directory.GetDirectories(erbDir, "*#*", Config.Config.SearchSubdirectory ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly);
-			HashSet<string> loadedFiles = [];
-
-			foreach (string dir in firstDir)
-			{
-				List<KeyValuePair<string, string>> firstErbFiles = Config.Config.GetFiles(dir, erbDir, "*.ERB");
-				foreach ((string filename, string file) in firstErbFiles)
-				{
-					loadedFiles.Add(file);
-
-#if DEBUG
-					if (displayReport)
-					{
-						output.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - starttime).TotalMilliseconds, filename));
-					}
-#else
-					if (displayReport)
-					{
-						output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
-					}
-#endif
-					await Task.Run(() => loadErb(file, filename, isOnlyEvent));
-				}
-			}
-
-			#endregion
 
 			foreach ((string filename, string file) in erbFiles)
 			{
-				if (loadedFiles.Contains(file))
-				{
-					continue;
-				}
 #if DEBUG
 				if (displayReport)
 				{
@@ -385,12 +352,15 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 	{
 		//一部ファイルの再読み込み時の処理用
 		labelDic.IfFileLoadClearLabelWithPath(filename);
-		using EraStreamReader eReader = new(Config.Config.UseRenameFile && ParserMediator.RenameDic != null);
 
-		if (!eReader.OpenOnCache(filepath, filename))
+		if (!Preload.TryGetFileLines(filepath, out string[]? lines))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output.PrintError(string.Format(trerror.FailedOpenFile.Text, filename));
+			return;
 		}
+
+		using EraStreamReader eReader = new(Config.Config.UseRenameFile && ParserMediator.RenameDic != null);
+		eReader.OpenLines(filename, lines);
 
 		PPState ppstate = new();
 		LogicalLine? lastLine = new NullLine();

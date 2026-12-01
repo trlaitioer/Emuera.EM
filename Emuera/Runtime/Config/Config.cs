@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
@@ -524,59 +523,7 @@ internal static class Config
 
 	public static List<KeyValuePair<string, string>> GetFiles(string dir, string rootdir, string pattern)
 	{
-		return getFiles(PurePath.From(dir), PurePath.From(rootdir), pattern, !SearchSubdirectory, SortWithFilename);
-	}
-
-	//KeyValuePair<相対パス, 完全パス>のリストを返す。
-	private static List<KeyValuePair<string, string>> getFiles(PurePath dir, PurePath rootdir, string pattern, bool toponly, bool sort)
-	{
-		List<KeyValuePair<string, string>> retList = [];
-
-		// The key prefix: the part of dir below the search root, or dir itself when it is not below it.
-		PurePath? keyPrefix = null;
-		if (!dir.Equals(rootdir))
-		{
-			keyPrefix = dir.TryRelativeTo(rootdir, out PurePath? relative) ? relative : dir;
-		}
-
-		//filepathsは完全パスである
-		string[] filepaths = Directory.GetFiles(dir.ToString(), pattern, SearchOption.TopDirectoryOnly);
-		if (sort)
-		{
-			Array.Sort(filepaths);
-		}
-
-		retList.AddRange(filepaths.Where(filepath => Path.GetExtension(filepath).Length <= 4)
-			.Select(filepath =>
-			{
-				PurePath entry = PurePath.From(filepath);
-				string key = keyPrefix is null ? entry.Name : keyPrefix.Combine(entry.Name).ToString();
-				return new KeyValuePair<string, string>(key, filepath);
-			}));
-
-		if (toponly)
-		{
-			return retList;
-		}
-
-		//サブフォルダ内の検索
-		string[] dirList = Directory.GetDirectories(dir.ToString(), "*", SearchOption.TopDirectoryOnly);
-		if (dirList.Length <= 0)
-		{
-			return retList;
-		}
-
-		if (sort)
-		{
-			Array.Sort(dirList);
-		}
-
-		foreach (string subdir in dirList)
-		{
-			retList.AddRange(getFiles(PurePath.From(subdir), rootdir, pattern, toponly, sort));
-		}
-
-		return retList;
+		return FileEnumeration.Enumerate(dir, rootdir, pattern, new(SearchSubdirectory, SortWithFilename));
 	}
 
 	/// <summary>

@@ -16,7 +16,6 @@ internal sealed partial class EraStreamReader : IDisposable
 		this.useRename = useRename;
 	}
 
-	private string filepath = null!;
 	private string filename = null!;
 	private readonly bool useRename;
 	private int curNo;
@@ -30,18 +29,9 @@ internal sealed partial class EraStreamReader : IDisposable
 
 	public bool Open(string path, string name)
 	{
-		//そんなお行儀の悪いことはしていない
-		//if (disposed)
-		//    throw new ExeEE("破棄したオブジェクトを再利用しようとした");
-		//if ((reader != null) || (stream != null) || (filepath != null))
-		//    throw new ExeEE("使用中のオブジェクトを別用途に再利用しようとした");
-		filepath = path;
-		filename = name;
-		curNo = 0;
-		nextNo = 0;
 		try
 		{
-			_fileLines = File.ReadAllLines(filepath, EncodingHandler.DetectEncoding(path));
+			OpenLines(name, File.ReadAllLines(path, EncodingHandler.DetectEncoding(path)));
 		}
 		catch
 		{
@@ -52,25 +42,12 @@ internal sealed partial class EraStreamReader : IDisposable
 		return true;
 	}
 
-	public bool OpenOnCache(string path)
+	public void OpenLines(string name, string[] lines)
 	{
-		return OpenOnCache(path, Path.GetFileName(path));
-	}
-
-	public bool OpenOnCache(string path, string name)
-	{
-		filepath = path;
 		filename = name;
 		curNo = 0;
 		nextNo = 0;
-		// A cached entry is null when the preload reported an encoding error. Report the failure instead of
-		// asserting the cache non-null: callers turn false into the FailedOpenFile diagnostic. The reader is
-		// left on an empty set of lines, so a caller that keeps going (ErbLoader) reads EOF rather than
-		// dereferencing the null array. A path that was never preloaded is a different case and still throws
-		// from GetFileLines - that one is a programming error (the caller skipped Preload), not bad input.
-		string[]? cached = Preload.GetFileLines(path);
-		_fileLines = cached ?? [];
-		return cached != null;
+		_fileLines = lines;
 	}
 
 
@@ -220,13 +197,6 @@ internal sealed partial class EraStreamReader : IDisposable
 	public int LineNo => curNo;
 
 	public string Filename => filename;
-	//public string Filepath
-	//{
-	//    get
-	//    {
-	//        return filepath;
-	//    }
-	//}
 
 	public void Close()
 	{
@@ -244,7 +214,6 @@ internal sealed partial class EraStreamReader : IDisposable
 			return;
 		}
 
-		filepath = null!;
 		filename = null!;
 		disposed = true;
 		_fileLines = null!;

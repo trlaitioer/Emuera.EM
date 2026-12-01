@@ -23,7 +23,7 @@ public class ConstantDataTests
 		{
 			foreach (var (file, content) in files)
 				File.WriteAllText(Path.Combine(dir, file), content);
-			// 等价启动流程: Preload.Load(CsvDir) 先于 ConstantData.LoadData, OpenOnCache 依赖该缓存
+			// 与游戏启动一致,先预读供 ConstantData 取行。
 			await Preload.Load(dir);
 			return new ConstantData(dir, null!, false);
 		}

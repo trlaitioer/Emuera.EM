@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
@@ -13,9 +15,13 @@ internal static class Preload
 	// A failed read is cached as null
 	private static readonly Dictionary<string, string[]?> files = new(StringComparer.OrdinalIgnoreCase);
 
-	public static string[]? GetFileLines(string path)
+	public static bool TryGetFileLines(string path, [NotNullWhen(true)] out string[]? lines)
 	{
-		return files[path];
+		string fullPath = Path.GetFullPath(path);
+		lock (files)
+		{
+			return files.TryGetValue(fullPath, out lines) && lines is not null;
+		}
 	}
 
 	// Opens as UTF8BOM if starts with BOM, else use DetectEncoding
@@ -56,7 +62,8 @@ internal static class Preload
 		DateTime startTime = DateTime.Now;
 		Debug.WriteLine($"Load: {path} : Start");
 
-		DirectoryInfo dir = new(path);
+		string fullPath = Path.GetFullPath(path);
+		DirectoryInfo dir = new(fullPath);
 		if (dir.Exists)
 		{
 			await Task.Run(() =>
@@ -73,22 +80,21 @@ internal static class Preload
 							   ext.Equals(".als", StringComparison.OrdinalIgnoreCase);
 					}).ForAll((childPath) =>
 					{
-						FileInfo key = childPath;
-						string[]? value = readAllLinesDetectEncoding(childPath.ToString());
+						string key = childPath.FullName;
+						string[]? value = readAllLinesDetectEncoding(key);
 						lock (files)
 						{
-							files[key.ToString()] = value;
+							files[key] = value;
 						}
 					});
 			});
 		}
 		else
 		{
-			string key = path;
-			string[]? value = readAllLinesDetectEncoding(path);
+			string[]? value = readAllLinesDetectEncoding(fullPath);
 			lock (files)
 			{
-				files[key] = value;
+				files[fullPath] = value;
 			}
 		}
 
@@ -103,8 +109,49 @@ internal static class Preload
 		}
 	}
 
+	public static Task LoadMissingFiles(IEnumerable<string> paths)
+	{
+		return Task.Run(() =>
+		{
+			foreach (string path in paths)
+			{
+				string fullPath = Path.GetFullPath(path);
+				lock (files)
+				{
+					if (files.ContainsKey(fullPath))
+					{
+						continue;
+					}
+				}
+
+				if (!File.Exists(fullPath))
+				{
+					continue;
+				}
+
+				string[]? lines;
+				try
+				{
+					lines = readAllLinesDetectEncoding(fullPath);
+				}
+				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+				{
+					lines = null;
+				}
+
+				lock (files)
+				{
+					files.TryAdd(fullPath, lines);
+				}
+			}
+		});
+	}
+
 	public static void Clear()
 	{
-		files.Clear();
+		lock (files)
+		{
+			files.Clear();
+		}
 	}
 }
