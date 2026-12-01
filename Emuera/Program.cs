@@ -231,11 +231,10 @@ internal static class Program
 				//if ((File.GetAttributes(args[i]) & FileAttributes.Directory) == FileAttributes.Directory)
 				if ((File.GetAttributes(path) & FileAttributes.Directory) == FileAttributes.Directory)
 				{
-					//List<KeyValuePair<string, string>> fnames = Config.Config.GetFiles(args[i] + "\\", "*.ERB");
-					List<KeyValuePair<string, string>> fnames = Config.GetFiles(path + "\\", "*.ERB");
-					for (int j = 0; j < fnames.Count; j++)
+					PurePath directory = PurePath.From(path);
+					foreach ((string name, string fullPath) in Config.GetFiles(path, "*.ERB"))
 					{
-						AnalysisFiles.Add(fnames[j].Value);
+						AnalysisFiles.Add(directory.IsFullyQualified ? fullPath : Path.Combine(directory.ToString(), name));
 					}
 				}
 				else

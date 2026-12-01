@@ -240,7 +240,9 @@ internal sealed partial class Process(EmueraConsole view)
 			if (Program.AnalysisMode)
 			{
 				// Program.cs fills AnalysisFiles exactly when it turns AnalysisMode on, so it is non-null here.
-				noError = await loader.LoadErbList(Program.AnalysisFiles!, labelDic);
+				List<string> analysisFiles = Program.AnalysisFiles!;
+				await Preload.LoadMissingFiles(analysisFiles);
+				noError = await loader.LoadErbList(analysisFiles, labelDic);
 			}
 			else
 			{

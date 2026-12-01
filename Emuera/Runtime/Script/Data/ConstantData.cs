@@ -1708,13 +1708,15 @@ internal sealed class ConstantData
 
 	private void loadCharacterDataFile(string csvPath, string csvName, bool disp)
 	{
-		CharacterTemplate? tmpl = null;
-		using EraStreamReader eReader = new(false);
-		if (!eReader.OpenOnCache(csvPath, csvName))
+		if (!Preload.TryGetFileLines(csvPath, out string[]? lines))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output.PrintError(string.Format(trerror.FailedOpenFile.Text, csvName));
 			return;
 		}
+
+		CharacterTemplate? tmpl = null;
+		using EraStreamReader eReader = new(false);
+		eReader.OpenLines(csvName, lines);
 
 		ScriptPosition? position = null;
 		if (disp)
@@ -2066,7 +2068,6 @@ internal sealed class ConstantData
 
 		// if (!eReader.Open(csvPath))
 		// ERD機能と競合するっぽいので一旦保留
-		// if (!eReader.OpenOnCache(csvPath) && output != null)
 		if (!eReader.Open(csvPath) && output != null)
 
 		#endregion
