@@ -36,14 +36,9 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 	/// </summary>
 	public async Task<bool> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary)
 	{
-		//1.713 labelDicをnewする位置を変更。
-		//checkScript();の時点でExpressionPerserがProcess.instance.LabelDicを必要とするから。
-		labelDic = labelDictionary;
-		labelDic.Initialized = false;
-
+		BeginLoad(labelDictionary);
 		List<string> isOnlyEvent = [];
-		noError = true;
-		DateTime starttime = DateTime.Now;
+		DateTime startTime = DateTime.Now;
 
 		try
 		{
@@ -56,7 +51,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 #if DEBUG
 				if (displayReport)
 				{
-					output.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - starttime).TotalMilliseconds, filename));
+					output.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - startTime).TotalMilliseconds, filename));
 				}
 #else
 				if (displayReport)
@@ -67,33 +62,7 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 				await Task.Run(() => loadErb(file, filename, isOnlyEvent));
 			}
 
-			ParserMediator.FlushWarningList();
-#if DEBUG
-			output.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - starttime).TotalMilliseconds));
-#endif
-			if (displayReport)
-			{
-				output.PrintSystemLine(trsl.BuildingUserFunc.Text);
-			}
-
-			setLabelsArg();
-			ParserMediator.FlushWarningList();
-			labelDic.Initialized = true;
-#if DEBUG
-			output.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - starttime).TotalMilliseconds));
-#endif
-			if (displayReport)
-			{
-				output.PrintSystemLine(trsl.CheckingSyntax.Text);
-			}
-
-			await Task.Run(ParseScript);
-
-			ParserMediator.FlushWarningList();
-
-#if DEBUG
-			output.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - starttime).TotalMilliseconds));
-#endif
+			await CompleteLoadAsync(displayReport, startTime);
 			if (displayReport)
 			{
 				output.PrintSystemLine(trsl.LoadComplete.Text);
@@ -112,7 +81,6 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			parentProcess.scaningLine = null!;
 		}
 
-		isOnlyEvent.Clear();
 		return noError;
 	}
 
@@ -121,17 +89,15 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 	/// </summary>
 	public async Task<bool> LoadErbList(List<string> paths, LabelDictionary labelDictionary)
 	{
-		string fname;
+		BeginLoad(labelDictionary);
 		List<string> isOnlyEvent = [];
-		noError = true;
-		labelDic = labelDictionary;
-		labelDic.Initialized = false;
 
 		await Task.Run(() =>
 		{
 			PurePath erbRoot = Program.ErbRoot;
 			foreach (string fpath in paths)
 			{
+				string fname;
 				// An analyzed file may live outside erb\, so its own path is the name to show.
 				if (!Program.AnalysisMode
 					&& PurePath.TryFrom(fpath, out PurePath? filePath, out _)
@@ -157,17 +123,53 @@ internal sealed class ErbLoader(EmueraConsole output, ExpressionMediator exm, Pr
 			output.NewLine();
 		}
 
+		await CompleteLoadAsync(displayReport: false);
+		parentProcess.scaningLine = null!;
+		return noError;
+	}
+
+	private void BeginLoad(LabelDictionary labelDictionary)
+	{
+		noError = true;
+		labelDic = labelDictionary;
+		labelDic.Initialized = false;
+	}
+
+	private async Task CompleteLoadAsync(bool displayReport, DateTime? startTime = null)
+	{
 		ParserMediator.FlushWarningList();
+#if DEBUG
+		PrintElapsedTime();
+#endif
+		if (displayReport)
+		{
+			output.PrintSystemLine(trsl.BuildingUserFunc.Text);
+		}
+
 		setLabelsArg();
 		ParserMediator.FlushWarningList();
 		labelDic.Initialized = true;
+#if DEBUG
+		PrintElapsedTime();
+#endif
+		if (displayReport)
+		{
+			output.PrintSystemLine(trsl.CheckingSyntax.Text);
+		}
 
 		await Task.Run(ParseScript);
-
 		ParserMediator.FlushWarningList();
-		parentProcess.scaningLine = null!;
-		isOnlyEvent.Clear();
-		return noError;
+#if DEBUG
+		PrintElapsedTime();
+
+		void PrintElapsedTime()
+		{
+			if (startTime is DateTime start)
+			{
+				output?.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - start).TotalMilliseconds));
+			}
+		}
+#endif
 	}
 
 	private sealed class PPState

@@ -86,6 +86,21 @@ public class FileEnumerationTests
 		Assert.Equal(expected, files.Select(file => file.Key));
 	}
 
+	[Fact]
+	public void Enumerate_UsesTheFirstOccurrenceOfEachFullPathInNestedHashDirectories()
+	{
+		string root = GameRootScope.NewTempDirectory("enumerate-nested-hash");
+		WriteFiles(root, "same.erb");
+		WriteFiles(Path.Combine(root, "outer#"), "same.erb");
+		WriteFiles(Path.Combine(root, "outer#", "inner#"), "same.erb");
+		string[] expectedNames = [@"outer#\same.erb", @"outer#\inner#\same.erb", "same.erb"];
+
+		var files = FileEnumeration.Enumerate(root, root, "*.ERB", new(true, true, PrioritizeHashDirectories: true));
+
+		Assert.Equal(expectedNames, files.Select(file => file.Key));
+		Assert.Equal(expectedNames.Select(name => Path.Combine(root, name)), files.Select(file => file.Value));
+	}
+
 	private static void WriteFiles(string directory, params string[] filenames)
 	{
 		Directory.CreateDirectory(directory);

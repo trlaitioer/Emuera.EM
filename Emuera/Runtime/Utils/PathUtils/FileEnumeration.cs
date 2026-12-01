@@ -28,15 +28,13 @@ internal static class FileEnumeration
 			AppendFiles(prioritized, PurePath.From(priorityDirectory), nameRoot, pattern, options);
 		}
 
-		HashSet<string> priorityPaths = new(StringComparer.Ordinal);
-		foreach (KeyValuePair<string, string> file in prioritized)
-		{
-			priorityPaths.Add(file.Value);
-		}
+		// Nested # directories can enumerate the same file through multiple priority roots.
+		HashSet<string> seenPaths = new(StringComparer.Ordinal);
+		prioritized.RemoveAll(file => !seenPaths.Add(file.Value));
 
 		foreach (KeyValuePair<string, string> file in files)
 		{
-			if (!priorityPaths.Contains(file.Value))
+			if (seenPaths.Add(file.Value))
 			{
 				prioritized.Add(file);
 			}
