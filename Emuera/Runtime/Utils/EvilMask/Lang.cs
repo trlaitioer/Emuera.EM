@@ -4,9 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Xml;
-using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 
 namespace MinorShift.Emuera.Runtime.Utils.EvilMask;
@@ -103,6 +101,7 @@ internal sealed partial class Lang
 			public sealed class Language
 			{
 				public static string Text => trClass[typeof(Language)].Text;
+				[Managed] public static TranslatableString FollowSystem { get; } = new("システムに従う");
 			}
 
 			[Managed]
@@ -1325,6 +1324,7 @@ internal sealed partial class Lang
 	public sealed class MessageBox
 	{
 		[Managed] public static TranslatableString ConfigError { get; } = new("設定のエラー");
+		[Managed] public static TranslatableString LanguagePackUnavailable { get; } = new("表示言語「{0}」を読み込めないため、日本語を使用します。");
 		[Managed]
 		public static TranslatableString InvalidJsonConfig { get; } = new(
 			"JSON設定ファイル setting.json の形式が正しくありません。\n"
@@ -1463,31 +1463,30 @@ internal sealed partial class Lang
 
 	private static void AddLanguageFile(string path)
 	{
-		XmlDocument xml = LoadXmlFile(path);
-		string? langName = xml.SelectSingleNode("/lang/name")?.InnerText.Trim();
-		string? culture = xml.SelectSingleNode("/lang/culture")?.InnerText.Trim();
-		if (langName == null)
+		XmlDocument? xml = ReadLanguageFile(path);
+		string? langName = xml?.SelectSingleNode("/lang/name")?.InnerText.Trim();
+		if (string.IsNullOrEmpty(langName) || langName == DefaultLanguage)
 		{
 			return;
 		}
 
 		langList.TryAdd(langName, path);
-		if (culture != null)
+		string? culture = xml?.SelectSingleNode("/lang/culture")?.InnerText.Trim();
+		if (!string.IsNullOrEmpty(culture))
 		{
 			localeList.TryAdd(culture, langName);
 		}
 	}
 
-	public static void LoadLanguageFiles()
+	public static void LoadLanguageFiles(GamePath gameRoot)
 	{
-		foreach (KeyValuePair<string, TranslatableString> pair in trItems)
-		{
-			pair.Value.Clear();
-		}
+		langList.Clear();
+		localeList.Clear();
 
-		if (Directory.Exists(LangDir.FullName))
+		string directory = GetLanguageDirectory(gameRoot).FullName;
+		if (Directory.Exists(directory))
 		{
-			foreach (string path in Directory.EnumerateFiles(LangDir.FullName, "emuera.*.xml", SearchOption.TopDirectoryOnly))
+			foreach (string path in Directory.EnumerateFiles(directory, "emuera.*.xml", SearchOption.TopDirectoryOnly))
 			{
 				AddLanguageFile(path);
 			}
@@ -1495,107 +1494,84 @@ internal sealed partial class Lang
 
 		Assembly assembly = Assembly.GetExecutingAssembly();
 		string[] resources = assembly.GetManifestResourceNames();
-
 		foreach (string path in resources)
 		{
-			if (!LangFileRegex().IsMatch(path))
+			if (LangFileRegex().IsMatch(path))
 			{
-				continue;
+				AddLanguageFile(path);
 			}
-
-			AddLanguageFile(path);
 		}
 
 		langNames = new string[langList.Count];
 		langList.Keys.CopyTo(langNames, 0);
 	}
 
-	public static void SetLanguage()
+	/// <summary>Applies the selected interface language and returns the name of an unavailable pack, if any.</summary>
+	public static string? ApplyLanguage(string requestedLanguage, CultureInfo uiCulture)
 	{
-		if (Config.Config.EmueraLang == DefaultLanguage)
+		string language = requestedLanguage.Length == 0 ? FindSystemLanguage(uiCulture) : requestedLanguage;
+		XmlDocument? xml = null;
+		if (langList.TryGetValue(language, out string? path))
 		{
-			return;
+			xml = ReadLanguageFile(path);
 		}
 
-		if (CurrentCulture.Name.StartsWith("ja-"))
+		foreach (TranslatableString item in trItems.Values)
 		{
-			Config.Config.SetLanguageSetting(ConfigData.Instance, DefaultLanguage);
-			return;
+			item.Clear();
 		}
 
-		if (langList.TryGetValue(Config.Config.EmueraLang, out string? lang))
+		MFont = DefaultMacroFont;
+		if (xml != null)
 		{
-			loadLangXML(LoadXmlFile(lang));
-			return;
+			ApplyTranslations(xml);
+			return null;
 		}
 
-		foreach (KeyValuePair<string, string> culture in localeList)
+		return language == DefaultLanguage ? null : language;
+	}
+
+	private static string FindSystemLanguage(CultureInfo uiCulture)
+	{
+		for (CultureInfo culture = uiCulture; culture.Name.Length > 0; culture = culture.Parent)
 		{
-			if (CurrentCulture.Name.StartsWith(culture.Key))
+			if (localeList.TryGetValue(culture.Name, out string? language))
 			{
-				Config.Config.SetLanguageSetting(ConfigData.Instance, culture.Value);
-				loadLangXML(LoadXmlFile(langList[culture.Value]));
-				return;
+				return language;
 			}
 		}
 
-		Config.Config.SetLanguageSetting(ConfigData.Instance, DefaultLanguage);
+		return DefaultLanguage;
 	}
 
-	private static void loadLangXML(XmlDocument xml)
+	private static void ApplyTranslations(XmlDocument xml)
 	{
-		XmlNode? fnode = xml.SelectSingleNode("/lang/mfont");
-		if (fnode != null)
+		string? font = xml.SelectSingleNode("/lang/mfont")?.InnerText.Trim();
+		if (!string.IsNullOrEmpty(font))
 		{
-			MFont = fnode.InnerText.Trim();
-		}
-		else
-		{
-			MFont = "MS UI Gothic";
+			MFont = font;
 		}
 
-		// The XPath is constant, so this always yields a node list
-		XmlNodeList nodes = xml.SelectNodes("/lang/tr")!;
-		for (int i = 0; i < nodes.Count; i++)
+		foreach (XmlElement element in xml.SelectNodes("/lang/tr")!)
 		{
-			// i is bounded by nodes.Count and every /lang/tr hit is an element, so the item and its (possibly
-			// empty) attribute collection are both non-null - and the InnerText read below relies on the same.
-			XmlAttribute? attr = nodes[i]!.Attributes!["id"];
-			if (attr != null && trItems.TryGetValue(attr.Value, out TranslatableString? value))
+			if (trItems.TryGetValue(element.GetAttribute("id"), out TranslatableString? value))
 			{
-				value.Set(nodes[i]!.InnerText);
+				value.Set(element.InnerText);
 			}
 		}
 	}
 
-	public static void ReloadLang()
+	private static XmlDocument? ReadLanguageFile(string path)
 	{
-		if (Config.Config.EmueraLang == DefaultLanguage)
-		{
-			foreach (KeyValuePair<string, TranslatableString> item in trItems)
-			{
-				item.Value.Clear();
-			}
-
-			return;
-		}
-
-		if (!langList.TryGetValue(Config.Config.EmueraLang, out string? path))
-		{
-			return;
-		}
-
-		XmlDocument xml;
 		try
 		{
-			xml = LoadXmlFile(path);
+			XmlDocument xml = LoadXmlFile(path);
+			return xml.DocumentElement?.Name == "lang" ? xml : null;
 		}
-		catch
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException)
 		{
-			return;
+			return null;
 		}
-
-		loadLangXML(xml);
 	}
 
 	private static XmlDocument LoadXmlFile(string path)
@@ -1627,12 +1603,13 @@ internal sealed partial class Lang
 
 	public static void GenerateDefaultLangFile()
 	{
-		if (!Directory.Exists(LangDir.FullName))
+		GamePath directory = GetLanguageDirectory(Program.GameRoot);
+		if (!Directory.Exists(directory.FullName))
 		{
-			Directory.CreateDirectory(LangDir.FullName);
+			Directory.CreateDirectory(directory.FullName);
 		}
 
-		FileStream fs = new(LangDir.CombineName("emuera-default-lang.xml").FullName, FileMode.Create);
+		FileStream fs = new(directory.CombineName("emuera-default-lang.xml").FullName, FileMode.Create);
 		XmlWriterSettings settings = new() { Indent = true, IndentChars = "\t" };
 		XmlWriter writer = XmlWriter.Create(fs, settings);
 		XmlDocument xml = new();
@@ -1655,13 +1632,13 @@ internal sealed partial class Lang
 		writer.Flush();
 	}
 
-	// Resolved on every read: the game directory is only known once SetDirPaths has run.
-	private static GamePath LangDir => Program.GameRoot.CombineName("lang");
+	private static GamePath GetLanguageDirectory(GamePath gameRoot) => gameRoot.CombineName("lang");
 
 	private static readonly Dictionary<string, string> langList = [];
-	private static readonly Dictionary<string, string> localeList = [];
-	public static string MFont { get; private set; } = null!;
-	private static string[] langNames = null!;
+	private static readonly Dictionary<string, string> localeList = new(StringComparer.OrdinalIgnoreCase);
+	private const string DefaultMacroFont = "MS UI Gothic";
+	public static string MFont { get; private set; } = DefaultMacroFont;
+	private static string[] langNames = [];
 	private static readonly Dictionary<string, TranslatableString> trItems = [];
 	private static readonly Dictionary<Type, TranslatableString> trClass = [];
 
@@ -1721,6 +1698,5 @@ internal sealed partial class Lang
 		}
 	}
 
-	private static CultureInfo CurrentCulture => Thread.CurrentThread.CurrentUICulture;
 	public const string DefaultLanguage = "日本語";
 }

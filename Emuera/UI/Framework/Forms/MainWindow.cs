@@ -93,7 +93,8 @@ internal sealed partial class MainWindow : Form
 
 		#region EM_私家版_Emuera多言語化改造
 
-		labelMacroGroupChanged.Font = new Font(Lang.MFont, 24F, FontStyle.Regular, GraphicsUnit.Point, 128);
+		UpdateMacroGroupFont();
+		Disposed += (_, _) => macroGroupFont?.Dispose();
 		SetInputFont(Config.FontSize);
 
 		#endregion
@@ -161,6 +162,7 @@ internal sealed partial class MainWindow : Form
 		コンフィグCToolStripMenuItem.Text = Lang.UI.MainWindow.Help.Config.Text;
 
 		LanguageToolStripMenuItem.Text = Lang.UI.MainWindow.Language.Text;
+		systemLanguageMenuItem.Text = Lang.UI.MainWindow.Language.FollowSystem.Text;
 
 		マクロToolStripMenuItem.Text = Lang.UI.MainWindow.ContextMenu.KeyMacro.Text;
 		for (int i = 0; i < マクロToolStripMenuItem.DropDownItems.Count; i++)
@@ -1306,7 +1308,7 @@ internal sealed partial class MainWindow : Form
 	public void ShowConfigDialog()
 	{
 		string lang = Config.EmueraLang;
-		ConfigDialog dialog = new();
+		using ConfigDialog dialog = new();
 		dialog.TranslateUI();
 		dialog.SetupLang(Lang.GetLangList());
 		dialog.StartPosition = FormStartPosition.CenterParent;
@@ -1319,10 +1321,7 @@ internal sealed partial class MainWindow : Form
 
 		if (Config.EmueraLang != lang)
 		{
-			Lang.ReloadLang();
-			KeyMacro.ResetNames();
-			TranslateUI();
-			ResetCheckedLanguage();
+			RefreshUiLanguage();
 		}
 	}
 
@@ -2162,53 +2161,62 @@ internal sealed partial class MainWindow : Form
 
 	#region EM_私家版_多言語化改造
 
+	private readonly ToolStripMenuItem systemLanguageMenuItem = new() { Tag = string.Empty };
+	private Font? macroGroupFont;
+
 	private void SetLanguageOptions()
 	{
-		if (Config.EmueraLang == Lang.DefaultLanguage)
-		{
-			JapaneseToolStripMenuItem.Checked = true;
-		}
+		systemLanguageMenuItem.Click += (_, _) => SelectUiLanguage(string.Empty);
+		LanguageToolStripMenuItem.DropDownItems.Insert(0, systemLanguageMenuItem);
+		JapaneseToolStripMenuItem.Tag = Lang.DefaultLanguage;
 
 		foreach (string lang in Lang.GetLangList())
 		{
-			ToolStripMenuItem language = new();
-			language.Text = lang;
-			language.Checked = Config.EmueraLang == lang;
-			language.Click += (_, _) =>
-			{
-				if (Config.EmueraLang == lang)
-				{
-					return;
-				}
-
-				Config.SetLanguageSetting(ConfigData.Instance, lang);
-				Lang.ReloadLang();
-				ResetCheckedLanguage();
-				TranslateUI();
-			};
+			ToolStripMenuItem language = new(lang) { Tag = lang };
+			language.Click += (_, _) => SelectUiLanguage(lang);
 			LanguageToolStripMenuItem.DropDownItems.Add(language);
 		}
+
+		ResetCheckedLanguage();
 	}
 
-	public void ResetCheckedLanguage()
+	private void ResetCheckedLanguage()
 	{
+		LanguageToolStripMenuItem.Enabled = !ConfigData.Instance.GetRequiredConfigItem(ConfigCode.EmueraLang).Fixed;
 		foreach (ToolStripMenuItem item in LanguageToolStripMenuItem.DropDownItems)
 		{
-			item.Checked = Config.EmueraLang == item.Text;
+			item.Checked = item.Tag is string lang && Config.EmueraLang == lang;
 		}
 	}
 
-	private void JapaneseToolStripMenuItem_Click(object sender, EventArgs e)
+	private void SelectUiLanguage(string language)
 	{
-		if (Config.EmueraLang == Lang.DefaultLanguage)
+		if (Config.SetLanguageSetting(ConfigData.Instance, language))
 		{
-			return;
+			RefreshUiLanguage();
 		}
+	}
 
-		Config.SetLanguageSetting(ConfigData.Instance, Lang.DefaultLanguage);
-		Lang.ReloadLang();
+	private void JapaneseToolStripMenuItem_Click(object sender, EventArgs e) => SelectUiLanguage(Lang.DefaultLanguage);
+
+	private void RefreshUiLanguage()
+	{
+		string previousFont = Lang.MFont;
+		Program.ApplyUiLanguage();
+		if (Lang.MFont != previousFont)
+		{
+			UpdateMacroGroupFont();
+		}
 		ResetCheckedLanguage();
 		TranslateUI();
+	}
+
+	private void UpdateMacroGroupFont()
+	{
+		Font? previous = macroGroupFont;
+		macroGroupFont = new Font(Lang.MFont, 24F, FontStyle.Regular, GraphicsUnit.Point, 128);
+		labelMacroGroupChanged.Font = macroGroupFont;
+		previous?.Dispose();
 	}
 
 	#endregion

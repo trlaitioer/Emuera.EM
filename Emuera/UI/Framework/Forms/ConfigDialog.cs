@@ -81,27 +81,32 @@ internal sealed partial class ConfigDialog : Form
 
 	internal void SetupLang(string[] langs)
 	{
-		// InitializeComponent seeds comboBox7 with the default-language entry, so Items[0] is never null here.
-		object? fisrt = comboBox7.Items[0];
-		int selected = 0;
-		int idx = 1;
-		comboBox7.Items.Clear();
-		comboBox7.Items.Add(fisrt!);
-
 		ConfigItem<string> item = ConfigData.Instance.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
+		comboBox7.Items.Clear();
+		comboBox7.Items.Add(new LanguageOption(string.Empty, Lang.UI.MainWindow.Language.FollowSystem.Text));
+		comboBox7.Items.Add(new LanguageOption(Lang.DefaultLanguage, Lang.DefaultLanguage));
 		foreach (string lang in langs)
 		{
-			comboBox7.Items.Add(lang);
-			if (lang == item.Value)
-			{
-				selected = idx;
-			}
-
-			idx++;
+			comboBox7.Items.Add(new LanguageOption(lang, lang));
 		}
 
-		comboBox7.SelectedIndex = selected;
 		comboBox7.Enabled = !item.Fixed;
+		foreach (LanguageOption option in comboBox7.Items)
+		{
+			if (option.Value == item.Value)
+			{
+				comboBox7.SelectedItem = option;
+				return;
+			}
+		}
+
+		// Retain a configured pack that is currently unavailable when other settings are saved.
+		comboBox7.SelectedIndex = comboBox7.Items.Add(new LanguageOption(item.Value, item.Value));
+	}
+
+	private sealed record LanguageOption(string Value, string Text)
+	{
+		public override string ToString() => Text;
 	}
 
 	internal void TranslateUI()
@@ -797,14 +802,9 @@ internal sealed partial class ConfigDialog : Form
 
 		#region EM_私家版_多言語化改造
 
-		// comboBox7 holds strings only (the seeded first entry and the language list from SetupLang),
-		// so a non-zero selection is a language name
-		string language = comboBox7.SelectedIndex == 0 ? Lang.DefaultLanguage : (comboBox7.SelectedItem as string)!;
-		if (language != Config.EmueraLang)
+		if (comboBox7.SelectedItem is LanguageOption language)
 		{
-			config.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(language);
-			ConfigData.Instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(language);
-			Config.UpdateLangSetting(config);
+			config.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(language.Value);
 		}
 
 		config.GetRequiredConfigItem(ConfigCode.EnglishConfigOutput).SetValue(checkBox33.Checked);
@@ -847,7 +847,12 @@ internal sealed partial class ConfigDialog : Form
 
 		config.GetRequiredConfigItem(ConfigCode.PluginAvailableWarn).SetValue(checkBox36.Checked);
 
-		config.SaveConfig();
+		if (config.SaveConfig())
+		{
+			ConfigData instance = ConfigData.Instance;
+			instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(config.GetConfigValue<string>(ConfigCode.EmueraLang));
+			Config.UpdateLangSetting(instance);
+		}
 
 		JSONConfig.Save();
 	}
