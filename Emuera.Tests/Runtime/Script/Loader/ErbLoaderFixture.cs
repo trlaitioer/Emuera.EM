@@ -30,26 +30,31 @@ internal static class ErbLoaderFixture
 
 	public static async Task<(bool Loaded, List<InstructionLine> Body)> LoadErbFile(string path)
 	{
+		GlobalStatic.LabelDictionary.RemoveAll();
+		bool loaded = await LoadErbFiles([path]);
+		FunctionLabelLine label = Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false));
+		return (loaded, InstructionLines(label));
+	}
+
+	public static async Task<bool> LoadErbFiles(List<string> paths, string? directory = null)
+	{
 		// 与游戏装载一致,先预读供 ErbLoader 取行。
-		await Preload.Load(path);
+		await Preload.Load(paths);
 
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原,
 		// 否则后续用例的 GetScaningLine 会解引用未初始化的 Process.state。
 		LogicalLine? placeholder = GlobalStatic.Process.scaningLine;
-		GlobalStatic.LabelDictionary.RemoveAll();
-		bool loaded;
 		try
 		{
 			var loader = new ErbLoader(null!, GlobalStatic.EMediator, GlobalStatic.Process);
-			loaded = await loader.LoadErbList([path], GlobalStatic.LabelDictionary);
+			return directory is null
+				? await loader.LoadErbList(paths, GlobalStatic.LabelDictionary)
+				: await loader.LoadErbDir(directory, false, GlobalStatic.LabelDictionary);
 		}
 		finally
 		{
 			GlobalStatic.Process.scaningLine = placeholder;
 		}
-
-		FunctionLabelLine label = Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false));
-		return (loaded, InstructionLines(label));
 	}
 
 	/// <summary>以 <c>@SYSTEM_TITLE</c> 为函数头装载一段函数体。</summary>
