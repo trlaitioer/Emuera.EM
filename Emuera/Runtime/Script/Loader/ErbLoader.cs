@@ -491,8 +491,8 @@ internal sealed class ErbLoader(
 				if (nextLine is InvalidLine)
 				{
 					noError = false;
-				ParserMediator.TrackErrorLine(nextLine);
-						ParserMediator.Warn(nextLine.ErrMes, position, 2);
+					ParserMediator.TrackErrorLine(nextLine);
+					ParserMediator.Warn(nextLine.ErrMes, position, 2);
 				}
 			}
 			else
