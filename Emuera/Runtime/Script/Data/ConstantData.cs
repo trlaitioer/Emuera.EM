@@ -280,7 +280,7 @@ internal sealed class ConstantData
 			return;
 		}
 
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(csvPath))
 		{
 			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
@@ -1567,7 +1567,7 @@ internal sealed class ConstantData
 		StaticXmls.Clear();
 		foreach (string path in Directory.GetFiles(csvPath, "VarExt*.csv", SearchOption.AllDirectories))
 		{
-			using EraStreamReader eReader = new(false);
+			using EraStreamReader eReader = new();
 			if (!eReader.Open(path))
 			{
 				output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
@@ -1715,7 +1715,7 @@ internal sealed class ConstantData
 		}
 
 		CharacterTemplate? tmpl = null;
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		eReader.OpenLines(csvName, lines);
 
 		ScriptPosition? position = null;
@@ -2062,7 +2062,7 @@ internal sealed class ConstantData
 		// Every caller fills the slot right before the call
 		string?[] target = names[targetIndex]!;
 		HashSet<int> defined = [];
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 
 		#region EE_ERD
 
@@ -2180,7 +2180,7 @@ internal sealed class ConstantData
 
 		Dictionary<string, int> target = aliases[targetIndex];
 		HashSet<int> defined = [];
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(aliasPath) && output != null)
 		{
 			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));

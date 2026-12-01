@@ -157,8 +157,7 @@ internal static class LogicalLineParser
 					if (!string.IsNullOrEmpty(label.LabelName) && char.IsDigit(label.LabelName[0]))
 					{
 						ParserMediator.Warn(string.Format(trerror.CanNotDeclaredBeginNumberFunction.Text, token), position, 1);
-						label.IsError = true;
-						label.ErrMes = trerror.FuncNameBeginNumber.Text;
+						ParserMediator.MarkError(label, trerror.FuncNameBeginNumber.Text);
 						break;
 					}
 
@@ -331,14 +330,14 @@ internal static class LogicalLineParser
 		return true;
 	}
 
-	public static LogicalLine? ParseLine(string str, EmueraConsole? console)
+	public static LogicalLine? ParseLine(string str)
 	{
 		ScriptPosition? position = new();
 		CharStream stream = new(str);
-		return ParseLine(stream, position, console);
+		return ParseLine(stream, position);
 	}
 
-	public static LogicalLine ParseLabelLine(CharStream stream, ScriptPosition? position, EmueraConsole console)
+	public static LogicalLine ParseLabelLine(CharStream stream, ScriptPosition? position, EmueraConsole? console)
 	{
 		bool isFunction = stream.Current == '@';
 		//int lineNo = Position.Value.LineNo;
@@ -397,19 +396,11 @@ internal static class LogicalLineParser
 			//    return new GotoLabelLine(position, labelName);
 			//}
 
-			////関数名部分に_renameを使えないように変更
-			//if (ParserMediator.RenameDic != null && ((stream.ToString().IndexOf("[[") >= 0) && (stream.ToString().IndexOf("]]") >= 0)))
-			//{
-			//    string line = stream.ToString();
-			//    foreach (KeyValuePair<string, string> pair in ParserMediator.RenameDic)
-			//        line = line.Replace(pair.Key, pair.Value);
-			//    stream = new StringStream(line);
-			//}
 			//WordCollection wc = null;
 			//wc = LexicalAnalyzer.Analyse(stream, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 			if (Program.AnalysisMode)
 			{
-				console.PrintC("@" + labelName, false);
+				console?.PrintC("@" + labelName, false);
 			}
 
 			FunctionLabelLine funclabelLine = new(position, labelName, wc);
@@ -436,7 +427,7 @@ internal static class LogicalLineParser
 
 		static LogicalLine err(ScriptPosition? position, bool isFunction, ref string labelName, string errMes)
 		{
-			System.Media.SystemSounds.Hand.Play();
+			NotifyParseError();
 			if (isFunction)
 			{
 				if (labelName.Length == 0)
@@ -452,7 +443,7 @@ internal static class LogicalLineParser
 	}
 
 
-	public static LogicalLine? ParseLine(CharStream stream, ScriptPosition? position, EmueraConsole? console, FunctionLabelLine? parentLine = null)
+	public static LogicalLine? ParseLine(CharStream stream, ScriptPosition? position, FunctionLabelLine? parentLine = null)
 	{
 		//int lineNo = Position.Value.LineNo;
 		string errMes;
@@ -682,10 +673,7 @@ internal static class LogicalLineParser
 
 			if (assignOP == OperatorCode.Equal)
 			{
-				if (console != null)
-				{
-					ParserMediator.Warn(trerror.Use2EqualToAssign.Text, position, 0);
-				}
+				ParserMediator.Warn(trerror.Use2EqualToAssign.Text, position, 0);
 
 				//"=="を代入文に使うのは本当はおかしいが結構使われているので仕様にする
 				assignOP = OperatorCode.Assignment;
@@ -697,8 +685,16 @@ internal static class LogicalLineParser
 		}
 		catch (CodeEE e)
 		{
-			System.Media.SystemSounds.Hand.Play();
+			NotifyParseError();
 			return new InvalidLine(position, e.Message);
+		}
+	}
+
+	private static void NotifyParseError()
+	{
+		if (!ParserMediator.TryCountParseError() && GlobalStatic.Console is not null)
+		{
+			System.Media.SystemSounds.Hand.Play();
 		}
 	}
 }

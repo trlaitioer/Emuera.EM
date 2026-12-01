@@ -11,7 +11,7 @@ public class EraStreamReaderTests
 	[Fact]
 	public void OpenLines_ReadsSuppliedLinesWithTheDisplayNameAndLineNumbers()
 	{
-		using EraStreamReader reader = new(false);
+		using EraStreamReader reader = new();
 		reader.OpenLines(@"sub\sample.erb", ["first", "second"]);
 
 		Assert.Equal(@"sub\sample.erb", reader.Filename);

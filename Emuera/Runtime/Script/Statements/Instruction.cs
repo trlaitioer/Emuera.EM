@@ -1,5 +1,7 @@
+using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.Runtime.Utils;
+using System.Collections.Generic;
 using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
@@ -13,7 +15,7 @@ internal abstract class AInstruction
 	// (VARI/VARS) or take no argument at all (CUSTOMDRAWLINE).
 	public ArgumentBuilder? ArgBuilder { get; protected init; }
 
-	public virtual void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName)
+	public virtual void SetJumpTo(ref bool useCallForm, InstructionLine func, int currentDepth, ref string? FunctionoNotFoundName, List<ErbLoader.CallEdge>? callEdges)
 	{ }
 
 	public virtual void DoInstruction(ExpressionMediator exm, InstructionLine func, ProcessState state)

@@ -9,21 +9,11 @@ namespace Emuera.Tests.Runtime.Script.Loader;
 /// 而 ErbLoader 对函数定义之前的行只警告后继续解析,故该断言曾以 NullReferenceException
 /// 崩在装载期。缝:ErbLoader.LoadErbList(共享夹具见 ErbLoaderFixture)。
 /// </summary>
-public class ErbLoaderPreFunctionLineTests : IDisposable
+public class ErbLoaderPreFunctionLineTests
 {
-	private readonly bool _prevDeferParseErrorSound;
-
 	public ErbLoaderPreFunctionLineTests()
 	{
 		TestBootstrap.Initialize();
-		// 解析报错路径会经 NotifyParseError 播放提示音,用例中抑制
-		_prevDeferParseErrorSound = ParserMediator.DeferParseErrorSound;
-		ParserMediator.DeferParseErrorSound = true;
-	}
-
-	public void Dispose()
-	{
-		ParserMediator.DeferParseErrorSound = _prevDeferParseErrorSound;
 	}
 
 	/// <summary>首个 @函数 之前的 VARI:装载期不得抛 NullReferenceException,该行按解析错误处置。</summary>

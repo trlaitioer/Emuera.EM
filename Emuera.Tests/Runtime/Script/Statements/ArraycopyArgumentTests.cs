@@ -37,21 +37,11 @@ namespace Emuera.Tests.Runtime.Script.Statements;
 /// DA/DB(二维整型)、TA/TB(三维整型)、RAND/ITEMPRICE(一维整型**常量**数组)、CFLAG/TALENT(角色变量)、
 /// SAVEDATA_TEXT(字符串标量)。空目录不会让这些 token 变 IsForbid,故都能取到。
 /// </summary>
-public class ArraycopyArgumentTests : IDisposable
+public class ArraycopyArgumentTests
 {
-	private readonly bool previousDeferParseErrorSound;
-
 	public ArraycopyArgumentTests()
 	{
 		TestBootstrap.Initialize();
-		// 解析失败路径会经 NotifyParseError 播提示音,用例中抑制(同 OmittedArgumentTests)
-		previousDeferParseErrorSound = ParserMediator.DeferParseErrorSound;
-		ParserMediator.DeferParseErrorSound = true;
-	}
-
-	public void Dispose()
-	{
-		ParserMediator.DeferParseErrorSound = previousDeferParseErrorSound;
 	}
 
 	// ── 实参名不存在 ────────────────────────────────────────────────────────
@@ -249,7 +239,7 @@ public class ArraycopyArgumentTests : IDisposable
 	/// <summary>按装载期的路由解析一行 ARRAYCOPY(参数文本原样接在指令名之后)并构造实参。</summary>
 	private static (bool Built, InstructionLine Line) Parse(string argText)
 	{
-		LogicalLine? parsed = LogicalLineParser.ParseLine(new CharStream("ARRAYCOPY " + argText), Pos, null);
+		LogicalLine? parsed = LogicalLineParser.ParseLine(new CharStream("ARRAYCOPY " + argText), Pos);
 		InstructionLine line = Assert.IsType<InstructionLine>(parsed);
 		bool built = ArgumentParser.SetArgumentTo(line);
 		return (built, line);

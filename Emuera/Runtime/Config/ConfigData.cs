@@ -698,7 +698,7 @@ internal sealed class ConfigData
 			return false;
 		}
 
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(confPath))
 		{
 			return false;
@@ -793,7 +793,7 @@ internal sealed class ConfigData
 	// 1.52a改変部分　（単位の差し替えおよび前置、後置のためのコンフィグ処理）
 	public void LoadReplaceFile(string filename)
 	{
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!eReader.Open(filename))
 		{
 			return;
@@ -880,7 +880,7 @@ internal sealed class ConfigData
 
 	public bool LoadDebugConfig()
 	{
-		using EraStreamReader eReader = new(false);
+		using EraStreamReader eReader = new();
 		if (!File.Exists(ConfigDebugPath.FullName))
 		{
 			goto err;

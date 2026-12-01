@@ -1076,11 +1076,6 @@ internal static class LexicalAnalyzer
 							////1808alpha006 rename処理変更
 							//1808beta009 ここだけ戻す
 							//現在の処理だとここに来た時点でrename失敗確定だが警告内容を元に戻すため
-							if (ParserMediator.RenameDic == null)
-							{
-								throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, "[["));
-							}
-
 							int start = st.CurrentPosition;
 							int find = st.Find("]]");
 							if (find <= 2)
@@ -1100,10 +1095,6 @@ internal static class LexicalAnalyzer
 							//行連結前に置換不能で行連結より置換することができるようになったものまで置換されていたため
 							throw new CodeEE(string.Format(trerror.CanNotRenameKey.Text, key));
 							//string value = null;
-							//if (!ParserMediator.RenameDic.TryGetValue(key, out value))
-							//    throw new CodeEE("字句解析中に置換(rename)できない符号" + key + "を発見しました");
-							//st.Replace(start, find + 2, value);
-							//continue;//その場から再度解析スタート
 						}
 
 						ret.Add(new SymbolWord('['));
