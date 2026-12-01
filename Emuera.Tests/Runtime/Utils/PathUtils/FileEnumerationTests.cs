@@ -101,6 +101,24 @@ public class FileEnumerationTests
 		Assert.Equal(expectedNames.Select(name => Path.Combine(root, name)), files.Select(file => file.Value));
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void Enumerate_AppliesSortOptionAcrossHashDirectories(bool sortByName)
+	{
+		string root = GameRootScope.NewTempDirectory("enumerate-hash-order");
+		WriteFiles(Path.Combine(root, "a#"), "test.erb");
+		WriteFiles(Path.Combine(root, "_z#"), "test.erb");
+		WriteFiles(root, "ordinary.erb");
+		string[] priorityDirectories = Directory.GetDirectories(root, "*#*");
+		IEnumerable<string> expectedDirectories = sortByName ? priorityDirectories.Order() : priorityDirectories;
+		string[] expectedPaths = [.. expectedDirectories.Select(directory => Path.Combine(directory, "test.erb")), Path.Combine(root, "ordinary.erb")];
+
+		var files = FileEnumeration.Enumerate(root, root, "*.ERB", new(false, sortByName, PrioritizeHashDirectories: true));
+
+		Assert.Equal(expectedPaths, files.Select(file => file.Value));
+	}
+
 	private static void WriteFiles(string directory, params string[] filenames)
 	{
 		Directory.CreateDirectory(directory);

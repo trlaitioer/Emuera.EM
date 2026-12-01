@@ -494,12 +494,6 @@ internal sealed partial class EmueraConsole : IDisposable
 		PrintSingleLine(str, false);
 	}
 
-	/// <summary>
-	///
-	/// </summary>
-	/// <param name="str"></param>
-	/// <param name="position"></param>
-	/// <param name="level">警告レベル.0:軽微なミス.1:無視できる行.2:行が実行されなければ無害.3:致命的</param>
 	internal void PrintParserWarning(ParserDiagnostic warning)
 	{
 		PrintWarning(warning.Message, warning.Position, warning.Level);
@@ -512,6 +506,12 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 	}
 
+	/// <summary>
+	///
+	/// </summary>
+	/// <param name="str"></param>
+	/// <param name="position"></param>
+	/// <param name="level">警告レベル.0:軽微なミス.1:無視できる行.2:行が実行されなければ無害.3:致命的</param>
 	public void PrintWarning(string str, ScriptPosition? position, int level)
 	{
 		if (level < Config.DisplayWarningLevel && !Program.AnalysisMode)

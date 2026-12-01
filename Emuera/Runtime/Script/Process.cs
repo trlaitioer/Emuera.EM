@@ -243,8 +243,7 @@ internal sealed partial class Process(EmueraConsole view)
 			{
 				// Program.cs fills AnalysisFiles exactly when it turns AnalysisMode on, so it is non-null here.
 				List<string> analysisFiles = Program.AnalysisFiles!;
-				await Preload.LoadMissingFiles(analysisFiles);
-				ErbLoadResult result = await loader.LoadErbList(analysisFiles, labelDic);
+				ErbLoadResult result = await loader.LoadErbList(analysisFiles, labelDic, ErbPreloadMode.MissingOnly);
 				if (result.Failure is { } failure)
 				{
 					ExceptionDispatchInfo.Throw(failure);
@@ -293,8 +292,7 @@ internal sealed partial class Process(EmueraConsole view)
 	{
 		saveCurrentState(false);
 		state.SystemState = SystemStateCode.System_Reloaderb;
-		await Preload.Load(paths);
-		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic);
+		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic, ErbPreloadMode.Refresh);
 		if (result.Failure is { } failure)
 		{
 			ExceptionDispatchInfo.Throw(failure);
@@ -311,13 +309,15 @@ internal sealed partial class Process(EmueraConsole view)
 			System.Media.SystemSounds.Hand.Play();
 		}
 		ParserMediator.FlushWarningList();
+		// The analysis summary already shows undefined expression functions.
 		foreach (ParserDiagnostic entry in diagnostics)
 		{
 			if (entry.Kind == ParserDiagnosticKind.FileReadError)
 			{
 				console.PrintError(entry.Message);
 			}
-			else if (!console.RunERBFromMemory
+			else if (entry.Kind != ParserDiagnosticKind.UndefinedExpressionFunction
+				&& !console.RunERBFromMemory
 				&& (Program.AnalysisMode || entry.Level >= Config.DisplayWarningLevel)
 				&& (!entry.IsBackCompatibility || Config.WarnBackCompatibility))
 			{
@@ -625,23 +625,17 @@ internal sealed partial class Process(EmueraConsole view)
 	/// </summary>
 	internal LogicalLine? GetScaningLine()
 	{
+		return GetParsingLine() ?? state.ErrorLine;
+	}
+
+	internal LogicalLine? GetParsingLine()
+	{
 		if (scaningLineForThreadInitialized && scaningLineForThread != null)
 		{
 			return scaningLineForThread;
 		}
 
-		if (scaningLine != null)
-		{
-			return scaningLine;
-		}
-
-		LogicalLine? line = state.ErrorLine;
-		if (line == null)
-		{
-			return null;
-		}
-
-		return line;
+		return scaningLine;
 	}
 
 

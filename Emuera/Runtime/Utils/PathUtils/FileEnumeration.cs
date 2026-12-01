@@ -22,8 +22,14 @@ internal static class FileEnumeration
 
 		// Even with recursion disabled, load files directly inside top-level # directories first.
 		SearchOption search = options.Recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+		string[] priorityDirectories = Directory.GetDirectories(scanDirectory.ToString(), "*#*", search);
+		if (options.SortByName)
+		{
+			Array.Sort(priorityDirectories);
+		}
+
 		List<KeyValuePair<string, string>> prioritized = [];
-		foreach (string priorityDirectory in Directory.GetDirectories(scanDirectory.ToString(), "*#*", search))
+		foreach (string priorityDirectory in priorityDirectories)
 		{
 			AppendFiles(prioritized, PurePath.From(priorityDirectory), nameRoot, pattern, options);
 		}

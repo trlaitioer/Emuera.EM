@@ -46,8 +46,10 @@ internal static class ErbLoaderFixture
 
 	public static async Task<ErbLoadResult> LoadErbResult(List<string> paths, string? directory = null)
 	{
-		// 与游戏装载一致,先预读供 ErbLoader 取行。
-		await Preload.Load(paths);
+		if (directory is not null)
+		{
+			await Preload.Load(paths);
+		}
 
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原,
 		// 否则后续用例的 GetScaningLine 会解引用未初始化的 Process.state。
@@ -59,8 +61,9 @@ internal static class ErbLoaderFixture
 		{
 			processLabels.SetValue(process, labels);
 			var loader = new ErbLoader(null, GlobalStatic.EMediator, process);
+			ErbPreloadMode preloadMode = Program.AnalysisMode ? ErbPreloadMode.MissingOnly : ErbPreloadMode.Refresh;
 			return directory is null
-				? await loader.LoadErbList(paths, labels)
+				? await loader.LoadErbList(paths, labels, preloadMode)
 				: await loader.LoadErbDir(directory, false, labels);
 		}
 		finally

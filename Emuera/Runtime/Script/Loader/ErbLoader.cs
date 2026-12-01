@@ -13,6 +13,7 @@ using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.Sub;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,6 +21,12 @@ using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
+
+internal enum ErbPreloadMode
+{
+	MissingOnly,
+	Refresh,
+}
 
 internal sealed record ErbLoadResult(
 	bool Succeeded,
@@ -61,20 +68,41 @@ internal sealed class ErbLoader(
 		});
 	}
 
-	public Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary)
+	public async Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary, ErbPreloadMode preloadMode)
 	{
-		return LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
+		List<(string OriginalPath, string FullPath)> files = [];
+		HashSet<string> seenPaths = new(StringComparer.OrdinalIgnoreCase);
+		foreach (string path in paths)
+		{
+			string fullPath = Path.GetFullPath(path);
+			if (seenPaths.Add(fullPath))
+			{
+				files.Add((path, fullPath));
+			}
+		}
+
+		IEnumerable<string> fullPaths = files.Select(static file => file.FullPath);
+		if (preloadMode == ErbPreloadMode.MissingOnly)
+		{
+			await Preload.LoadMissingFiles(fullPaths);
+		}
+		else
+		{
+			await Preload.Load(fullPaths);
+		}
+
+		return await LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
 		{
 			await Task.Run(() =>
 			{
 				List<string> isOnlyEvent = [];
 				PurePath erbRoot = Program.ErbRoot;
-				foreach (string fpath in paths)
+				foreach ((string originalPath, string fullPath) in files)
 				{
-					string fname = fpath;
+					string fname = originalPath;
 					// An analyzed file may live outside erb, so its own path is the name to show.
 					if (!Program.AnalysisMode
-						&& PurePath.TryFrom(fpath, out PurePath? filePath, out _)
+						&& PurePath.TryFrom(originalPath, out PurePath? filePath, out _)
 						&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
 					{
 						fname = relative.ToString();
@@ -83,7 +111,7 @@ internal sealed class ErbLoader(
 					{
 						output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, fname));
 					}
-					loadErb(fpath, fname, isOnlyEvent, diagnostics);
+					loadErb(fullPath, fname, isOnlyEvent, diagnostics);
 				}
 			});
 			if (Program.AnalysisMode)
@@ -139,7 +167,7 @@ internal sealed class ErbLoader(
 			}
 			IReadOnlyList<ParserDiagnostic> visible = SelectFunctionWarnings(pending.Diagnostics, out int ignoredMissingFunctions);
 			int soundCount = Math.Min(1, pending.ParseErrorCount);
-			PrintParseSummary(summary, ignoredMissingFunctions);
+			PrintParseSummary(summary, ignoredMissingFunctions, collected.Diagnostics.Concat(pending.Diagnostics));
 			CompleteStage(visible, soundCount);
 			PrintParseTotals(summary.UsedLabels);
 			if (displayReport)
@@ -379,6 +407,7 @@ internal sealed class ErbLoader(
 		while (eReader.ReadEnabledLine(ppstate.Disabled) is { } st)
 		{
 			position = new ScriptPosition(eReader.Filename, eReader.LineNo);
+			diagnostics.FilePosition = position;
 			//rename処理をEraStreamReaderに移管
 			//変換できなかった[[～～]]についてはLexAnalyzerがエラーを投げる
 			if (st.Current == '[' && st.Next != '[')
@@ -850,7 +879,7 @@ internal sealed class ErbLoader(
 			//a not-yet-numbered function (Depth < 0) be parsed and pick up setJumpTo's -2
 			//normalization, shifting every later layer number. Within a layer the concurrent writes
 			//to Depth are harmless: every writer stores the same k+1.
-			var layer = new (ParserDiagnostics? Diagnostics, List<CallEdge> Edges)[currentLayer.Count];
+			(ParserDiagnostics? Diagnostics, List<CallEdge> Edges)[] layer = new (ParserDiagnostics?, List<CallEdge>)[currentLayer.Count];
 			try
 			{
 				Parallel.For(0, currentLayer.Count, index =>
@@ -858,14 +887,14 @@ internal sealed class ErbLoader(
 					ParserDiagnostics functionDiagnostics = new();
 					List<CallEdge> edges = [];
 					layer[index] = (functionDiagnostics, edges);
-					using var capture = ParserMediator.Capture(functionDiagnostics);
+					using IDisposable capture = ParserMediator.Capture(functionDiagnostics);
 					ParseFunctionWithCatch(currentLayer[index], functionDiagnostics, edges);
 				});
 			}
 			finally
 			{
 				// Merge after the workers have joined, in label and then instruction order.
-				foreach (var (functionDiagnostics, _) in layer)
+				foreach ((ParserDiagnostics? functionDiagnostics, List<CallEdge> _) in layer)
 				{
 					if (functionDiagnostics != null)
 					{
@@ -875,7 +904,7 @@ internal sealed class ErbLoader(
 			}
 
 			// A same-layer callee's error state is final only after all functions in the layer finish.
-			foreach (var (_, edges) in layer)
+			foreach ((ParserDiagnostics? _, List<CallEdge> edges) in layer)
 			{
 				foreach (CallEdge edge in edges)
 				{
@@ -989,13 +1018,22 @@ internal sealed class ErbLoader(
 		return new ScriptParseSummary(usedLabelCount, ignoredFNCWarningCount, notCalledWarning);
 	}
 
-	private void PrintParseSummary(ScriptParseSummary summary, int ignoredMissingFunctions)
+	private void PrintParseSummary(ScriptParseSummary summary, int ignoredMissingFunctions, IEnumerable<ParserDiagnostic> diagnostics)
 	{
-		if (Program.AnalysisMode && (warningDic.Count > 0 || GlobalStatic.tempDic.Count > 0))
+		IReadOnlyDictionary<string, long>? sentenceFuncs = null;
+		if (Program.AnalysisMode)
+		{
+			KeyValuePair<string, long>[] countsOutsideErb;
+			lock (GlobalStatic.UndefinedExpressionCountsLock)
+			{
+				countsOutsideErb = [.. GlobalStatic.UndefinedExpressionCountsOutsideErb];
+			}
+			sentenceFuncs = CountUndefinedExpressionFunctions(diagnostics, countsOutsideErb);
+		}
+
+		if (sentenceFuncs != null && (warningDic.Count > 0 || sentenceFuncs.Count > 0))
 		{
 			output?.PrintError(trerror.UndefinedFunctions.Text);
-			//Both dictionaries are written from the depth-layer workers in AnalysisMode; enumerate
-			//snapshots under the same locks instead of the live collections.
 			List<KeyValuePair<string, long>> generalFuncs;
 			lock (warningDicLock)
 			{
@@ -1009,12 +1047,6 @@ internal sealed class ErbLoader(
 				{
 					output?.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
 				}
-			}
-
-			List<KeyValuePair<string, long>> sentenceFuncs;
-			lock (GlobalStatic.TempDicLock)
-			{
-				sentenceFuncs = [.. GlobalStatic.tempDic];
 			}
 
 			if (sentenceFuncs.Count > 0)
@@ -1040,6 +1072,21 @@ internal sealed class ErbLoader(
 				output?.PrintError(string.Format(trerror.IgnoredUndefinedFuncCall.Text, ignoredMissingFunctions));
 			}
 		}
+	}
+
+	internal static IReadOnlyDictionary<string, long> CountUndefinedExpressionFunctions(
+		IEnumerable<ParserDiagnostic> diagnostics, IEnumerable<KeyValuePair<string, long>> countsOutsideErb)
+	{
+		Dictionary<string, long> counts = new(countsOutsideErb, StringComparer.OrdinalIgnoreCase);
+		foreach (ParserDiagnostic entry in diagnostics)
+		{
+			if (entry is { Kind: ParserDiagnosticKind.UndefinedExpressionFunction, FunctionName: { } name })
+			{
+				counts.TryGetValue(name, out long count);
+				counts[name] = count + 1;
+			}
+		}
+		return counts;
 	}
 
 	private void PrintParseTotals(int usedLabelCount)

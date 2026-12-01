@@ -9,6 +9,7 @@ internal enum ParserDiagnosticKind
 	Warning,
 	FileReadError,
 	UndefinedFunction,
+	UndefinedExpressionFunction,
 }
 
 internal readonly record struct ParserDiagnostic(
@@ -17,7 +18,8 @@ internal readonly record struct ParserDiagnostic(
 	int Level,
 	string? StackTrace = null,
 	bool IsBackCompatibility = false,
-	ParserDiagnosticKind Kind = ParserDiagnosticKind.Warning);
+	ParserDiagnosticKind Kind = ParserDiagnosticKind.Warning,
+	string? FunctionName = null);
 
 internal readonly record struct ScriptErrorLine(ScriptPosition? Position, string Message);
 
@@ -29,6 +31,7 @@ internal sealed class ParserDiagnostics
 
 	public IReadOnlyList<ParserDiagnostic> Diagnostics => diagnostics is { } entries ? entries : [];
 	public int ParseErrorCount { get; private set; }
+	public ScriptPosition? FilePosition { get; set; }
 
 	public void Add(ParserDiagnostic diagnostic) => (diagnostics ??= []).Add(diagnostic);
 	public void TrackErrorLine(LogicalLine line) => (errorLines ??= []).Add(line);

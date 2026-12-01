@@ -5,6 +5,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using ErrorText = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera;
 
@@ -35,6 +36,23 @@ internal static class ParserMediator
 	}
 
 	public static void TrackErrorLine(LogicalLine line) => currentDiagnostics.Value?.TrackErrorLine(line);
+
+	public static void ReportUndefinedExpressionFunction(string name)
+	{
+		if (currentDiagnostics.Value is { } diagnostics)
+		{
+			ScriptPosition? position = diagnostics.FilePosition ?? GlobalStatic.Process.GetParsingLine()?.Position;
+			string message = string.Format(ErrorText.NotDefinedUserFunc.Text, name);
+			diagnostics.Add(new ParserDiagnostic(message, position, 2, Kind: ParserDiagnosticKind.UndefinedExpressionFunction, FunctionName: name));
+			return;
+		}
+
+		lock (GlobalStatic.UndefinedExpressionCountsLock)
+		{
+			GlobalStatic.UndefinedExpressionCountsOutsideErb.TryGetValue(name, out long count);
+			GlobalStatic.UndefinedExpressionCountsOutsideErb[name] = count + 1;
+		}
+	}
 
 	public static void MarkError(LogicalLine line, string message)
 	{

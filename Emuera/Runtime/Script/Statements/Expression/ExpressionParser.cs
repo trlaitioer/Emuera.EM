@@ -326,19 +326,7 @@ internal static class ExpressionParser
 				}
 				else
 				{
-					//Reached from the depth-layer workers of ErbLoader.ParseScript in AnalysisMode.
-					lock (GlobalStatic.TempDicLock)
-					{
-						if (GlobalStatic.tempDic.TryGetValue(idStr, out long value))
-						{
-							GlobalStatic.tempDic[idStr] = ++value;
-						}
-						else
-						{
-							GlobalStatic.tempDic.Add(idStr, 1);
-						}
-					}
-
+					ParserMediator.ReportUndefinedExpressionFunction(idStr);
 					return new NullTerm(0);
 				}
 			}
