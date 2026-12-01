@@ -48,28 +48,30 @@ internal readonly struct EMDataKeySets
 }
 
 /// <summary>
-/// The MAP/XML/DT half of a LOADDATA/LOADGLOBAL read. Constructing it swaps a staging <see cref="EMDataState"/>
-/// into the variable data, so the reader writes whole new values into a state of its own while the current one
-/// stays untouched. <see cref="Commit"/> builds the result off to the side, empties the previous target
-/// instances and publishes it; disposing without a Commit drops the staged data and hands the current state
-/// back. Loads do not nest, so a second Begin would overwrite the swap (nullable-migration-36).
+/// Stages the MAP/XML/DT values for LOADDATA and LOADGLOBAL. The current data is visible to plugins
+/// until commit. Clearing the old target tables can run plugin callbacks.
 /// </summary>
 internal sealed class EMDataLoadScope : IDisposable
 {
 	private readonly VariableData owner;
 	private readonly EMDataKeySets keySets;
 	private readonly EMDataState previous;
-	private readonly EMDataState staged = new();
 	private bool committed;
+	private bool disposed;
+
+	public EMDataState Staged { get; } = new();
 
 	internal EMDataLoadScope(VariableData owner, EMDataKeySets keySets)
 	{
+		if (owner.IsLoadingEMData)
+		{
+			throw new InvalidOperationException("A saved game is already being loaded.");
+		}
+
 		this.owner = owner;
 		this.keySets = keySets;
-		// The current state is detached, never modified: the reader writes whole new values into the staging
-		// state, so handing the previous one back is all a rollback needs.
 		previous = owner.EMData;
-		owner.EMData = staged;
+		owner.IsLoadingEMData = true;
 	}
 
 	/// <summary>
@@ -78,9 +80,15 @@ internal sealed class EMDataLoadScope : IDisposable
 	/// </summary>
 	public void Commit()
 	{
+		ObjectDisposedException.ThrowIf(disposed, this);
+		if (committed)
+		{
+			throw new InvalidOperationException("The saved game data has already been committed.");
+		}
+
 		EMDataState result = previous.Copy();
 		result.RemoveXmls(keySets);
-		result.MergeFrom(staged);
+		result.MergeFrom(Staged);
 		ClearPreviousTables();
 		previous.ClearMaps(keySets);
 		owner.EMData = result;
@@ -89,44 +97,69 @@ internal sealed class EMDataLoadScope : IDisposable
 
 	private void ClearPreviousTables()
 	{
-		List<TableBackup> backups = [];
+		List<DataTable> targets = [];
 		HashSet<DataTable> seen = new(ReferenceEqualityComparer.Instance);
+		Dictionary<DataSet, bool> constraintStates = new(ReferenceEqualityComparer.Instance);
 		// Clear omitted tables first, preserving the order within each group of keys.
-		foreach (string key in keySets.DataTables.OrderBy(staged.Tables.ContainsKey))
+		foreach (string key in keySets.DataTables.OrderBy(Staged.Tables.ContainsKey))
 		{
 			if (previous.Tables.TryGetValue(key, out DataTable? table) && seen.Add(table))
 			{
-				backups.Add(new TableBackup(table));
+				targets.Add(table);
+				if (table.DataSet is DataSet set)
+				{
+					constraintStates.TryAdd(set, set.EnforceConstraints);
+				}
+			}
+		}
+
+		List<TableBackup> backups = new(targets.Count);
+		foreach (DataTable table in targets)
+		{
+			backups.Add(new TableBackup(table));
+		}
+		foreach (DataSet set in constraintStates.Keys)
+		{
+			// Foreign keys and clear handlers can affect tables with no save key.
+			foreach (DataTable table in set.Tables)
+			{
+				if (seen.Add(table))
+				{
+					backups.Add(new TableBackup(table));
+				}
 			}
 		}
 
 		try
 		{
-			foreach (TableBackup backup in backups)
+			foreach (DataTable table in targets)
 			{
-				backup.Table.Clear();
+				table.Clear();
+			}
+			foreach (DataTable table in targets)
+			{
+				if (table.Rows.Count != 0)
+				{
+					throw new InvalidOperationException($"A clear callback left rows in saved table '{table.TableName}'.");
+				}
 			}
 		}
 		catch (Exception clearError)
 		{
-			RestorePreviousTables(backups, clearError);
+			RestorePreviousTables(backups, constraintStates, clearError);
 			throw;
 		}
 	}
 
-	private static void RestorePreviousTables(List<TableBackup> backups, Exception clearError)
+	private static void RestorePreviousTables(List<TableBackup> backups, Dictionary<DataSet, bool> constraintStates, Exception clearError)
 	{
 		List<Exception> errors = [clearError];
-		List<DataSet> suspended = [];
 		try
 		{
-			// A callback can change later tables through a foreign-key cascade. Restore the whole
-			// group before checking constraints, without ending any plugin-owned bulk load.
-			foreach (TableBackup backup in backups)
+			foreach (DataSet set in constraintStates.Keys)
 			{
-				if (backup.Table.DataSet is { EnforceConstraints: true } set)
+				if (set.EnforceConstraints)
 				{
-					suspended.Add(set);
 					set.EnforceConstraints = false;
 				}
 			}
@@ -144,11 +177,14 @@ internal sealed class EMDataLoadScope : IDisposable
 		}
 		finally
 		{
-			foreach (DataSet set in suspended)
+			foreach ((DataSet set, bool enforce) in constraintStates)
 			{
 				try
 				{
-					set.EnforceConstraints = true;
+					if (set.EnforceConstraints != enforce)
+					{
+						set.EnforceConstraints = enforce;
+					}
 				}
 				catch (Exception constraintError)
 				{
@@ -315,11 +351,12 @@ internal sealed class EMDataLoadScope : IDisposable
 
 	public void Dispose()
 	{
-		if (committed)
+		if (disposed)
 		{
 			return;
 		}
 
-		owner.EMData = previous;
+		disposed = true;
+		owner.IsLoadingEMData = false;
 	}
 }

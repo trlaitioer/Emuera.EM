@@ -61,21 +61,27 @@ internal class CtrlZ
 		GlobalStatic.VEvaluator.Rand.GetRand(mRandomSeed);
 	}
 
-	// Called on clicking on a file to load.
-	public void OnLoad(int aSaveFile)
+	public long[]? PrepareLoad()
 	{
-		if (!Config.Config.Ctrl_Z_Enabled)
+		if (!Config.Config.Ctrl_Z_Enabled || mRewindInProgress)
+		{
+			return null;
+		}
+
+		long[] seed = new long[mRandomSeed.Length];
+		GlobalStatic.VEvaluator.Rand.GetRand(seed);
+		return seed;
+	}
+
+	public void CommitLoad(int saveFile, long[]? randomSeed)
+	{
+		if (randomSeed == null)
 		{
 			return;
 		}
 
-		if (mRewindInProgress)
-		{
-			return;
-		}
-
-		mLastSave = aSaveFile;
+		mLastSave = saveFile;
 		mInputs.Clear();
-		GlobalStatic.VEvaluator.Rand.GetRand(mRandomSeed);
+		randomSeed.CopyTo(mRandomSeed, 0);
 	}
 }

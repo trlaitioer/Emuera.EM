@@ -717,7 +717,7 @@ internal abstract class LocalVariableToken : VariableToken
 		this.size = size;
 	}
 
-	public abstract void SetDefault();
+	public abstract void SetDefault(VariableData.LoadState? load);
 	public abstract void resize(int newSize);
 	protected string subID;
 	protected int size;
@@ -1949,11 +1949,11 @@ internal sealed partial class VariableData
 
 		private long[]? array;
 
-		public override void SetDefault()
+		public override void SetDefault(LoadState? load)
 		{
 			if (array != null)
 			{
-				Array.Clear(array, 0, size);
+				Array.Clear(load?.Get(array) ?? array, 0, size);
 			}
 		}
 
@@ -2041,11 +2041,11 @@ internal sealed partial class VariableData
 
 		private string[]? array;
 
-		public override void SetDefault()
+		public override void SetDefault(LoadState? load)
 		{
 			if (array != null)
 			{
-				Array.Clear(array, 0, size);
+				Array.Clear(load?.Get(array) ?? array, 0, size);
 			}
 		}
 
@@ -2153,7 +2153,12 @@ internal sealed partial class VariableData
 		public override void SetDefault()
 		{
 			IfNullInitArray();
-			Span<long> span = array.AsSpan();
+			SetDefault(array);
+		}
+
+		public void SetDefault(long[] destination)
+		{
+			Span<long> span = destination.AsSpan();
 			span.Clear();
 			defArray?.AsSpan().CopyTo(span);
 		}
@@ -2408,13 +2413,18 @@ internal sealed partial class VariableData
 		public override void SetDefault()
 		{
 			IfNullInitArray();
+			SetDefault(array);
+		}
+
+		public void SetDefault(string?[] destination)
+		{
 			if (defArray == null)
 			{
-				Array.Clear(array, 0, totalSize);
+				Array.Clear(destination, 0, totalSize);
 			}
 			else
 			{
-				Array.Copy(defArray, array, defArray.Length);
+				Array.Copy(defArray, destination, defArray.Length);
 			}
 		}
 
