@@ -2207,6 +2207,10 @@ internal sealed partial class MainWindow : Form
 		{
 			UpdateMacroGroupFont();
 		}
+		if (labelMacroGroupChanged.Visible)
+		{
+			labelMacroGroupChanged.Text = KeyMacro.GetGroupName(macroGroup);
+		}
 		ResetCheckedLanguage();
 		TranslateUI();
 	}

@@ -10,8 +10,10 @@ namespace Emuera.Tests.Runtime.Script.Loader;
 /// <summary>验证 ONCE 在文件更新后的启动中提前解析普通指令的实参。</summary>
 public class ErbLoaderUpdateTests
 {
-	[Fact]
-	public async Task Once_ReducesArgumentsOnlyWhenTheUpdateKeyChanges()
+	[Theory]
+	[InlineData("test.erb")]
+	[InlineData("priority#/test.erb")]
+	public async Task Once_ReducesArgumentsOnlyWhenTheUpdateKeyChanges(string relativePath)
 	{
 		TestBootstrap.Initialize();
 		bool previousAnalysisMode = Program.AnalysisMode;
@@ -23,11 +25,12 @@ public class ErbLoaderUpdateTests
 			string root = GameRootScope.UseTempRoot("reduce-arguments-on-update");
 			Directory.CreateDirectory(Program.CsvRoot.FullName);
 			Directory.CreateDirectory(Program.ErbRoot.FullName);
-			string erbPath = Path.Combine(Program.ErbRoot.FullName, "test.erb");
+			string erbPath = Path.GetFullPath(relativePath, Program.ErbRoot.FullName);
+			Directory.CreateDirectory(Path.GetDirectoryName(erbPath)!);
 			File.WriteAllLines(erbPath, ["@SYSTEM_TITLE", "PRINTFORM {1 + 2}"]);
 			DateTime originalWriteTime = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 			File.SetLastWriteTimeUtc(erbPath, originalWriteTime);
-			File.WriteAllText(Path.Combine(root, "emuera.config"), "Reduce argument on load:ONCE");
+			File.WriteAllLines(Path.Combine(root, "emuera.config"), ["Reduce argument on load:ONCE", "Search subfolders:NO"]);
 
 			// 先建立已保存的更新键，后续每次都从磁盘重新读取配置。
 			Assert.True(ConfigData.Instance.Copy().LoadConfig());
@@ -51,9 +54,10 @@ public class ErbLoaderUpdateTests
 	{
 		Assert.True(ConfigData.Instance.Copy().LoadConfig());
 		Assert.Equal(ReduceArgumentOnLoadFlag.ONCE, Config.ReduceArgumentOnLoad);
-		var (loaded, body) = await ErbLoaderFixture.LoadErbFile(path);
-		Assert.True(loaded);
-		return Assert.Single(body);
+		Assert.False(Config.SearchSubdirectory);
+		Assert.True(await ErbLoaderFixture.LoadErbFiles([path], Program.ErbRoot.FullName));
+		var label = Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false));
+		return Assert.Single(ErbLoaderFixture.InstructionLines(label));
 	}
 
 	private static (FieldInfo Field, object? Value)[] SnapshotConfigState()

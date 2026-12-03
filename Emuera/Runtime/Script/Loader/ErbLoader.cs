@@ -32,7 +32,8 @@ internal sealed record ErbLoadResult(
 	bool Succeeded,
 	IReadOnlyList<ParserDiagnostic> Diagnostics,
 	IReadOnlyList<ScriptErrorLine> ErrorLines,
-	Exception? Failure);
+	Exception? Failure,
+	bool StartedReadingScripts);
 
 internal sealed class ErbLoader(
 	EmueraConsole? output,
@@ -68,30 +69,10 @@ internal sealed class ErbLoader(
 		});
 	}
 
-	public async Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary, ErbPreloadMode preloadMode)
+	public Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary, ErbPreloadMode preloadMode)
 	{
 		List<(string OriginalPath, string FullPath)> files = [];
-		HashSet<string> seenPaths = new(StringComparer.OrdinalIgnoreCase);
-		foreach (string path in paths)
-		{
-			string fullPath = Path.GetFullPath(path);
-			if (seenPaths.Add(fullPath))
-			{
-				files.Add((path, fullPath));
-			}
-		}
-
-		IEnumerable<string> fullPaths = files.Select(static file => file.FullPath);
-		if (preloadMode == ErbPreloadMode.MissingOnly)
-		{
-			await Preload.LoadMissingFiles(fullPaths);
-		}
-		else
-		{
-			await Preload.Load(fullPaths);
-		}
-
-		return await LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
+		return LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
 		{
 			await Task.Run(() =>
 			{
@@ -118,29 +99,51 @@ internal sealed class ErbLoader(
 			{
 				output?.NewLine();
 			}
-		});
+		}, PreloadFiles);
+
+		Task PreloadFiles()
+		{
+			HashSet<string> seenPaths = new(StringComparer.OrdinalIgnoreCase);
+			foreach (string path in paths)
+			{
+				string fullPath = Path.GetFullPath(path);
+				if (seenPaths.Add(fullPath))
+				{
+					files.Add((path, fullPath));
+				}
+			}
+			IEnumerable<string> fullPaths = files.Select(static file => file.FullPath);
+			return preloadMode == ErbPreloadMode.MissingOnly ? Preload.LoadMissingFiles(fullPaths) : Preload.Load(fullPaths);
+		}
 	}
 
 	private async Task<ErbLoadResult> LoadAsync(
 		LabelDictionary labelDictionary,
 		bool displayReport,
 		DateTime? startTime,
-		Func<ParserDiagnostics, Task> loadFiles)
+		Func<ParserDiagnostics, Task> loadFiles,
+		Func<Task>? preloadFiles = null)
 	{
 		noError = true;
 		enabledLineCount = 0;
 		useCallForm = false;
 		warningDic.Clear();
 		labelDic = labelDictionary;
-		labelDic.Initialized = false;
 
 		ParserDiagnostics collected = new();
 		ParserDiagnostics pending = new();
 		Exception? failure = null;
+		bool startedReadingScripts = false;
 		try
 		{
 			using (ParserMediator.Capture(pending))
 			{
+				if (preloadFiles is not null)
+				{
+					await preloadFiles();
+				}
+				labelDic.Initialized = false;
+				startedReadingScripts = true;
 				await loadFiles(pending);
 			}
 			CompleteStage();
@@ -184,7 +187,7 @@ internal sealed class ErbLoader(
 		{
 			parentProcess.scaningLine = null!;
 		}
-		return new ErbLoadResult(noError && failure is null, collected.Snapshot(), collected.SnapshotErrorLines(), failure);
+		return new ErbLoadResult(noError && failure is null, collected.Snapshot(), collected.SnapshotErrorLines(), failure, startedReadingScripts);
 
 		void CompleteStage(IReadOnlyList<ParserDiagnostic>? visible = null, int? soundCount = null)
 		{
@@ -890,40 +893,25 @@ internal sealed class ErbLoader(
 					using IDisposable capture = ParserMediator.Capture(functionDiagnostics);
 					ParseFunctionWithCatch(currentLayer[index], functionDiagnostics, edges);
 				});
+
+				// A same-layer callee's error state is final only after all the workers join.
+				foreach ((ParserDiagnostics? functionDiagnostics, List<CallEdge> edges) in layer)
+				{
+					if (functionDiagnostics is not null)
+					{
+						using IDisposable capture = ParserMediator.Capture(functionDiagnostics);
+						ResolveSameLayerCalls(edges);
+					}
+				}
 			}
 			finally
 			{
-				// Merge after the workers have joined, in label and then instruction order.
+				// Merge in label order, including any deferred call diagnostics.
 				foreach ((ParserDiagnostics? functionDiagnostics, List<CallEdge> _) in layer)
 				{
 					if (functionDiagnostics != null)
 					{
 						diagnostics.Append(functionDiagnostics);
-					}
-				}
-			}
-
-			// A same-layer callee's error state is final only after all functions in the layer finish.
-			foreach ((ParserDiagnostics? _, List<CallEdge> edges) in layer)
-			{
-				foreach (CallEdge edge in edges)
-				{
-					if (edge.Line.IsError)
-					{
-						continue;
-					}
-					if (edge.Callee.TopLabel.IsError)
-					{
-						ParserMediator.MarkError(edge.Line, edge.Callee.TopLabel.ErrMes);
-					}
-					else if (!edge.Callee.TryConvertArg(edge.Argument.RowArgs, out string? message, out UserDefinedFunctionArgument? argument))
-					{
-						ParserMediator.Warn(message, edge.Line, 2, true, false);
-					}
-					else
-					{
-						edge.Argument.UDFArgument = argument;
-						edge.Argument.CallFunc = edge.Callee;
 					}
 				}
 			}
@@ -1016,6 +1004,30 @@ internal sealed class ErbLoader(
 		}
 
 		return new ScriptParseSummary(usedLabelCount, ignoredFNCWarningCount, notCalledWarning);
+	}
+
+	private static void ResolveSameLayerCalls(List<CallEdge> edges)
+	{
+		foreach (CallEdge edge in edges)
+		{
+			if (edge.Line.IsError)
+			{
+				continue;
+			}
+			if (edge.Callee.TopLabel.IsError)
+			{
+				ParserMediator.MarkError(edge.Line, edge.Callee.TopLabel.ErrMes);
+			}
+			else if (!edge.Callee.TryConvertArg(edge.Argument.RowArgs, out string? message, out UserDefinedFunctionArgument? argument))
+			{
+				ParserMediator.Warn(message, edge.Line, 2, true, false);
+			}
+			else
+			{
+				edge.Argument.UDFArgument = argument;
+				edge.Argument.CallFunc = edge.Callee;
+			}
+		}
 	}
 
 	private void PrintParseSummary(ScriptParseSummary summary, int ignoredMissingFunctions, IEnumerable<ParserDiagnostic> diagnostics)

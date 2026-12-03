@@ -3513,9 +3513,14 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	public void ReloadErbFinished()
 	{
+		RestoreReloadConsoleState();
+		PrintSingleLine(" ");
+	}
+
+	private void RestoreReloadConsoleState()
+	{
 		state = prevState;
 		inputReq = prevReq;
-		PrintSingleLine(" ");
 		if (timer_suspended)
 		{
 			timer_suspended = false;
@@ -3538,10 +3543,9 @@ internal sealed partial class EmueraConsole : IDisposable
 			return;
 		}
 
-		bool notRedraw = false;
-		if (redraw == ConsoleRedraw.None)
+		ConsoleRedraw previousRedraw = redraw;
+		if (previousRedraw == ConsoleRedraw.None)
 		{
-			notRedraw = true;
 			redraw = ConsoleRedraw.Normal;
 		}
 
@@ -3554,17 +3558,39 @@ internal sealed partial class EmueraConsole : IDisposable
 		prevState = state;
 		prevReq = inputReq;
 		state = ConsoleState.Initializing;
-		PrintSingleLine(trsl.ReloadingErb.Text, true);
-		force_temporary = true;
-		await process.ReloadPartialErb(path);
-		force_temporary = false;
-		PrintSingleLine(trsl.ReloadCompleted.Text, true);
-		RefreshStrings(true);
-		//強制的にボタン世代が切り替わるのを防ぐ
-		updatedGeneration = true;
-		if (notRedraw)
+		bool waitingForKey = false;
+		try
 		{
-			redraw = ConsoleRedraw.None;
+			try
+			{
+				PrintSingleLine(trsl.ReloadingErb.Text, true);
+				force_temporary = true;
+				waitingForKey = await process.ReloadPartialErb(path);
+			}
+			finally
+			{
+				force_temporary = false;
+				if (state == ConsoleState.Error)
+				{
+					timer_suspended = false;
+				}
+				else if (!waitingForKey)
+				{
+					RestoreReloadConsoleState();
+				}
+			}
+
+			if (waitingForKey)
+			{
+				PrintSingleLine(trsl.ReloadCompleted.Text, true);
+			}
+			RefreshStrings(true);
+			// Prevent reload output from invalidating the current buttons.
+			updatedGeneration = true;
+		}
+		finally
+		{
+			redraw = previousRedraw;
 		}
 	}
 
@@ -3580,12 +3606,6 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			MessageBox.Show(trerror.CanNotUseWhenInitialize.Text);
 			return;
-		}
-
-		if (genericTimer.Enabled)
-		{
-			genericTimer.Enabled = false;
-			timer_suspended = true;
 		}
 
 		List<string> paths = [];
@@ -3604,28 +3624,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			}
 		}
 
-		bool notRedraw = false;
-		if (redraw == ConsoleRedraw.None)
-		{
-			notRedraw = true;
-			redraw = ConsoleRedraw.Normal;
-		}
-
-		prevState = state;
-		prevReq = inputReq;
-		state = ConsoleState.Initializing;
-		PrintSingleLine(trsl.ReloadingErb.Text, true);
-		force_temporary = true;
-		await process.ReloadPartialErb(paths);
-		force_temporary = false;
-		PrintSingleLine(trsl.ReloadCompleted.Text, true);
-		RefreshStrings(true);
-		//強制的にボタン世代が切り替わるのを防ぐ
-		updatedGeneration = true;
-		if (notRedraw)
-		{
-			redraw = ConsoleRedraw.None;
-		}
+		await ReloadPartialErb(paths);
 	}
 
 	public void ReloadResource()

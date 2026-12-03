@@ -1,5 +1,6 @@
 using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Config;
+using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using System.Globalization;
@@ -56,6 +57,18 @@ public class UiLanguageTests : IDisposable
 		Lang.ApplyLanguage(Lang.DefaultLanguage, culture);
 		Assert.Equal(originalDiagnostic, Lang.Error.AbnormalEncode.Text);
 		Assert.Equal(originalFont, Lang.MFont);
+	}
+
+	[Fact]
+	public void ApplyLanguage_UpdatesDefaultMacroGroupNames()
+	{
+		DiscoverPacks();
+		CultureInfo culture = CultureInfo.InvariantCulture;
+		Assert.Null(Lang.ApplyLanguage("English", culture));
+		Assert.Equal("Set to macro group 0", KeyMacro.GetGroupName(0));
+
+		Assert.Null(Lang.ApplyLanguage("简体中文", culture));
+		Assert.Equal("设置为按键宏组0", KeyMacro.GetGroupName(0));
 	}
 
 	[Fact]
