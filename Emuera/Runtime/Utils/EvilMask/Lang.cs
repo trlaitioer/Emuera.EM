@@ -1556,7 +1556,11 @@ internal sealed partial class Lang
 			MFont = font;
 		}
 
-		foreach (XmlElement element in xml.SelectNodes("/lang/tr")!)
+		if (xml.SelectNodes("/lang/tr") is not XmlNodeList translations)
+		{
+			return;
+		}
+		foreach (XmlElement element in translations)
 		{
 			if (trItems.TryGetValue(element.GetAttribute("id"), out TranslatableString? value))
 			{

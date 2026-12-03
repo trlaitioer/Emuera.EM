@@ -30,19 +30,13 @@ internal static class KeyMacro
 	/// </summary>
 	private static readonly string[] macroName = new string[MaxMacro];
 
-	private static readonly string[] groupName = new string[MaxGroup];
+	private static readonly string?[] groupName = new string?[MaxGroup];
 	private static bool isMacroChanged;
 
 	static KeyMacro()
 	{
-		ResetNames();
-	}
-
-	public static void ResetNames()
-	{
 		for (int g = 0; g < MaxGroup; g++)
 		{
-			groupName[g] = string.Format(trmk.SetMacroGroup.Text, g.ToString());
 			for (int f = 0; f < MaxFkey; f++)
 			{
 				int i = f + (g * MaxFkey);
@@ -73,7 +67,10 @@ internal static class KeyMacro
 			writer = new StreamWriter(MacroPath.FullName, false, Config.Config.Encode);
 			for (int g = 0; g < MaxGroup; g++)
 			{
-				writer.WriteLine(gID + g + ":" + groupName[g]);
+				if (groupName[g] is string customName)
+				{
+					writer.WriteLine(gID + g + ":" + customName);
+				}
 			}
 
 			for (int i = 0; i < MaxMacro; i++)
@@ -162,6 +159,6 @@ internal static class KeyMacro
 
 	public static string GetGroupName(int groupNum)
 	{
-		return groupName[groupNum];
+		return groupName[groupNum] ?? string.Format(trmk.SetMacroGroup.Text, groupNum);
 	}
 }

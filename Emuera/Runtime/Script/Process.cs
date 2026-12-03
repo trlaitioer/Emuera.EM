@@ -252,7 +252,7 @@ internal sealed partial class Process(EmueraConsole view)
 			}
 			else
 			{
-				noError = ReportDirectoryLoadResult(await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic));
+				noError = ReportErbLoadResult(await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic));
 			}
 
 			logWriter?.WriteLine($"Proc:Init:ERB:End {stopWatch.ElapsedMilliseconds}ms");
@@ -284,20 +284,38 @@ internal sealed partial class Process(EmueraConsole view)
 		await Preload.Load(Program.CsvRoot.FullName);
 		saveCurrentState(false);
 		state.SystemState = SystemStateCode.System_Reloaderb;
-		ReportDirectoryLoadResult(await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic));
+		ReportErbLoadResult(await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic));
 		console.ReadAnyKey();
 	}
 
-	public async Task ReloadPartialErb(List<string> paths)
+	public async Task<bool> ReloadPartialErb(List<string> paths)
 	{
-		saveCurrentState(false);
-		state.SystemState = SystemStateCode.System_Reloaderb;
 		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic, ErbPreloadMode.Refresh);
 		if (result.Failure is { } failure)
 		{
-			ExceptionDispatchInfo.Throw(failure);
+			if (result.StartedReadingScripts)
+			{
+				handleException(failure, null, true);
+			}
+			else
+			{
+				ReportErbLoadResult(result);
+			}
+			return false;
 		}
-		console.ReadAnyKey();
+
+		saveCurrentState(false);
+		try
+		{
+			state.SystemState = SystemStateCode.System_Reloaderb;
+			console.ReadAnyKey();
+			return true;
+		}
+		catch
+		{
+			loadPrevState();
+			throw;
+		}
 	}
 
 	private ErbLoader CreateErbLoader() => new(console, exm, this, ReportErbDiagnostics);
@@ -326,7 +344,7 @@ internal sealed partial class Process(EmueraConsole view)
 		}
 	}
 
-	private bool ReportDirectoryLoadResult(ErbLoadResult result)
+	private bool ReportErbLoadResult(ErbLoadResult result)
 	{
 		if (result.Failure is { } failure)
 		{

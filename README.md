@@ -48,7 +48,7 @@ dotnet build Emuera.sln -c Debug-NAudio -p:Platform=x64
 
 ## CI
 
-- [PR CI](.github/workflows/pr-ci.yaml) 针对目标分支为 `develop` 的 PR 运行。`lint` 使用 [`.python-version`](.python-version) 指定的 Python 版本，对已跟踪文件运行 Ruff lint 和格式检查、YAML 语法检查，以及文件编码检查。`pr-validate` 在 `ja-JP`、`zh-CN`、`en-US` 用户区域设置下分别运行 x64 的 NAudio 测试和 WMP 构建。
+- [PR CI](.github/workflows/pr-ci.yaml) 针对目标分支为 `develop` 的 PR 运行。`lint` 使用工作流中 `setup-uv` 指定的 Python 版本，对已跟踪文件运行 Ruff lint 和格式检查、YAML 语法检查，以及文件编码检查。`pr-validate` 在 `ja-JP`、`zh-CN`、`en-US` 用户区域设置下分别运行 x64 的 NAudio 测试和 WMP 构建。
   `csharp-format` 检查 `Emuera/` 中已跟踪的手写 C# 文件的空白格式。
 - [Build and Release](.github/workflows/dotnet-build.yaml) 在推送标签时触发，也可手动运行。在上述三种用户区域和 `zh-TW` 下的 NAudio 测试全部通过后，使用 MSBuild 生成 x64 的 WMP 和 NAudio 发布文件。在标签上运行时，构建前校验标签是否与从 `InformationalVersion` 派生的版本号一致，构建后将两个 ZIP 包及其 SHA-256 校验文件上传到 GitHub Release。
 

@@ -484,14 +484,17 @@ internal static class Config
 			option = SearchOption.AllDirectories;
 		}
 
-		string[] erbFiles = Directory.GetFiles(Program.ErbRoot.FullName, "*.ERB", option);
+		string erbRoot = Program.ErbRoot.FullName;
+		List<KeyValuePair<string, string>> erbFiles = FileEnumeration.Enumerate(erbRoot, erbRoot, "*.ERB",
+			new(SearchSubdirectory, SortByName: false, PrioritizeHashDirectories: true));
 		string[] csvFiles = Directory.GetFiles(Program.CsvRoot.FullName, "*.CSV", option);
-		long[] writetimes = new long[erbFiles.Length + csvFiles.Length];
-		for (int i = 0; i < erbFiles.Length; i++)
+		long[] writetimes = new long[erbFiles.Count + csvFiles.Length];
+		for (int i = 0; i < erbFiles.Count; i++)
 		{
-			if (Path.GetExtension(erbFiles[i]).Equals(".ERB", StringComparison.OrdinalIgnoreCase))
+			string path = erbFiles[i].Value;
+			if (Path.GetExtension(path).Equals(".ERB", StringComparison.OrdinalIgnoreCase))
 			{
-				writetimes[i] = File.GetLastWriteTime(erbFiles[i]).ToBinary();
+				writetimes[i] = File.GetLastWriteTime(path).ToBinary();
 			}
 		}
 
@@ -499,7 +502,7 @@ internal static class Config
 		{
 			if (Path.GetExtension(csvFiles[i]).Equals(".CSV", StringComparison.OrdinalIgnoreCase))
 			{
-				writetimes[i + erbFiles.Length] = File.GetLastWriteTime(csvFiles[i]).ToBinary();
+				writetimes[i + erbFiles.Count] = File.GetLastWriteTime(csvFiles[i]).ToBinary();
 			}
 		}
 

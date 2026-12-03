@@ -205,11 +205,64 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([broken], fromDirectory ? Program.ErbRoot.FullName : null);
 
 		Assert.False(result.Succeeded);
+		Assert.True(result.StartedReadingScripts);
 		var failure = Assert.IsType<CodeEE>(result.Failure);
 		Assert.Equal(trerror.UnexpectedContinuationEnd.Text, failure.Message);
 		Assert.Equal(new ScriptPosition("broken.erb", 2), failure.Position);
 		Assert.Equal(new ParserDiagnostic(trerror.Use2EqualToAssign.Text, new ScriptPosition("broken.erb", 1), 0),
 			Assert.Single(result.Diagnostics));
+	}
+
+	[Fact]
+	public async Task LoadErbList_WhenPreloadFails_ReturnsFailureAndKeepsExistingLabels()
+	{
+		GameRootScope.UseTempRoot("erb-list-preload-failure");
+		string original = WriteErb("original.erb", "@SYSTEM_TITLE", "RETURN 0");
+		string missing = Path.Combine(Program.ErbRoot.FullName, "missing.erb");
+		bool previousAnalysisMode = Program.AnalysisMode;
+		try
+		{
+			Program.AnalysisMode = false;
+			Assert.True(await ErbLoaderFixture.LoadErbFiles([original]));
+			LabelDictionary labels = GlobalStatic.LabelDictionary;
+			FunctionLabelLine? originalLabel = labels.GetNonEventLabel("SYSTEM_TITLE");
+			Assert.NotNull(originalLabel);
+
+			ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([original, missing]);
+
+			Assert.False(result.Succeeded);
+			Assert.Equal(missing, Assert.IsType<FileNotFoundException>(result.Failure).FileName);
+			Assert.False(result.StartedReadingScripts);
+			Assert.True(labels.Initialized);
+			Assert.Same(originalLabel, labels.GetNonEventLabel("SYSTEM_TITLE"));
+		}
+		finally
+		{
+			Program.AnalysisMode = previousAnalysisMode;
+		}
+	}
+
+	[Fact]
+	public async Task LoadErb_KeepsDeferredCallDiagnosticsInCallerOrder()
+	{
+		GameRootScope.UseTempRoot("erb-diagnostic-call-order");
+		string path = WriteErb("call-order.erb", "@EVENTFIRST", "CALL SYSTEM_TITLE, 1",
+			"@SYSTEM_TITLE", "CALL ISSUE10_MISSING");
+
+		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([path]);
+
+		Assert.Null(result.Failure);
+		Assert.Collection(result.Diagnostics,
+			diagnostic =>
+			{
+				Assert.Equal(ParserDiagnosticKind.Warning, diagnostic.Kind);
+				Assert.Equal(2, diagnostic.Position?.LineNo);
+			},
+			diagnostic =>
+			{
+				Assert.Equal(ParserDiagnosticKind.UndefinedFunction, diagnostic.Kind);
+				Assert.Equal(4, diagnostic.Position?.LineNo);
+			});
 	}
 
 	[Fact]
