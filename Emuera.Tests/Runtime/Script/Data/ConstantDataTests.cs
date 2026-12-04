@@ -1,12 +1,12 @@
 using MinorShift.Emuera.Runtime.Script.Data;
+using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
 
 namespace Emuera.Tests.Runtime.Script.Data;
 
 /// <summary>
-/// ConstantData 角色模板查询:No/csvNo 键查找、SP 角色收录、重复定义先到先得。
-/// 夹具为最小 chara*.csv,经 LoadData 走真实加载路径。
+/// 验证无控制台时的常量表加载，以及角色模板按 No 和 csvNo 查询的行为。
 /// </summary>
 public class ConstantDataTests
 {
@@ -25,12 +25,35 @@ public class ConstantDataTests
 				File.WriteAllText(Path.Combine(dir, file), content);
 			// 与游戏启动一致,先预读供 ConstantData 取行。
 			await Preload.Load(dir);
-			return new ConstantData(dir, null!, false);
+			return new ConstantData(dir, null, false);
 		}
 		finally
 		{
 			Directory.Delete(dir, true);
 		}
+	}
+
+	[Fact]
+	public async Task LoadWithoutConsole_MalformedFirstCsvLineStillLoadsLaterTables()
+	{
+		var constant = await LoadFromAsync(
+			("ABL.CSV", "}\r\n0,Ignored\r\n"),
+			("EXP.CSV", "0,Experience\r\n"));
+
+		Assert.Null(constant.GetCsvNameList(VariableCode.ABLNAME)[0]);
+		Assert.Equal("Experience", constant.GetCsvNameList(VariableCode.EXPNAME)[0]);
+	}
+
+	[Fact]
+	public async Task LoadWithoutConsole_MalformedFirstAliasLineKeepsCsvAndLoadsLaterTables()
+	{
+		var constant = await LoadFromAsync(
+			("ABL.CSV", "0,Ability\r\n"),
+			("ABL.als", "}\r\n"),
+			("EXP.CSV", "0,Experience\r\n"));
+
+		Assert.Equal("Ability", constant.GetCsvNameList(VariableCode.ABLNAME)[0]);
+		Assert.Equal("Experience", constant.GetCsvNameList(VariableCode.EXPNAME)[0]);
 	}
 
 	[Fact]

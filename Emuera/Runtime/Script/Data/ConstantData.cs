@@ -136,18 +136,19 @@ internal sealed class ConstantData
 	private readonly List<CharacterTemplate> CharacterTmplList;
 	private readonly Dictionary<long, CharacterTemplate> charaTmplByNo = [];
 	private readonly Dictionary<long, CharacterTemplate> charaTmplByCsvNo = [];
-	private EmueraConsole output = null!;
+	private readonly EmueraConsole? output;
 
-	public ConstantData(string csvDir, EmueraConsole console, bool disp)
+	public ConstantData(string csvDir, EmueraConsole? console, bool disp)
 	{
 		//this.gamebase = gamebase;
+		output = console;
 		setDefaultArrayLength();
 
 		CharacterTmplList = [];
 		useCompatiName = Config.Config.CompatiCALLNAME;
-		// Eager load: nameToIntDics/names/output are only ever filled by LoadData, and the keyword-dictionary
+		// Eager load: nameToIntDics/names are only ever filled by LoadData, and the keyword-dictionary
 		// contract relies on them being populated, so LoadData stays private and is called only from here.
-		LoadData(csvDir, console, disp);
+		LoadData(csvDir, disp);
 	}
 
 	private readonly bool useCompatiName;
@@ -283,14 +284,14 @@ internal sealed class ConstantData
 		using EraStreamReader eReader = new();
 		if (!eReader.Open(csvPath))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
 		ScriptPosition? position = null;
 		if (disp)
 		{
-			output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -312,7 +313,7 @@ internal sealed class ConstantData
 			}
 			else
 			{
-				output.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(trerror.UnexpectedError.Text);
 			}
 
 			return;
@@ -759,9 +760,8 @@ internal sealed class ConstantData
 	}
 
 
-	private void LoadData(string csvDir, EmueraConsole console, bool disp)
+	private void LoadData(string csvDir, bool disp)
 	{
-		output = console;
 		loadVariableSizeData(Path.Combine(csvDir, "VariableSize.CSV"), disp);
 		for (int i = 0; i < countNameCsv; i++)
 		{
@@ -1570,14 +1570,14 @@ internal sealed class ConstantData
 			using EraStreamReader eReader = new();
 			if (!eReader.Open(path))
 			{
-				output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+				output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
 				return;
 			}
 
 			ScriptPosition? position = null;
 			if (disp)
 			{
-				output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+				output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
 			}
 
 			try
@@ -1696,7 +1696,7 @@ internal sealed class ConstantData
 				}
 				else
 				{
-					output.PrintError(trerror.UnexpectedError.Text);
+					output?.PrintError(trerror.UnexpectedError.Text);
 				}
 
 				return;
@@ -1710,7 +1710,7 @@ internal sealed class ConstantData
 	{
 		if (!Preload.TryGetFileLines(csvPath, out string[]? lines))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, csvName));
+			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, csvName));
 			return;
 		}
 
@@ -1721,7 +1721,7 @@ internal sealed class ConstantData
 		ScriptPosition? position = null;
 		if (disp)
 		{
-			output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -1801,7 +1801,7 @@ internal sealed class ConstantData
 			}
 			else
 			{
-				output.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(trerror.UnexpectedError.Text);
 			}
 		}
 	}
@@ -2064,30 +2064,17 @@ internal sealed class ConstantData
 		HashSet<int> defined = [];
 		using EraStreamReader eReader = new();
 
-		#region EE_ERD
-
-		// if (!eReader.Open(csvPath))
-		// ERD機能と競合するっぽいので一旦保留
-		if (!eReader.Open(csvPath) && output != null)
-
-		#endregion
-
+		if (!eReader.Open(csvPath))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
 		ScriptPosition? position = null;
 
-		#region EE_ERD
-
-		// if (disp || Program.AnalysisMode)
-		if ((disp || Program.AnalysisMode) && output != null)
-
-		#endregion
-
+		if (disp || Program.AnalysisMode)
 		{
-			output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -2151,8 +2138,7 @@ internal sealed class ConstantData
 			}
 			else
 			{
-				// The field is assigned by LoadData, whose callers reach this point through it
-				output!.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(trerror.UnexpectedError.Text);
 			}
 
 			return;
@@ -2181,9 +2167,9 @@ internal sealed class ConstantData
 		Dictionary<string, int> target = aliases[targetIndex];
 		HashSet<int> defined = [];
 		using EraStreamReader eReader = new();
-		if (!eReader.Open(aliasPath) && output != null)
+		if (!eReader.Open(aliasPath))
 		{
-			output.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
@@ -2223,7 +2209,7 @@ internal sealed class ConstantData
 			}
 			else
 			{
-				output!.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(trerror.UnexpectedError.Text);
 			}
 		}
 		finally
