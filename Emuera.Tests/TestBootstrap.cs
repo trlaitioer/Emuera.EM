@@ -22,8 +22,7 @@ internal static class TestBootstrap
 	{
 		if (initialized)
 			return;
-		// csv fixture 用空目录:各 loader 对缺失文件直接 early-return,
-		// 规避 ConstantData.LoadData 向 null console 输出的"文件存在但打不开"路径
+		// 使用空 CSV 目录，让解析器用例从默认常量数据开始。
 		var csvDir = Path.Combine(Path.GetTempPath(), "emuera-tests", "csv-empty");
 		Directory.CreateDirectory(csvDir);
 
@@ -44,7 +43,7 @@ internal static class TestBootstrap
 		gamebase.LoadGameBaseCsv(Path.Combine(csvDir, "GAMEBASE.CSV"));
 		GlobalStatic.GameBaseData = gamebase;
 
-		var constant = new ConstantData(csvDir, null!, false);
+		var constant = new ConstantData(csvDir, null, false);
 		GlobalStatic.ConstantData = constant;
 
 		var vEvaluator = new VariableEvaluator(gamebase, constant);
