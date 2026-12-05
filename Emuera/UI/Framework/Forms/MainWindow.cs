@@ -313,46 +313,12 @@ internal sealed partial class MainWindow : Form
 				break;
 			case Keys.O when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
 			case Keys.Insert when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
-			{
-				bool doit = console != null;
-				if (console is { IsInProcess: true })
+				if (TryStartScriptFileReload())
 				{
-					MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
-					doit = false;
-				}
-
-				if (doit)
-				{
-					result = openFileDialog.ShowDialog();
-					List<string> filepath = [];
-					if (result == DialogResult.OK)
-					{
-						foreach (string fname in openFileDialog.FileNames)
-						{
-							if (!File.Exists(fname))
-							{
-								MessageBox.Show(TrMessageBox.FileNotFound.Text);
-								doit = false;
-							}
-							else if (!Path.GetExtension(fname).Equals(".ERB", StringComparison.CurrentCultureIgnoreCase))
-							{
-								MessageBox.Show(TrMessageBox.IsNotErb.Text, TrMessageBox.FileFormatError.Text); //
-								doit = false;
-							}
-
-							filepath.Add(fname);
-						}
-
-						if (doit)
-						{
-							console!.ReloadPartialErb(filepath);
-							return true;
-						}
-					}
+					return true;
 				}
 
 				break;
-			}
 			case Keys.T when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
 			case Keys.Insert when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
 			{
@@ -1436,41 +1402,60 @@ internal sealed partial class MainWindow : Form
 		}
 	}
 
-	private async void ファイルを読み直すFToolStripMenuItem_Click(object sender, EventArgs e)
+	private void ファイルを読み直すFToolStripMenuItem_Click(object sender, EventArgs e)
 	{
-		if (console == null)
+		TryStartScriptFileReload();
+	}
+
+	private bool TryStartScriptFileReload()
+	{
+		if (console is not { } activeConsole)
 		{
-			return;
+			return false;
 		}
 
-		if (console.IsInProcess)
+		if (activeConsole.IsInProcess)
 		{
 			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
-			return;
+			return false;
 		}
 
-		DialogResult result = openFileDialog.ShowDialog();
-		List<string> filepath = [];
-		if (result == DialogResult.OK)
+		if (openFileDialog.ShowDialog() != DialogResult.OK)
 		{
-			foreach (string fname in openFileDialog.FileNames)
+			return false;
+		}
+
+		List<string> paths = [];
+		foreach (string path in openFileDialog.FileNames)
+		{
+			if (!File.Exists(path))
 			{
-				if (!File.Exists(fname))
-				{
-					MessageBox.Show(TrMessageBox.FileNotFound.Text, TrMessageBox.FileNotFound.Text);
-					return;
-				}
-
-				if (!Path.GetExtension(fname).Equals(".ERB", StringComparison.OrdinalIgnoreCase))
-				{
-					MessageBox.Show(TrMessageBox.IsNotErb.Text, TrMessageBox.FileFormatError.Text);
-					return;
-				}
-
-				filepath.Add(fname);
+				MessageBox.Show(TrMessageBox.FileNotFound.Text, TrMessageBox.FileNotFound.Text);
+				return false;
 			}
 
-			await console.ReloadPartialErb(filepath);
+			if (!Path.GetExtension(path).Equals(".ERB", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show(TrMessageBox.IsNotErb.Text, TrMessageBox.FileFormatError.Text);
+				return false;
+			}
+
+			paths.Add(path);
+		}
+
+		_ = ReloadScriptFilesAsync(activeConsole, paths);
+		return true;
+	}
+
+	private async Task ReloadScriptFilesAsync(EmueraConsole activeConsole, List<string> paths)
+	{
+		try
+		{
+			await activeConsole.ReloadPartialErb(paths);
+		}
+		catch (Exception ex)
+		{
+			MessageBox.Show(this, ex.Message, TrMessageBox.ReloadErb.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
 		}
 	}
 
