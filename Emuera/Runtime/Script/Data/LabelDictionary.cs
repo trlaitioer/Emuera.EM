@@ -1,4 +1,5 @@
 using System;
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,18 @@ namespace MinorShift.Emuera.Runtime.Script.Data;
 /// </summary>
 internal sealed class LabelDictionary
 {
+	public LabelDictionary(ScriptParseOptions? parseOptions = null)
+	{
+		ParseOptions = parseOptions ?? Config.Config.ParseOptions;
+		StringComparer comparer = ParseOptions.NameComparer;
+		labelAtDic = new(comparer);
+		labelDollarList = new(comparer);
+		eventLabelDic = new(comparer);
+		noneventLabelDic = new(comparer);
+	}
+
+	public ScriptParseOptions ParseOptions { get; }
+
 	#region EM_私家版_辞書獲得
 
 	public string[] NoneventKeys => [.. noneventLabelDic.Keys];
@@ -20,10 +33,10 @@ internal sealed class LabelDictionary
 	/// <summary>
 	/// 本体。全てのFunctionLabelLineを記録
 	/// </summary>
-	private readonly Dictionary<string, List<FunctionLabelLine>> labelAtDic = new(Config.Config.StrComper);
+	private readonly Dictionary<string, List<FunctionLabelLine>> labelAtDic;
 
 	private readonly List<FunctionLabelLine> invalidList = [];
-	private readonly Dictionary<string, Dictionary<FunctionLabelLine, GotoLabelLine>> labelDollarList = new(Config.Config.StrComper);
+	private readonly Dictionary<string, Dictionary<FunctionLabelLine, GotoLabelLine>> labelDollarList;
 
 	private readonly HashSet<string> loadedFileSet = [];
 	private int currentFileCount;
@@ -56,8 +69,8 @@ internal sealed class LabelDictionary
 	}
 
 
-	private readonly Dictionary<string, List<FunctionLabelLine>[]> eventLabelDic = new(Config.Config.StrComper);
-	private readonly Dictionary<string, FunctionLabelLine> noneventLabelDic = new(Config.Config.StrComper);
+	private readonly Dictionary<string, List<FunctionLabelLine>[]> eventLabelDic;
+	private readonly Dictionary<string, FunctionLabelLine> noneventLabelDic;
 
 	public void SortLabels()
 	{

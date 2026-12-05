@@ -394,7 +394,7 @@ internal sealed class ErbLoader(
 			return;
 		}
 
-		using EraStreamReader eReader = new(Config.Config.UseRenameFile ? parentProcess.RenameReplacements : null);
+		using EraStreamReader eReader = new(Config.Config.UseRenameFile ? parentProcess.RenameReplacements : null, labelDic.ParseOptions);
 		eReader.OpenLines(filename, lines);
 
 		PPState ppstate = new();

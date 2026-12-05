@@ -48,7 +48,7 @@ public class PluginManager
 	/// instruction outside -Debug.</exception>
 	public void ExecuteLine(string line)
 	{
-		InstructionLine func = MemoryLineEntry.Build(LogicalLineParser.ParseLine(line));
+		InstructionLine func = MemoryLineEntry.Build(LogicalLineParser.ParseLine(line, expressionMediator?.ParseOptions));
 
 		process.DoDebugNormalFunction(func, false);
 	}

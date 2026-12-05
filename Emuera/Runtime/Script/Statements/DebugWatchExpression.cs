@@ -30,7 +30,7 @@ internal static class DebugWatchExpression
 
 		try
 		{
-			CharStream st = new(expression);
+			CharStream st = new(expression, em.ParseOptions);
 			WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.None);
 			AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 			if (term == null)

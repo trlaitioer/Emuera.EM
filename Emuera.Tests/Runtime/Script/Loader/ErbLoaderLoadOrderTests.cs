@@ -1,8 +1,11 @@
 using MinorShift.Emuera;
+using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Loader;
+using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements;
+using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
@@ -23,6 +26,77 @@ public class ErbLoaderLoadOrderTests : IDisposable
 	}
 
 	public void Dispose() => GlobalStatic.LabelDictionary = previousLabels;
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadErbAndErh_UseSessionOptionsForNames(bool ignoreCase)
+	{
+		GameRootScope.UseTempRoot("script-parse-options");
+		string header = WriteErb("names.erh", "\u3000#DEFINE CASE_MACRO 42");
+		string script = WriteErb("names.erb", "@CASE_TARGET", "\u3000#FUNCTION", "RETURNF 1");
+		await Preload.Load(header);
+
+		var options = new ScriptParseOptions(ignoreCase, AllowFullWidthSpace: true, IgnoreTripleSymbol: false);
+		var labels = new LabelDictionary(options);
+		var previousIdentifiers = GlobalStatic.IdentifierDictionary;
+		bool previousAnalysisMode = Program.AnalysisMode;
+		using var data = new VariableData(GlobalStatic.GameBaseData, GlobalStatic.ConstantData, options);
+		var identifiers = new IdentifierDictionary(data);
+		GlobalStatic.LabelDictionary = labels;
+		GlobalStatic.IdentifierDictionary = identifiers;
+		try
+		{
+			Program.AnalysisMode = false;
+			var headerLoader = new ErhLoader(null, identifiers, GlobalStatic.Process);
+			Assert.True(headerLoader.LoadHeaderFiles(Program.ErbRoot.FullName, displayReport: false));
+			Assert.True(await ErbLoaderFixture.LoadErbFiles([script]));
+
+			var macro = Assert.IsType<DefineMacro>(identifiers.GetMacro("CASE_MACRO"));
+			Assert.Same(ignoreCase ? macro : null, identifiers.GetMacro("case_macro"));
+
+			var label = Assert.IsType<FunctionLabelLine>(labels.GetNonEventLabel("CASE_TARGET"));
+			Assert.Same(ignoreCase ? label : null, labels.GetNonEventLabel("case_target"));
+			var method = Assert.IsType<UserDefinedMethodTerm>(identifiers.GetFunctionMethod(labels, "CASE_TARGET", [], userDefinedOnly: true));
+			Assert.Same(label, method.Call.TopLabel);
+			var lowerMethod = identifiers.GetFunctionMethod(labels, "case_target", [], userDefinedOnly: true);
+			if (ignoreCase)
+			{
+				Assert.Same(label, Assert.IsType<UserDefinedMethodTerm>(lowerMethod).Call.TopLabel);
+			}
+			else
+			{
+				Assert.Null(lowerMethod);
+			}
+
+			var instruction = identifiers.GetFunctionIdentifier("PRINTL");
+			Assert.Equal(FunctionCode.PRINTL, instruction?.Code);
+			Assert.Same(ignoreCase ? instruction : null, identifiers.GetFunctionIdentifier("printl"));
+
+			var builtin = Assert.IsType<FunctionMethodTerm>(ParseBuiltin("ABS(-2)"));
+			Assert.Equal(2L, builtin.GetIntValue(GlobalStatic.EMediator));
+			if (ignoreCase)
+			{
+				var lowerBuiltin = Assert.IsType<FunctionMethodTerm>(ParseBuiltin("abs(-3)"));
+				Assert.Equal(3L, lowerBuiltin.GetIntValue(GlobalStatic.EMediator));
+			}
+			else
+			{
+				Assert.Throws<IdentifierNotFoundCodeEE>(() => ParseBuiltin("abs(-3)"));
+			}
+		}
+		finally
+		{
+			Program.AnalysisMode = previousAnalysisMode;
+			GlobalStatic.IdentifierDictionary = previousIdentifiers;
+		}
+
+		AExpression? ParseBuiltin(string expression)
+		{
+			var tokens = LexicalAnalyzer.Analyse(new CharStream(expression, options), LexEndWith.EoL, LexAnalyzeFlag.None);
+			return ExpressionParser.ReduceExpressionTerm(tokens, TermEndWith.EoL);
+		}
+	}
 
 	[Theory]
 	[InlineData(true)]

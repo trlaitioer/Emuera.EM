@@ -197,7 +197,8 @@ internal sealed partial class Process(EmueraConsole view)
 			TrainName = constant.GetCsvNameList(VariableCode.TRAINNAME);
 			logWriter?.WriteLine($"Proc:Init:EtcCSV:End {stopWatch.ElapsedMilliseconds}ms");
 
-			vEvaluator = new VariableEvaluator(gamebase, constant);
+			ScriptParseOptions parseOptions = Config.ParseOptions;
+			vEvaluator = new VariableEvaluator(gamebase, constant, parseOptions);
 			GlobalStatic.VEvaluator = vEvaluator;
 
 			idDic = new IdentifierDictionary(vEvaluator.VariableData);
@@ -210,7 +211,7 @@ internal sealed partial class Process(EmueraConsole view)
 
 			logWriter?.WriteLine($"Proc:Init:ERH:Start {stopWatch.ElapsedMilliseconds}ms");
 
-			labelDic = new LabelDictionary();
+			labelDic = new LabelDictionary(parseOptions);
 			GlobalStatic.LabelDictionary = labelDic;
 			ErhLoader hLoader = new(console, idDic, this);
 

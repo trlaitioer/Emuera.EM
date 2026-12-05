@@ -215,9 +215,11 @@ internal sealed class InvalidLabelLine : FunctionLabelLine
 internal class FunctionLabelLine : LogicalLine, IComparable<FunctionLabelLine>
 {
 	protected FunctionLabelLine()
-	{ }
+	{
+		privateVar = new(Config.Config.ParseOptions.NameComparer);
+	}
 
-	public FunctionLabelLine(ScriptPosition? thePosition, string labelname, WordCollection wc)
+	public FunctionLabelLine(ScriptPosition? thePosition, string labelname, WordCollection? wc)
 	{
 		scriptPosition = thePosition;
 		LabelName = labelname;
@@ -232,6 +234,7 @@ internal class FunctionLabelLine : LogicalLine, IComparable<FunctionLabelLine>
 		IsMethod = false;
 		MethodType = typeof(void);
 		this.wc = wc;
+		privateVar = new((wc?.ParseOptions ?? Config.Config.ParseOptions).NameComparer);
 
 		//ArgOptional = true;
 		//ArgAutoConvert = true;
@@ -301,7 +304,7 @@ internal class FunctionLabelLine : LogicalLine, IComparable<FunctionLabelLine>
 
 	#region private変数
 
-	private readonly Dictionary<string, UserDefinedVariableToken> privateVar = new(Config.Config.StrComper);
+	private readonly Dictionary<string, UserDefinedVariableToken> privateVar;
 
 	internal bool AddPrivateVariable(UserDefinedVariableData data)
 	{

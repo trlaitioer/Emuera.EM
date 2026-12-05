@@ -13,7 +13,7 @@ using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
 
-internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic, Process parentProcess)
+internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDic, Process parentProcess)
 {
 	private bool noError = true;
 	private Queue<DimLineWC> dimlines = null!;
@@ -46,7 +46,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 			{
 				if (displayReport)
 				{
-					output.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
+					output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
 				}
 
 				noLoadError = loadHeaderFile(file, filename);
@@ -91,7 +91,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 			throw new CodeEE(string.Format(trerror.FailedOpenFile.Text, filename));
 		}
 
-		using EraStreamReader eReader = new(parentProcess.RenameReplacements);
+		using EraStreamReader eReader = new(parentProcess.RenameReplacements, idDic.ParseOptions);
 		eReader.OpenLines(filename, lines);
 
 		try
@@ -121,15 +121,15 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 				LexicalAnalyzer.SkipWhiteSpace(st);
 				switch (sharpID)
 				{
-					case var _ when sharpID.Equals("DEFINE", Config.Config.StringComparison):
+					case var _ when sharpID.Equals("DEFINE", idDic.ParseOptions.NameComparison):
 						analyzeSharpDefine(st, position);
 						break;
-					case var _ when sharpID.Equals("FUNCTION", Config.Config.StringComparison) ||
-									sharpID.Equals("FUNCTIONS", Config.Config.StringComparison):
+					case var _ when sharpID.Equals("FUNCTION", idDic.ParseOptions.NameComparison) ||
+									sharpID.Equals("FUNCTIONS", idDic.ParseOptions.NameComparison):
 						analyzeSharpFunction(st, position, sharpID is "FUNCTIONS");
 						break;
-					case var _ when sharpID.Equals("DIM", Config.Config.StringComparison) ||
-									sharpID.Equals("DIMS", Config.Config.StringComparison):
+					case var _ when sharpID.Equals("DIM", idDic.ParseOptions.NameComparison) ||
+									sharpID.Equals("DIMS", idDic.ParseOptions.NameComparison):
 					//1822 #DIMは保留しておいて後でまとめてやる
 					{
 						WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
@@ -198,7 +198,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 		{
 			//throw new CodeEE("置換先の式がありません", position);
 			//1808a3 空マクロの許可
-			DefineMacro nullmac = new(srcID, new WordCollection(), 0);
+			DefineMacro nullmac = new(srcID, new WordCollection(wc.ParseOptions), 0);
 			idDic.AddMacro(nullmac);
 			return;
 		}
@@ -255,7 +255,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 			throw new CodeEE(trerror.MissingSubstitution.Text, position);
 		}
 
-		WordCollection destWc = new();
+		WordCollection destWc = new(wc.ParseOptions);
 		while (!wc.EOL)
 		{
 			destWc.Add(wc.Current);
@@ -274,7 +274,7 @@ internal sealed class ErhLoader(EmueraConsole output, IdentifierDictionary idDic
 
 				for (int i = 0; i < argID.Count; i++)
 				{
-					if (string.Equals(word.Code, argID[i], Config.Config.StringComparison))
+					if (string.Equals(word.Code, argID[i], idDic.ParseOptions.NameComparison))
 					{
 						destWc.Remove();
 						destWc.Insert(new MacroWord(i));

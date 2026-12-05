@@ -1,5 +1,7 @@
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Parser;
+using MinorShift.Emuera.Runtime.Script.Statements;
+using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using System.Reflection;
@@ -176,19 +178,19 @@ public class LexicalAnalyzerTests : IDisposable
 	[InlineData(true)]
 	public void FullWidthSpace_WhenDisabled_ReportsConfigName(bool withConfigNames)
 	{
-		var configNames = typeof(Config).GetField("nameDic", BindingFlags.NonPublic | BindingFlags.Static)!;
-		var allowFullSpace = typeof(Config).GetProperty(nameof(Config.SystemAllowFullSpace))!;
+		var configNames = typeof(Config).GetField("nameDic", BindingFlags.NonPublic | BindingFlags.Static)
+			?? throw new InvalidOperationException("找不到 Config.nameDic 字段。");
 		var previousNames = configNames.GetValue(null);
-		var previousAllowFullSpace = Config.SystemAllowFullSpace;
 		var item = ConfigData.Instance.GetRequiredConfigItem(ConfigCode.SystemAllowFullSpace);
 		string expectedName = withConfigNames ? $"{item.Text}/{item.EngText}" : nameof(ConfigCode.SystemAllowFullSpace);
+		var options = new ScriptParseOptions(IgnoreCase: true, AllowFullWidthSpace: false, IgnoreTripleSymbol: false);
 		try
 		{
-			// 只设置诊断所需的两项，避免重置进程的其他配置。
+			// 仅替换配置名映射，将全角空格选项传给词法器。
 			configNames.SetValue(null, withConfigNames ? ConfigData.Instance.GetConfigNameDic() : null);
-			allowFullSpace.SetValue(null, false);
 
-			var error = Assert.Throws<CodeEE>(() => Analyse("1\u30002"));
+			var stream = new CharStream("1\u30002", options);
+			var error = Assert.Throws<CodeEE>(() => LexicalAnalyzer.Analyse(stream, LexEndWith.EoL, LexAnalyzeFlag.None));
 			Assert.Equal(string.Format(Lang.Error.UnexpectedFullWidthSpace.Text, expectedName), error.Message);
 			Assert.Equal(expectedName, Config.GetConfigName(ConfigCode.SystemAllowFullSpace));
 			Assert.Equal(nameof(ConfigCode.DebugShowWindow), Config.GetConfigName(ConfigCode.DebugShowWindow));
@@ -196,7 +198,54 @@ public class LexicalAnalyzerTests : IDisposable
 		finally
 		{
 			configNames.SetValue(null, previousNames);
-			allowFullSpace.SetValue(null, previousAllowFullSpace);
+		}
+	}
+
+	[Theory]
+	[InlineData(false, false, false)]
+	[InlineData(false, false, true)]
+	[InlineData(false, true, false)]
+	[InlineData(false, true, true)]
+	[InlineData(true, false, false)]
+	[InlineData(true, false, true)]
+	[InlineData(true, true, false)]
+	[InlineData(true, true, true)]
+	public void ParseOptions_ControlWhitespaceTripleSymbolsAndCaseKeywords(bool ignoreCase, bool allowFullWidthSpace, bool ignoreTripleSymbol)
+	{
+		TestBootstrap.Initialize();
+		var options = new ScriptParseOptions(ignoreCase, allowFullWidthSpace, ignoreTripleSymbol);
+		var spaced = new CharStream("1\u3000+2", options);
+		if (allowFullWidthSpace)
+		{
+			var tokens = LexicalAnalyzer.Analyse(spaced, LexEndWith.EoL, LexAnalyzeFlag.None);
+			Assert.Equal(3, tokens.Collection.Count);
+			Assert.Equal(2L, Assert.IsType<LiteralIntegerWord>(tokens.Collection.Last!.Value).Int);
+		}
+		else
+		{
+			Assert.Throws<CodeEE>(() => LexicalAnalyzer.Analyse(spaced, LexEndWith.EoL, LexAnalyzeFlag.None));
+		}
+
+		var formatted = LexicalAnalyzer.AnalyseFormattedString(new CharStream("A+++B", options), FormStrEndWith.EoL, false);
+		if (ignoreTripleSymbol)
+		{
+			Assert.Equal("A+++B", Assert.Single(formatted.Strs));
+			Assert.Empty(formatted.SubWords);
+		}
+		else
+		{
+			Assert.Equal(["A", "B"], formatted.Strs);
+			Assert.Equal('+', Assert.IsType<TripleSymbolSubWord>(Assert.Single(formatted.SubWords)).Code);
+		}
+
+		var range = LexicalAnalyzer.Analyse(new CharStream("1 to 2", options), LexEndWith.EoL, LexAnalyzeFlag.None);
+		if (ignoreCase)
+		{
+			Assert.Equal(CaseExpressionType.To, Assert.Single(ExpressionParser.ReduceCaseExpressions(range)).CaseType);
+		}
+		else
+		{
+			Assert.Throws<CodeEE>(() => ExpressionParser.ReduceCaseExpressions(range));
 		}
 	}
 

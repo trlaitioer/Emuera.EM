@@ -916,7 +916,7 @@ internal static class LexicalAnalyzer
 					st.ShiftNext();
 					continue;
 				case '　':
-					if (!Config.Config.SystemAllowFullSpace)
+					if (!st.ParseOptions.AllowFullWidthSpace)
 					{
 						return count;
 					}
@@ -975,7 +975,7 @@ internal static class LexicalAnalyzer
 	[MethodImpl(MethodImplOptions.AggressiveOptimization)]
 	public static WordCollection Analyse(CharStream st, LexEndWith endWith, LexAnalyzeFlag flag)
 	{
-		WordCollection ret = new();
+		WordCollection ret = new(st.ParseOptions);
 		int nestBracketS = 0;
 		//int nestBracketM = 0;
 		int nestBracketL = 0;
@@ -995,7 +995,7 @@ internal static class LexicalAnalyzer
 						st.ShiftNext();
 						continue;
 					case '　':
-						if (!Config.Config.SystemAllowFullSpace)
+						if (!st.ParseOptions.AllowFullWidthSpace)
 						{
 							throw new CodeEE(string.Format(trerror.UnexpectedFullWidthSpace.Text,
 								Config.Config.GetConfigName(ConfigCode.SystemAllowFullSpace)));
@@ -1317,7 +1317,7 @@ internal static class LexicalAnalyzer
 		for (int i = 0; i < macro.ArgCount; i++)
 		{
 			int macroNestBracketS = 0;
-			args[i] = new WordCollection();
+			args[i] = new WordCollection(wc.ParseOptions);
 			while (true)
 			{
 				wc.ShiftNext();
@@ -1488,7 +1488,7 @@ internal static class LexicalAnalyzer
 				case '=':
 				case '/':
 				case '$':
-					if (!Config.Config.SystemIgnoreTripleSymbol && st.TripleSymbol())
+					if (!st.ParseOptions.IgnoreTripleSymbol && st.TripleSymbol())
 					{
 						strs.Add(buffer.ToString());
 						buffer.Remove(0, buffer.Length);

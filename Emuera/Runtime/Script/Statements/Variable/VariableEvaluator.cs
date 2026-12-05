@@ -1,5 +1,6 @@
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.GameView;
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Config.JSON;
 using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
@@ -30,11 +31,11 @@ internal sealed class VariableEvaluator : IDisposable
 	public VariableData VariableData => varData;
 	internal ConstantData Constant => constant;
 
-	public VariableEvaluator(GameBase gamebase, ConstantData constant)
+	public VariableEvaluator(GameBase gamebase, ConstantData constant, ScriptParseOptions? parseOptions = null)
 	{
 		this.gamebase = gamebase;
 		this.constant = constant;
-		varData = new VariableData(gamebase, constant);
+		varData = new VariableData(gamebase, constant, parseOptions);
 		GlobalStatic.VariableData = varData;
 	}
 

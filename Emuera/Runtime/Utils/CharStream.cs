@@ -1,3 +1,4 @@
+using MinorShift.Emuera.Runtime.Config;
 using System;
 using System.IO;
 
@@ -8,8 +9,9 @@ namespace MinorShift.Emuera.Runtime.Utils;
 /// </summary>
 internal sealed class CharStream
 {
-	public CharStream(string s)
+	public CharStream(string s, ScriptParseOptions? parseOptions = null)
 	{
+		ParseOptions = parseOptions ?? Config.Config.ParseOptions;
 		source = s;
 		if (source == null)
 		{
@@ -22,6 +24,7 @@ internal sealed class CharStream
 	private string source;
 	public const char EndOfString = '\0';
 	private int pointer;
+	public ScriptParseOptions ParseOptions { get; }
 	public string RowString => source;
 
 	public int CurrentPosition

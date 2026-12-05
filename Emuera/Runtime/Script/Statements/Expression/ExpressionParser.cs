@@ -415,7 +415,7 @@ internal static class ExpressionParser
 	{
 		CaseExpression ret = new();
 		IdentifierWord? id = wc.Current as IdentifierWord;
-		if (id != null && id.Code.Equals("IS", Config.Config.StringComparison))
+		if (id != null && id.Code.Equals("IS", wc.ParseOptions.NameComparison))
 		{
 			wc.ShiftNext();
 			ret.CaseType = CaseExpressionType.Is;
@@ -449,7 +449,7 @@ internal static class ExpressionParser
 		}
 
 		id = wc.Current as IdentifierWord;
-		if (id != null && id.Code.Equals("TO", Config.Config.StringComparison))
+		if (id != null && id.Code.Equals("TO", wc.ParseOptions.NameComparison))
 		{
 			ret.CaseType = CaseExpressionType.To;
 			wc.ShiftNext();
@@ -460,7 +460,7 @@ internal static class ExpressionParser
 			}
 
 			id = wc.Current as IdentifierWord;
-			if (id != null && id.Code.Equals("TO", Config.Config.StringComparison))
+			if (id != null && id.Code.Equals("TO", wc.ParseOptions.NameComparison))
 			{
 				throw new CodeEE(trerror.DuplicateTo.Text);
 			}
@@ -526,7 +526,7 @@ internal static class ExpressionParser
 				case 'A': //IdentifierWT
 				{
 					string idStr = (token as IdentifierWord)!.Code;
-					if (idStr.Equals("TO", Config.Config.StringComparison))
+					if (idStr.Equals("TO", wc.ParseOptions.NameComparison))
 					{
 						if (allowKeywordTo)
 						{
@@ -537,7 +537,7 @@ internal static class ExpressionParser
 							throw new CodeEE(trerror.InvalidTo.Text);
 						}
 					}
-					else if (idStr.Equals("IS", Config.Config.StringComparison))
+					else if (idStr.Equals("IS", wc.ParseOptions.NameComparison))
 					{
 						throw new CodeEE(trerror.InvalidIs.Text);
 					}

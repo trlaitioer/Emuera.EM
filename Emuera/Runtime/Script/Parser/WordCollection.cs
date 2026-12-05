@@ -1,3 +1,4 @@
+using MinorShift.Emuera.Runtime.Config;
 using System.Collections.Generic;
 
 namespace MinorShift.Emuera.Runtime.Script.Parser;
@@ -8,13 +9,15 @@ namespace MinorShift.Emuera.Runtime.Script.Parser;
 /// </summary>
 internal sealed class WordCollection
 {
-	public WordCollection()
+	public WordCollection(ScriptParseOptions? parseOptions = null)
 	{
+		ParseOptions = parseOptions ?? Config.Config.ParseOptions;
 		Collection = new LinkedList<Word>();
 		Pointer = Collection.First;
 	}
 
 	public readonly LinkedList<Word> Collection;
+	public ScriptParseOptions ParseOptions { get; }
 	public LinkedListNode<Word>? Pointer;
 	private int index;
 	private static readonly Word nullToken = new NullWord();
@@ -165,7 +168,7 @@ internal sealed class WordCollection
 
 	public WordCollection Clone()
 	{
-		WordCollection ret = new();
+		WordCollection ret = new(ParseOptions);
 		ret.Add(this);
 		return ret;
 	}

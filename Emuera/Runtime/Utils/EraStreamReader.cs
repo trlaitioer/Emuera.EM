@@ -12,13 +12,15 @@ namespace MinorShift.Emuera.Sub;
 
 internal sealed partial class EraStreamReader : IDisposable
 {
-	public EraStreamReader(IReadOnlyDictionary<string, string>? replacements = null)
+	public EraStreamReader(IReadOnlyDictionary<string, string>? replacements = null, ScriptParseOptions? parseOptions = null)
 	{
 		this.replacements = replacements;
+		this.parseOptions = parseOptions ?? Config.ParseOptions;
 	}
 
 	private string filename = null!;
 	private readonly IReadOnlyDictionary<string, string>? replacements;
+	private readonly ScriptParseOptions parseOptions;
 	private int curNo;
 	private int nextNo = 1;
 	private string[] _fileLines = null!;
@@ -69,7 +71,7 @@ internal sealed partial class EraStreamReader : IDisposable
 	private static partial Regex regexRenameIdentifer();
 
 	/// <summary>
-	/// 次の有効な行を読む。LexicalAnalyzer経由でConfigを参照するのでConfig完成までつかわないこと。
+	/// 次の有効な行を読む。
 	/// </summary>
 	public CharStream? ReadEnabledLine(bool disabled = false)
 	{
@@ -105,7 +107,7 @@ internal sealed partial class EraStreamReader : IDisposable
 				}
 			}
 
-			st = new CharStream(line);
+			st = new CharStream(line, parseOptions);
 			LexicalAnalyzer.SkipWhiteSpace(st);
 			if (st.EOS)
 			{
@@ -187,7 +189,7 @@ internal sealed partial class EraStreamReader : IDisposable
 			b.Append(Config.ReplaceContinuationBR.Replace("\"", ""));
 		}
 
-		st = new CharStream(b.ToString());
+		st = new CharStream(b.ToString(), parseOptions);
 		LexicalAnalyzer.SkipWhiteSpace(st);
 		return st;
 	}

@@ -206,11 +206,11 @@ internal sealed class StrForm
 						throw new CodeEE(trerror.NotSpecifiedLR.Text);
 					}
 
-					if (string.Equals(id.Code, "LEFT", Config.Config.StringComparison)) //標準RIGHT
+					if (string.Equals(id.Code, "LEFT", wc.ParseOptions.NameComparison)) //標準RIGHT
 					{
 						third = new SingleLongTerm(1);
 					}
-					else if (!string.Equals(id.Code, "RIGHT", Config.Config.StringComparison))
+					else if (!string.Equals(id.Code, "RIGHT", wc.ParseOptions.NameComparison))
 					{
 						throw new CodeEE(trerror.OtherThanLR.Text);
 					}

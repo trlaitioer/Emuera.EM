@@ -949,10 +949,10 @@ internal static partial class ArgumentParser
 				return new SpSortcharaArgument(varTerm, order);
 			}
 
-			if (wc.Current is IdentifierWord id && (id.Code.Equals("FORWARD", Config.StringComparison)
-													|| id.Code.Equals("BACK", Config.StringComparison)))
+			if (wc.Current is IdentifierWord id && (id.Code.Equals("FORWARD", wc.ParseOptions.NameComparison)
+													|| id.Code.Equals("BACK", wc.ParseOptions.NameComparison)))
 			{
-				if (id.Code.Equals("BACK", Config.StringComparison))
+				if (id.Code.Equals("BACK", wc.ParseOptions.NameComparison))
 				{
 					order = SortOrder.DESENDING;
 				}
@@ -987,10 +987,10 @@ internal static partial class ArgumentParser
 				wc.ShiftNext();
 				if (!wc.EOL)
 				{
-					if (wc.Current is IdentifierWord nextId && (nextId.Code.Equals("FORWARD", Config.StringComparison)
-																|| nextId.Code.Equals("BACK", Config.StringComparison)))
+					if (wc.Current is IdentifierWord nextId && (nextId.Code.Equals("FORWARD", wc.ParseOptions.NameComparison)
+																|| nextId.Code.Equals("BACK", wc.ParseOptions.NameComparison)))
 					{
-						if (nextId.Code.Equals("BACK", Config.StringComparison))
+						if (nextId.Code.Equals("BACK", wc.ParseOptions.NameComparison))
 						{
 							order = SortOrder.DESENDING;
 						}
@@ -1055,9 +1055,9 @@ internal static partial class ArgumentParser
 			wc.ShiftNext();
 			IdentifierWord? id = wc.Current as IdentifierWord;
 
-			if (id != null && (id.Code.Equals("FORWARD", Config.StringComparison) || id.Code.Equals("BACK", Config.StringComparison)))
+			if (id != null && (id.Code.Equals("FORWARD", wc.ParseOptions.NameComparison) || id.Code.Equals("BACK", wc.ParseOptions.NameComparison)))
 			{
-				if (id.Code.Equals("BACK", Config.StringComparison))
+				if (id.Code.Equals("BACK", wc.ParseOptions.NameComparison))
 				{
 					order = SortOrder.DESENDING;
 				}
@@ -1380,7 +1380,7 @@ internal static partial class ArgumentParser
 			CharStream st = line.PopArgumentPrimitive();
 			if (st == null)
 			{
-				st = new CharStream("");
+				st = new CharStream("", exm.ParseOptions);
 			}
 
 			OperatorCode op = line.AssignOperator;

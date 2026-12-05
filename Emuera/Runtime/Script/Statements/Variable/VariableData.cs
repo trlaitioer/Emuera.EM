@@ -65,6 +65,7 @@ internal sealed partial class VariableData : IDisposable
 	public List<CharacterData> CharacterList => characterList;
 	private readonly ConstantData constant;
 	internal GameBase GameBase { get; }
+	internal ScriptParseOptions ParseOptions { get; }
 
 	internal ConstantData Constant => constant;
 
@@ -72,8 +73,8 @@ internal sealed partial class VariableData : IDisposable
 	public long LastLoadNo = -1;
 	public string LastLoadText = "";
 
-	private readonly Dictionary<string, VariableToken> varTokenDic = new(Config.StrComper);
-	private readonly Dictionary<string, VariableLocal> localvarTokenDic = new(Config.StrComper);
+	private readonly Dictionary<string, VariableToken> varTokenDic;
+	private readonly Dictionary<string, VariableLocal> localvarTokenDic;
 
 	/// <summary>
 	/// ユーザー変数のうちStaticかつ非Globalなもの。ERHでのDIM(非GLOBAL) と関数でのDIM (STATIC)の両方。ロードやリセットで初期化が必要。キャラクタ変数は除く。
@@ -100,10 +101,13 @@ internal sealed partial class VariableData : IDisposable
 	/// </summary>
 	public readonly List<UserDefinedCharaVariableToken> UserDefinedCharaVarList = [];
 
-	public VariableData(GameBase gamebase, ConstantData constant)
+	public VariableData(GameBase gamebase, ConstantData constant, ScriptParseOptions? parseOptions = null)
 	{
 		GameBase = gamebase;
 		this.constant = constant;
+		ParseOptions = parseOptions ?? Config.ParseOptions;
+		varTokenDic = new(ParseOptions.NameComparer);
+		localvarTokenDic = new(ParseOptions.NameComparer);
 		characterList = [];
 		//localVars = new VariableLocal<Int64, Int64Calculator>(constant.VariableIntArrayLength[(int)(VariableCode.__LOWERCASE__ & VariableCode.LOCAL)]);
 		//localString = new VariableLocal<string, StringCalculator>(constant.VariableStrArrayLength[(int)(VariableCode.__LOWERCASE__ & VariableCode.LOCALS)]);
@@ -401,7 +405,7 @@ internal sealed partial class VariableData : IDisposable
 
 	public Dictionary<string, VariableToken> GetVarTokenDicClone()
 	{
-		return new Dictionary<string, VariableToken>(varTokenDic, Config.StrComper);
+		return new Dictionary<string, VariableToken>(varTokenDic, varTokenDic.Comparer);
 	}
 
 	public Dictionary<string, VariableToken> GetVarTokenDic()
