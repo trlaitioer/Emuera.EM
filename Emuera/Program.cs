@@ -47,6 +47,8 @@ internal static class Program
 	[STAThread]
 	private static void Main(string[] args)
 	{
+		ApplicationConfiguration.Initialize();
+
 		// memo: Shift-JISを扱うためのおまじない
 		System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
@@ -109,8 +111,6 @@ internal static class Program
 		}
 
 		#endregion
-
-		Application.SetCompatibleTextRenderingDefault(false);
 
 		ProfileOptimization.SetProfileRoot(exeDir ?? GameRoot.FullName);
 		ProfileOptimization.StartProfile("profile");
@@ -253,8 +253,6 @@ internal static class Program
 
 			#endregion
 		}
-
-		ApplicationConfiguration.Initialize();
 
 		using MainWindow win = new(args);
 		{
