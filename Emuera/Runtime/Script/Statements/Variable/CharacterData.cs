@@ -26,11 +26,11 @@ internal sealed class CharacterData : IDisposable
 
 	public CharacterData(ConstantData constant, VariableData varData)
 	{
-		dataInteger = new long[(int)VariableCode.__COUNT_CHARACTER_INTEGER__];
-		dataString = new string[(int)VariableCode.__COUNT_CHARACTER_STRING__];
-		dataIntegerArray = new long[(int)VariableCode.__COUNT_CHARACTER_INTEGER_ARRAY__][];
-		dataStringArray = new string[(int)VariableCode.__COUNT_CHARACTER_STRING_ARRAY__][];
-		dataIntegerArray2D = new long[(int)VariableCode.__COUNT_CHARACTER_INTEGER_ARRAY_2D__][,];
+		dataInteger = new long[VariableCodeCounts.CharacterInteger];
+		dataString = new string[VariableCodeCounts.CharacterString];
+		dataIntegerArray = new long[VariableCodeCounts.CharacterIntegerArray][];
+		dataStringArray = new string[VariableCodeCounts.CharacterStringArray][];
+		dataIntegerArray2D = new long[VariableCodeCounts.CharacterIntegerArray2D][,];
 		dataStringArray2D = [];
 		for (int i = 0; i < dataIntegerArray.Length; i++)
 		{
@@ -353,10 +353,10 @@ internal sealed class CharacterData : IDisposable
 		}
 	}
 
-	private const int strCount = (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING__;
-	private const int intCount = (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER__;
-	private const int intArrayCount = (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER_ARRAY__;
-	private const int strArrayCount = (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING_ARRAY__;
+	private const int strCount = VariableCodeCounts.SavedCharacterString;
+	private const int intCount = VariableCodeCounts.SavedCharacterInteger;
+	private const int intArrayCount = VariableCodeCounts.SavedCharacterIntegerArray;
+	private const int strArrayCount = VariableCodeCounts.SavedCharacterStringArray;
 
 	public void SaveToStream(EraDataWriter writer)
 	{

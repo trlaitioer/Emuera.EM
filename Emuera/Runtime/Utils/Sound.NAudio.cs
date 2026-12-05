@@ -294,7 +294,12 @@ internal static class SoundMixer
 
 		if (device != null)
 		{
-			output = new WasapiOut(device, AudioClientShareMode.Shared, true, 50);
+			output = new WasapiPlayerBuilder()
+				.WithDevice(device)
+				.WithSharedMode()
+				.WithEventSync()
+				.WithLatency(50)
+				.Build();
 		}
 		else
 		{

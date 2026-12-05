@@ -63,56 +63,56 @@ internal abstract class VariableToken
 			switch (flag)
 			{
 				case VariableCode.__CHARACTER_DATA__ | VariableCode.__INTEGER__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER__)
+					if (VarCodeInt < VariableCodeCounts.SavedCharacterInteger)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING__)
+					if (VarCodeInt < VariableCodeCounts.SavedCharacterString)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__CHARACTER_DATA__ | VariableCode.__INTEGER__ | VariableCode.__ARRAY_1D__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER_ARRAY__)
+					if (VarCodeInt < VariableCodeCounts.SavedCharacterIntegerArray)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__ | VariableCode.__ARRAY_1D__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING_ARRAY__)
+					if (VarCodeInt < VariableCodeCounts.SavedCharacterStringArray)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__INTEGER__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_INTEGER__)
+					if (VarCodeInt < VariableCodeCounts.SavedInteger)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__STRING__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_STRING__)
+					if (VarCodeInt < VariableCodeCounts.SavedString)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__INTEGER__ | VariableCode.__ARRAY_1D__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_INTEGER_ARRAY__)
+					if (VarCodeInt < VariableCodeCounts.SavedIntegerArray)
 					{
 						IsSavedata = true;
 					}
 
 					break;
 				case VariableCode.__STRING__ | VariableCode.__ARRAY_1D__:
-					if (VarCodeInt < (int)VariableCode.__COUNT_SAVE_STRING_ARRAY__)
+					if (VarCodeInt < VariableCodeCounts.SavedStringArray)
 					{
 						IsSavedata = true;
 					}
