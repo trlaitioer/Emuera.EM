@@ -17,11 +17,11 @@ internal static class Config
 
 	public static readonly Encoding Encode = EncodingHandler.UTF8BOMEncoding;
 	public static readonly Encoding SaveEncode = EncodingHandler.UTF8BOMEncoding;
-	private static Dictionary<ConfigCode, string> nameDic = null!;
+	private static Dictionary<ConfigCode, string>? nameDic;
 
 	public static string GetConfigName(ConfigCode code)
 	{
-		return nameDic[code];
+		return nameDic?.TryGetValue(code, out string? name) == true ? name : code.ToString();
 	}
 
 	public static void SetConfig(ConfigData instance)
