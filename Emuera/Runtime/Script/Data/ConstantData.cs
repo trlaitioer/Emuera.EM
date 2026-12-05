@@ -67,7 +67,7 @@ internal sealed class ConstantData
 	private const int savestrnameIndex = (int)(VariableCode.SAVESTRNAME & VariableCode.__LOWERCASE__);
 	private const int globalIndex = (int)(VariableCode.GLOBALNAME & VariableCode.__LOWERCASE__);
 	private const int globalsIndex = (int)(VariableCode.GLOBALSNAME & VariableCode.__LOWERCASE__);
-	private const int countNameCsv = (int)VariableCode.__COUNT_CSV_STRING_ARRAY_1D__;
+	private const int countNameCsv = VariableCodeCounts.CsvStringArray;
 
 	#region EE_CSV変数拡張
 
@@ -108,7 +108,7 @@ internal sealed class ConstantData
 	#endregion
 
 	//private readonly GameBase gamebase;
-	//private readonly string[][] names = new string[(int)VariableCode.__COUNT_CSV_STsRING_ARRAY_1D__][];
+	//private readonly string[][] names = new string[countNameCsv][];
 
 	#region EE_ERD
 
@@ -201,15 +201,15 @@ internal sealed class ConstantData
 
 		#endregion
 
-		VariableIntArrayLength = new int[(int)VariableCode.__COUNT_INTEGER_ARRAY__];
-		VariableStrArrayLength = new int[(int)VariableCode.__COUNT_STRING_ARRAY__];
-		VariableIntArray2DLength = new long[(int)VariableCode.__COUNT_INTEGER_ARRAY_2D__];
+		VariableIntArrayLength = new int[VariableCodeCounts.IntegerArray];
+		VariableStrArrayLength = new int[VariableCodeCounts.StringArray];
+		VariableIntArray2DLength = new long[VariableCodeCounts.IntegerArray2D];
 		VariableStrArray2DLength = [];
-		VariableIntArray3DLength = new long[(int)VariableCode.__COUNT_INTEGER_ARRAY_3D__];
+		VariableIntArray3DLength = new long[VariableCodeCounts.IntegerArray3D];
 		VariableStrArray3DLength = [];
-		CharacterIntArrayLength = new int[(int)VariableCode.__COUNT_CHARACTER_INTEGER_ARRAY__];
-		CharacterStrArrayLength = new int[(int)VariableCode.__COUNT_CHARACTER_STRING_ARRAY__];
-		CharacterIntArray2DLength = new long[(int)VariableCode.__COUNT_CHARACTER_INTEGER_ARRAY_2D__];
+		CharacterIntArrayLength = new int[VariableCodeCounts.CharacterIntegerArray];
+		CharacterStrArrayLength = new int[VariableCodeCounts.CharacterStringArray];
+		CharacterIntArray2DLength = new long[VariableCodeCounts.CharacterIntegerArray2D];
 		CharacterStrArray2DLength = [];
 		for (int i = 0; i < VariableIntArrayLength.Length; i++)
 		{
@@ -1454,7 +1454,7 @@ internal sealed class ConstantData
 	public bool IsDefinedCsvVar(string varname)
 	{
 		for (int i = (int)(VariableCode.ABLNAME & VariableCode.__LOWERCASE__);
-			 i < (int)(VariableCode.__COUNT_CSV_STRING_ARRAY_1D__ & VariableCode.__LOWERCASE__);
+			 i < countNameCsv;
 			 i++)
 		{
 			if (nameToIntDics[i].ContainsKey(varname))

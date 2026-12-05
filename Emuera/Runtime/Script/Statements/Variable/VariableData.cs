@@ -115,15 +115,15 @@ internal sealed partial class VariableData : IDisposable
 		//argString = new VariableLocal<string, StringCalculator>(constant.VariableStrArrayLength[(int)(VariableCode.__LOWERCASE__ & VariableCode.ARGS)]);
 		dataInteger = [];
 
-		dataIntegerArray = new long[(int)VariableCode.__COUNT_INTEGER_ARRAY__][];
+		dataIntegerArray = new long[VariableCodeCounts.IntegerArray][];
 		for (int i = 0; i < dataIntegerArray.Length; i++)
 		{
 			dataIntegerArray[i] = new long[constant.VariableIntArrayLength[i]];
 		}
 
-		dataString = new string[(int)VariableCode.__COUNT_STRING__];
+		dataString = new string[VariableCodeCounts.String];
 
-		dataStringArray = new string[(int)VariableCode.__COUNT_STRING_ARRAY__][];
+		dataStringArray = new string[VariableCodeCounts.StringArray][];
 
 		for (int i = 0; i < dataStringArray.Length; i++)
 		{
@@ -131,7 +131,7 @@ internal sealed partial class VariableData : IDisposable
 		}
 
 
-		dataIntegerArray2D = new long[(int)VariableCode.__COUNT_INTEGER_ARRAY_2D__][,];
+		dataIntegerArray2D = new long[VariableCodeCounts.IntegerArray2D][,];
 		for (int i = 0; i < dataIntegerArray2D.Length; i++)
 		{
 			long length64 = constant.VariableIntArray2DLength[i];
@@ -149,7 +149,7 @@ internal sealed partial class VariableData : IDisposable
 			dataStringArray2D[i] = new string[length, length2];
 		}
 
-		dataIntegerArray3D = new long[(int)VariableCode.__COUNT_INTEGER_ARRAY_3D__][,,];
+		dataIntegerArray3D = new long[VariableCodeCounts.IntegerArray3D][,,];
 		for (int i = 0; i < dataIntegerArray3D.Length; i++)
 		{
 			long length64 = constant.VariableIntArray3DLength[i];
@@ -866,10 +866,10 @@ internal sealed partial class VariableData : IDisposable
 	}
 
 
-	private const int strCount = (int)VariableCode.__COUNT_SAVE_STRING__;
-	private const int intCount = (int)VariableCode.__COUNT_SAVE_INTEGER__;
-	private const int intArrayCount = (int)VariableCode.__COUNT_SAVE_INTEGER_ARRAY__;
-	private const int strArrayCount = (int)VariableCode.__COUNT_SAVE_STRING_ARRAY__;
+	private const int strCount = VariableCodeCounts.SavedString;
+	private const int intCount = VariableCodeCounts.SavedInteger;
+	private const int intArrayCount = VariableCodeCounts.SavedIntegerArray;
+	private const int strArrayCount = VariableCodeCounts.SavedStringArray;
 
 	public void SaveToStream(EraDataWriter writer)
 	{

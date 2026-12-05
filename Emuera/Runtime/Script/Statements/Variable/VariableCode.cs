@@ -28,9 +28,6 @@ internal enum VariableCode
 	__UPPERCASE__ = 0x7FFF0000,
 	__LOWERCASE__ = 0x0000FFFF,
 
-	__COUNT_SAVE_INTEGER__ = 0x00, //実は全て配列
-	__COUNT_INTEGER__ = 0x00,
-
 	//PALAMLV, EXPLV, RESULT, COUNT, TARGET, SELECTCOMは禁止設定不可
 	DAY = 0x00 | __INTEGER__ | __ARRAY_1D__ | __CAN_FORBID__, //経過日数。
 	MONEY = 0x01 | __INTEGER__ | __ARRAY_1D__ | __CAN_FORBID__, //金
@@ -92,18 +89,15 @@ internal enum VariableCode
 	NOTUSE_39 = 0x39 | __INTEGER__ | __ARRAY_1D__, //未使用領域
 	NOTUSE_3A = 0x3A | __INTEGER__ | __ARRAY_1D__, //未使用領域
 	NOTUSE_3B = 0x3B | __INTEGER__ | __ARRAY_1D__, //未使用領域
-	__COUNT_SAVE_INTEGER_ARRAY__ = 0x3C,
 
 	ITEMPRICE = 0x3C | __INTEGER__ | __ARRAY_1D__ | __UNCHANGEABLE__ | __EXTENDED__ | __CAN_FORBID__, //アイテム価格
 	LOCAL = 0x3D | __INTEGER__ | __ARRAY_1D__ | __LOCAL__ | __EXTENDED__ | __CAN_FORBID__, //ローカル変数
 	ARG = 0x3E | __INTEGER__ | __ARRAY_1D__ | __LOCAL__ | __EXTENDED__ | __CAN_FORBID__, //関数の引数用
 	GLOBAL = 0x3F | __INTEGER__ | __ARRAY_1D__ | __GLOBAL__ | __EXTENDED__ | __CAN_FORBID__, //グローバル数値型変数
 	RANDDATA = 0x40 | __INTEGER__ | __ARRAY_1D__ | __SAVE_EXTENDED__ | __EXTENDED__, //グローバル数値型変数
-	__COUNT_INTEGER_ARRAY__ = 0x41,
 
 
 	SAVESTR = 0x00 | __STRING__ | __ARRAY_1D__ | __CAN_FORBID__, //文字列データ。保存される
-	__COUNT_SAVE_STRING_ARRAY__ = 0x01,
 
 
 	//RESULTSは禁止設定不可
@@ -114,19 +108,12 @@ internal enum VariableCode
 	GLOBALS = 0x05 | __STRING__ | __ARRAY_1D__ | __GLOBAL__ | __EXTENDED__ | __CAN_FORBID__, //グローバル文字列変数
 	TSTR = 0x06 | __STRING__ | __ARRAY_1D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
 
-	__COUNT_STRING_ARRAY__ = 0x07,
-
 
 	SAVEDATA_TEXT = 0x00 | __STRING__ | __EXTENDED__, //セーブ時につかう文字列。PUTFORMで追加できるやつ
-	__COUNT_SAVE_STRING__ = 0x00,
-	__COUNT_STRING__ = 0x01,
 
 
 	ISASSI = 0x00 | __INTEGER__ | __CHARACTER_DATA__, //助手か？1 = ture, 0 = false
 	NO = 0x01 | __INTEGER__ | __CHARACTER_DATA__, //キャラ番号
-
-	__COUNT_SAVE_CHARACTER_INTEGER__ = 0x02, //こいつらは配列ではないらしい。
-	__COUNT_CHARACTER_INTEGER__ = 0x02,
 
 	BASE = 0x00 | __INTEGER__ | __CHARACTER_DATA__ | __ARRAY_1D__ | __CAN_FORBID__, //基礎パラメータ。
 	MAXBASE = 0x01 | __INTEGER__ | __CHARACTER_DATA__ | __ARRAY_1D__ | __CAN_FORBID__, //基礎パラメータの最大値。
@@ -153,27 +140,14 @@ internal enum VariableCode
 	TCVAR = 0x14 | __INTEGER__ | __CHARACTER_DATA__ | __ARRAY_1D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__, //キャラクタ変数での一時変数
 
 
-	__COUNT_SAVE_CHARACTER_INTEGER_ARRAY__ = 0x11,
-	__COUNT_CHARACTER_INTEGER_ARRAY__ = 0x54,
-
 	NAME = 0x00 | __STRING__ | __CHARACTER_DATA__, //名前//登録番号で呼び出す
 	CALLNAME = 0x01 | __STRING__ | __CHARACTER_DATA__, //呼び名
 	NICKNAME = 0x02 | __STRING__ | __CHARACTER_DATA__ | __SAVE_EXTENDED__ | __EXTENDED__, //あだ名
 	MASTERNAME = 0x03 | __STRING__ | __CHARACTER_DATA__ | __SAVE_EXTENDED__ | __EXTENDED__, //あだ名
 
-	__COUNT_SAVE_CHARACTER_STRING__ = 0x02,
-	__COUNT_CHARACTER_STRING__ = 0x04,
-
 	CSTR = 0x00 | __STRING__ | __CHARACTER_DATA__ | __ARRAY_1D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__, //キャラクタ用文字列配列
 
-	__COUNT_SAVE_CHARACTER_STRING_ARRAY__ = 0x00,
-	__COUNT_CHARACTER_STRING_ARRAY__ = 0x01,
-
 	CDFLAG = 0x00 | __INTEGER__ | __CHARACTER_DATA__ | __ARRAY_2D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
-
-	__COUNT_CHARACTER_INTEGER_ARRAY_2D__ = 0x01,
-
-	__COUNT_CHARACTER_STRING_ARRAY_2D__ = 0x00,
 
 
 	DITEMTYPE = 0x00 | __INTEGER__ | __ARRAY_2D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
@@ -182,15 +156,9 @@ internal enum VariableCode
 	DC = 0x03 | __INTEGER__ | __ARRAY_2D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
 	DD = 0x04 | __INTEGER__ | __ARRAY_2D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
 	DE = 0x05 | __INTEGER__ | __ARRAY_2D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
-	__COUNT_INTEGER_ARRAY_2D__ = 0x06,
-
-	__COUNT_STRING_ARRAY_2D__ = 0x00,
 
 	TA = 0x00 | __INTEGER__ | __ARRAY_3D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
 	TB = 0x01 | __INTEGER__ | __ARRAY_3D__ | __SAVE_EXTENDED__ | __EXTENDED__ | __CAN_FORBID__,
-	__COUNT_INTEGER_ARRAY_3D__ = 0x02,
-
-	__COUNT_STRING_ARRAY_3D__ = 0x00,
 
 	//CALCな変数については番号順はどうでもいい。
 	//1803beta004 ～～NAME系については番号順をConstantDataが使用するので重要
@@ -233,8 +201,6 @@ internal enum VariableCode
 	MONEYNAME = 0x1C | __STRING__ | __ARRAY_1D__ | __UNCHANGEABLE__ | __EXTENDED__ | __CONSTANT__ | __CAN_FORBID__,
 
 	#endregion
-
-	__COUNT_CSV_STRING_ARRAY_1D__ = 0x1D,
 
 	GAMEBASE_AUTHER = 0x04 | __STRING__ | __CALC__ | __UNCHANGEABLE__ | __EXTENDED__, //文字列型。作者。綴りを間違えていたが互換性のため残す。
 	GAMEBASE_AUTHOR = 0x00 | __STRING__ | __CALC__ | __UNCHANGEABLE__ | __EXTENDED__, //文字列型。作者
@@ -302,4 +268,45 @@ internal enum VariableCode
 	//PRIVATES2D = 0xFF | __STRING__ | __ARRAY_2D__ | __EXTENDED__,//プライベート変数
 	//PRIVATE3D = 0xFF | __INTEGER__ | __ARRAY_3D__ | __EXTENDED__,//プライベート変数
 	//PRIVATES3D = 0xFF | __STRING__ | __ARRAY_3D__ | __EXTENDED__,//プライベート変数
+}
+
+/// <summary>
+/// Storage capacities for built-in variables. The low 16 bits of a <see cref="VariableCode"/>
+/// select a slot within its variable category.
+/// Saved counts define the fixed layout of the legacy save format.
+/// </summary>
+internal static class VariableCodeCounts
+{
+	// The legacy save format stores non-character integers only in arrays.
+	internal const int Integer = 0;
+	internal const int SavedInteger = 0;
+	internal const int IntegerArray = (int)(VariableCode.RANDDATA & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedIntegerArray = 0x3C;
+
+	internal const int String = (int)(VariableCode.SAVEDATA_TEXT & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedString = 0;
+	internal const int StringArray = (int)(VariableCode.TSTR & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedStringArray = 0x01;
+
+	internal const int IntegerArray2D = (int)(VariableCode.DE & VariableCode.__LOWERCASE__) + 1;
+	internal const int StringArray2D = 0;
+	internal const int IntegerArray3D = (int)(VariableCode.TB & VariableCode.__LOWERCASE__) + 1;
+	internal const int StringArray3D = 0;
+	internal const int CsvStringArray = (int)(VariableCode.MONEYNAME & VariableCode.__LOWERCASE__) + 1;
+
+	// ISASSI and NO are scalar character integers.
+	internal const int CharacterInteger = (int)(VariableCode.NO & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedCharacterInteger = 0x02;
+
+	// This capacity extends beyond the last defined character integer array index.
+	internal const int CharacterIntegerArray = 0x54;
+	internal const int SavedCharacterIntegerArray = 0x11;
+
+	internal const int CharacterString = (int)(VariableCode.MASTERNAME & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedCharacterString = 0x02;
+	internal const int CharacterStringArray = (int)(VariableCode.CSTR & VariableCode.__LOWERCASE__) + 1;
+	internal const int SavedCharacterStringArray = 0;
+
+	internal const int CharacterIntegerArray2D = (int)(VariableCode.CDFLAG & VariableCode.__LOWERCASE__) + 1;
+	internal const int CharacterStringArray2D = 0;
 }

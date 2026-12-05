@@ -185,35 +185,35 @@ internal sealed class VariableIdentifier
 			//    switch (flag)
 			//    {
 			//        case VariableCode.__CHARACTER_DATA__ | VariableCode.__INTEGER__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER__)
+			//            if (codeInt < VariableCodeCounts.SavedCharacterInteger)
 			//                charaSaveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING__)
+			//            if (codeInt < VariableCodeCounts.SavedCharacterString)
 			//                charaSaveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__CHARACTER_DATA__ | VariableCode.__INTEGER__ | VariableCode.__ARRAY_1D__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_INTEGER_ARRAY__)
+			//            if (codeInt < VariableCodeCounts.SavedCharacterIntegerArray)
 			//                charaSaveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__CHARACTER_DATA__ | VariableCode.__STRING__ | VariableCode.__ARRAY_1D__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_CHARACTER_STRING_ARRAY__)
+			//            if (codeInt < VariableCodeCounts.SavedCharacterStringArray)
 			//                charaSaveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__INTEGER__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_INTEGER__)
+			//            if (codeInt < VariableCodeCounts.SavedInteger)
 			//                saveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__STRING__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_STRING__)
+			//            if (codeInt < VariableCodeCounts.SavedString)
 			//                saveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__INTEGER__ | VariableCode.__ARRAY_1D__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_INTEGER_ARRAY__)
+			//            if (codeInt < VariableCodeCounts.SavedIntegerArray)
 			//                saveDataList.Add(code);
 			//            break;
 			//        case VariableCode.__STRING__ | VariableCode.__ARRAY_1D__:
-			//            if (codeInt < (int)VariableCode.__COUNT_SAVE_STRING_ARRAY__)
+			//            if (codeInt < VariableCodeCounts.SavedStringArray)
 			//                saveDataList.Add(code);
 			//            break;
 			//    }
