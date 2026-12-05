@@ -1,7 +1,7 @@
 using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script;
 
@@ -46,20 +46,20 @@ public class ErrorReportTests
 	[Fact]
 	public void Header_MapsEachKindToItsOwnText()
 	{
-		Assert.Equal(trerror.HasError.Text, ErrorReport.Header(ErrorReportKind.Code).Text);
-		Assert.Equal(trerror.HasEmueraError.Text, ErrorReport.Header(ErrorReportKind.Emuera).Text);
-		Assert.Equal(trerror.HasSaveDataError.Text, ErrorReport.Header(ErrorReportKind.SaveData).Text);
-		Assert.Equal(trerror.HasUnexpectedError.Text, ErrorReport.Header(ErrorReportKind.Unexpected).Text);
+		Assert.Equal(TrError.HasError.Text, ErrorReport.Header(ErrorReportKind.Code).Text);
+		Assert.Equal(TrError.HasEmueraError.Text, ErrorReport.Header(ErrorReportKind.Emuera).Text);
+		Assert.Equal(TrError.HasSaveDataError.Text, ErrorReport.Header(ErrorReportKind.SaveData).Text);
+		Assert.Equal(TrError.HasUnexpectedError.Text, ErrorReport.Header(ErrorReportKind.Unexpected).Text);
 	}
 
 	/// <summary>函数终止路径(系统流程)用的是另一组文案,四档同样各自独立。</summary>
 	[Fact]
 	public void SystemProcHeader_MapsEachKindToItsOwnText()
 	{
-		Assert.Equal(trerror.FuncEndError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Code).Text);
-		Assert.Equal(trerror.FuncEndEmueraError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Emuera).Text);
-		Assert.Equal(trerror.FuncEndSaveDataError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.SaveData).Text);
-		Assert.Equal(trerror.FuncEndUnexpectedError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Unexpected).Text);
+		Assert.Equal(TrError.FuncEndError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Code).Text);
+		Assert.Equal(TrError.FuncEndEmueraError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Emuera).Text);
+		Assert.Equal(TrError.FuncEndSaveDataError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.SaveData).Text);
+		Assert.Equal(TrError.FuncEndUnexpectedError.Text, ErrorReport.SystemProcHeader(ErrorReportKind.Unexpected).Text);
 	}
 
 	/// <summary>只有予期せぬエラー带 CLR 堆栈;脚本/Emuera/存档三档只打可读消息。

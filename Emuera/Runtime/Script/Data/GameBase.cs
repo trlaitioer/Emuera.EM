@@ -4,7 +4,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 
 namespace MinorShift.Emuera.Runtime.Script.Data;
@@ -145,7 +145,7 @@ internal sealed partial class GameBase
 						{
 							if (ScriptUniqueCode == 0L)
 							{
-								ParserMediator.Warn(trerror.SaveCodeIs0.Text, pos, 0);
+								ParserMediator.Warn(TrError.SaveCodeIs0.Text, pos, 0);
 							}
 						}
 
@@ -182,7 +182,7 @@ internal sealed partial class GameBase
 						Compatible_EmueraVer = tokens[1];
 						if (!VersionRegex().IsMatch(Compatible_EmueraVer))
 						{
-							ParserMediator.Warn(trerror.CanNotReadVersion.Text, pos, 0);
+							ParserMediator.Warn(TrError.CanNotReadVersion.Text, pos, 0);
 							break;
 						}
 
@@ -190,7 +190,7 @@ internal sealed partial class GameBase
 						Version targetVersoin = new(Compatible_EmueraVer);
 						if (curerntVersion < targetVersoin)
 						{
-							ParserMediator.Warn(string.Format(trerror.RequireLaterEmuera.Text, targetVersoin), pos, 2);
+							ParserMediator.Warn(string.Format(TrError.RequireLaterEmuera.Text, targetVersoin), pos, 2);
 							return false;
 						}
 
@@ -211,7 +211,7 @@ internal sealed partial class GameBase
 		}
 		catch
 		{
-			ParserMediator.Warn(trerror.SomethingErrorInGamebase.Text, pos, 1);
+			ParserMediator.Warn(TrError.SomethingErrorInGamebase.Text, pos, 1);
 			return true;
 		}
 		finally

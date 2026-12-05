@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Xml;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Variable;
 
@@ -436,7 +436,7 @@ internal sealed partial class VariableData : IDisposable
 				{
 					case 1: ret = new UserDefinedCharaStr1DVariableToken(data, this, index); break;
 					case 2: ret = new UserDefinedCharaStr2DVariableToken(data, this, index); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 			else
@@ -445,14 +445,14 @@ internal sealed partial class VariableData : IDisposable
 				{
 					case 1: ret = new UserDefinedCharaInt1DVariableToken(data, this, index); break;
 					case 2: ret = new UserDefinedCharaInt2DVariableToken(data, this, index); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 		}
 
 		if (constant.IsDefinedCsvVar(data.Name))
 		{
-			ParserMediator.Warn(string.Format(trerror.IsDefinedCsvVariable.Text, data.Name), dimline.SC, 1);
+			ParserMediator.Warn(string.Format(TrError.IsDefinedCsvVariable.Text, data.Name), dimline.SC, 1);
 		}
 
 		// Its only caller (ErhLoader.analyzeSharpDimLines) enters this method only when
@@ -471,7 +471,7 @@ internal sealed partial class VariableData : IDisposable
 				case 1: ret = new StaticStr1DVariableToken(data); break;
 				case 2: ret = new StaticStr2DVariableToken(data); break;
 				case 3: ret = new StaticStr3DVariableToken(data); break;
-				default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+				default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 			}
 		}
 		else
@@ -481,13 +481,13 @@ internal sealed partial class VariableData : IDisposable
 				case 1: ret = new StaticInt1DVariableToken(data); break;
 				case 2: ret = new StaticInt2DVariableToken(data); break;
 				case 3: ret = new StaticInt3DVariableToken(data); break;
-				default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+				default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 			}
 		}
 
 		if (constant.IsDefinedCsvVar(data.Name))
 		{
-			ParserMediator.Warn(string.Format(trerror.IsDefinedCsvVariable.Text, data.Name), dimline.SC, 1);
+			ParserMediator.Warn(string.Format(TrError.IsDefinedCsvVariable.Text, data.Name), dimline.SC, 1);
 		}
 
 		if (ret.IsGlobal)
@@ -533,7 +533,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new ReferenceStr1DToken(data); break;
 					case 2: ret = new ReferenceStr2DToken(data); break;
 					case 3: ret = new ReferenceStr3DToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 			else
@@ -543,7 +543,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new ReferenceInt1DToken(data); break;
 					case 2: ret = new ReferenceInt2DToken(data); break;
 					case 3: ret = new ReferenceInt3DToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 		}
@@ -556,7 +556,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new StaticStr1DVariableToken(data); break;
 					case 2: ret = new StaticStr2DVariableToken(data); break;
 					case 3: ret = new StaticStr3DVariableToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 			else
@@ -566,7 +566,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new StaticInt1DVariableToken(data); break;
 					case 2: ret = new StaticInt2DVariableToken(data); break;
 					case 3: ret = new StaticInt3DVariableToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 
@@ -581,7 +581,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new PrivateStr1DVariableToken(data); break;
 					case 2: ret = new PrivateStr2DVariableToken(data); break;
 					case 3: ret = new PrivateStr3DVariableToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 			else
@@ -591,7 +591,7 @@ internal sealed partial class VariableData : IDisposable
 					case 1: ret = new PrivateInt1DVariableToken(data); break;
 					case 2: ret = new PrivateInt2DVariableToken(data); break;
 					case 3: ret = new PrivateInt3DVariableToken(data); break;
-					default: throw new ExeEE(trerror.AbnormalVarDeclaration.Text);
+					default: throw new ExeEE(TrError.AbnormalVarDeclaration.Text);
 				}
 			}
 		}
@@ -1583,7 +1583,7 @@ internal sealed partial class VariableData : IDisposable
 				reader.ReadStrArray3D((string?[,,]?)GetBinaryArray(vToken, typeof(string), 3, load), true);
 				break;
 			default:
-				throw new FileEE(trerror.AbnormalData.Text);
+				throw new FileEE(TrError.AbnormalData.Text);
 		}
 
 		return true;

@@ -11,7 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameProc;
 
@@ -51,9 +51,9 @@ internal sealed partial class Process
 				{
 					if (userDefinedSkip && function.IsInput())
 					{
-						console.PrintError(trerror.SkipdispInputError1.Text);
-						console.PrintError(trerror.SkipdispInputError2.Text);
-						throw new CodeEE(trerror.SkipdispInputError3.Text);
+						console.PrintError(TrError.SkipdispInputError1.Text);
+						console.PrintError(TrError.SkipdispInputError2.Text);
+						throw new CodeEE(TrError.SkipdispInputError3.Text);
 					}
 
 					continue;
@@ -105,7 +105,7 @@ internal sealed partial class Process
 			{
 				if (string.IsNullOrEmpty(line.ErrMes))
 				{
-					throw new CodeEE(trerror.DoFailedLine.Text);
+					throw new CodeEE(TrError.DoFailedLine.Text);
 				}
 				else
 				{
@@ -376,7 +376,7 @@ internal sealed partial class Process
 					{
 						if (NoList[i] < 0 || NoList[i] >= charaNum)
 						{
-							throw new CodeEE(string.Format(trerror.OoRPickupcharaArg.Text, (i + 1).ToString(), NoList[i].ToString()));
+							throw new CodeEE(string.Format(TrError.OoRPickupcharaArg.Text, (i + 1).ToString(), NoList[i].ToString()));
 						}
 					}
 				}
@@ -389,7 +389,7 @@ internal sealed partial class Process
 				//デバッグコマンドなら通す
 				if (func.ParentLabelLine != null && func.ParentLabelLine.LabelName != "SYSTEM_TITLE")
 				{
-					throw new CodeEE(trerror.CanNotUseOutsideSystemtitle.Text);
+					throw new CodeEE(TrError.CanNotUseOutsideSystemtitle.Text);
 				}
 
 				vEvaluator.AddCharacterFromCsvNo(0);
@@ -452,17 +452,17 @@ internal sealed partial class Process
 				long target = spSavedataArg.Target.GetIntValue(exm);
 				if (target < 0)
 				{
-					throw new CodeEE(string.Format(trerror.SavedataArgIsNegative.Text, target.ToString()));
+					throw new CodeEE(string.Format(TrError.SavedataArgIsNegative.Text, target.ToString()));
 				}
 				else if (target > int.MaxValue)
 				{
-					throw new CodeEE(string.Format(trerror.TooLargeSavedataArg.Text, target.ToString()));
+					throw new CodeEE(string.Format(TrError.TooLargeSavedataArg.Text, target.ToString()));
 				}
 
 				string savemes = spSavedataArg.StrExpression.GetStrValue(exm);
 				if (savemes.Contains('\n'))
 				{
-					throw new CodeEE(trerror.SavetextContainNewLineCharacter.Text);
+					throw new CodeEE(TrError.SavetextContainNewLineCharacter.Text);
 				}
 
 				if (!vEvaluator.SaveTo((int)target, savemes, out string? saveError))
@@ -481,15 +481,15 @@ internal sealed partial class Process
 				double pow = Math.Pow(x, y);
 				if (double.IsNaN(pow))
 				{
-					throw new CodeEE(trerror.PowerResultNonNumeric.Text);
+					throw new CodeEE(TrError.PowerResultNonNumeric.Text);
 				}
 				else if (double.IsInfinity(pow))
 				{
-					throw new CodeEE(trerror.PowerResultInfinite.Text);
+					throw new CodeEE(TrError.PowerResultInfinite.Text);
 				}
 				else if (pow is >= long.MaxValue or <= long.MinValue)
 				{
-					throw new CodeEE(string.Format(trerror.PowerResultOverflow.Text, pow.ToString()));
+					throw new CodeEE(string.Format(TrError.PowerResultOverflow.Text, pow.ToString()));
 				}
 
 				powerArg.VariableDest.SetValue((long)pow, exm);
@@ -504,7 +504,7 @@ internal sealed partial class Process
 				FixedVariableTerm vTerm2 = arg.var2.GetFixedVariableTerm(exm);
 				if (vTerm1.GetOperandType() != vTerm2.GetOperandType())
 				{
-					throw new CodeEE(trerror.VarsTypeDifferent.Text);
+					throw new CodeEE(TrError.VarsTypeDifferent.Text);
 				}
 
 				if (vTerm1.IsInteger)
@@ -521,7 +521,7 @@ internal sealed partial class Process
 				}
 				else
 				{
-					throw new CodeEE(trerror.UnknownVarType.Text);
+					throw new CodeEE(TrError.UnknownVarType.Text);
 				}
 
 				break;
@@ -562,12 +562,12 @@ internal sealed partial class Process
 					colorB = colorArg.B!.GetIntValue(exm);
 					if (colorR < 0 || colorG < 0 || colorB < 0)
 					{
-						throw new CodeEE(trerror.SetcolorArgLessThan0.Text);
+						throw new CodeEE(TrError.SetcolorArgLessThan0.Text);
 					}
 
 					if (colorR > 255 || colorG > 255 || colorB > 255)
 					{
-						throw new CodeEE(trerror.SetcolorArgOver255.Text);
+						throw new CodeEE(TrError.SetcolorArgOver255.Text);
 					}
 				}
 
@@ -583,10 +583,10 @@ internal sealed partial class Process
 				{
 					if (colorName.Equals("transparent", StringComparison.OrdinalIgnoreCase))
 					{
-						throw new CodeEE(trerror.TransparentUnsupported.Text);
+						throw new CodeEE(TrError.TransparentUnsupported.Text);
 					}
 
-					throw new CodeEE(string.Format(trerror.InvalidColorName.Text, colorName));
+					throw new CodeEE(string.Format(TrError.InvalidColorName.Text, colorName));
 				}
 
 				exm.Console.SetStringStyle(c);
@@ -619,12 +619,12 @@ internal sealed partial class Process
 					colorB = colorArg.B!.GetIntValue(exm);
 					if (colorR < 0 || colorG < 0 || colorB < 0)
 					{
-						throw new CodeEE(trerror.SetcolorArgLessThan0.Text);
+						throw new CodeEE(TrError.SetcolorArgLessThan0.Text);
 					}
 
 					if (colorR > 255 || colorG > 255 || colorB > 255)
 					{
-						throw new CodeEE(trerror.SetcolorArgOver255.Text);
+						throw new CodeEE(TrError.SetcolorArgOver255.Text);
 					}
 				}
 
@@ -640,10 +640,10 @@ internal sealed partial class Process
 				{
 					if (colorName.Equals("transparent", StringComparison.OrdinalIgnoreCase))
 					{
-						throw new CodeEE(trerror.TransparentUnsupported.Text);
+						throw new CodeEE(TrError.TransparentUnsupported.Text);
 					}
 
-					throw new CodeEE(string.Format(trerror.InvalidColorName.Text, colorName));
+					throw new CodeEE(string.Format(TrError.InvalidColorName.Text, colorName));
 				}
 
 				exm.Console.SetBgColor(c);
@@ -717,7 +717,7 @@ internal sealed partial class Process
 				}
 				else
 				{
-					throw new CodeEE(string.Format(trerror.InvalidAlignment.Text, str));
+					throw new CodeEE(string.Format(TrError.InvalidAlignment.Text, str));
 				}
 
 				break;
@@ -810,7 +810,7 @@ internal sealed partial class Process
 			{
 				if (func.JumpTo == null)
 				{
-					throw new CodeEE(trerror.MissingEndnoskip.Text);
+					throw new CodeEE(TrError.MissingEndnoskip.Text);
 				}
 
 				saveSkip = skipPrint;
@@ -825,7 +825,7 @@ internal sealed partial class Process
 			{
 				if (func.JumpTo == null)
 				{
-					throw new CodeEE(string.Format(trerror.MissingNoskip.Text, "ENDNOSKIP"));
+					throw new CodeEE(string.Format(TrError.MissingNoskip.Text, "ENDNOSKIP"));
 				}
 
 				if (saveSkip)
@@ -858,7 +858,7 @@ internal sealed partial class Process
 				SpArrayShiftArgument arrayArg = (SpArrayShiftArgument)func.BuiltArgument;
 				if (!arrayArg.VarToken.Identifier.IsArray1D)
 				{
-					throw new CodeEE(string.Format(trerror.IsUsableOnly1DVar.Text, "ARRAYSHIFT"));
+					throw new CodeEE(string.Format(TrError.IsUsableOnly1DVar.Text, "ARRAYSHIFT"));
 				}
 
 				FixedVariableTerm dest = arrayArg.VarToken.GetFixedVariableTerm(exm);
@@ -873,7 +873,7 @@ internal sealed partial class Process
 				int start = (int)arrayArg.Num3!.GetIntValue(exm);
 				if (start < 0)
 				{
-					throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYSHIFT", "4", start.ToString()));
+					throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYSHIFT", "4", start.ToString()));
 				}
 
 				int num;
@@ -882,7 +882,7 @@ internal sealed partial class Process
 					num = (int)arrayArg.Num4.GetIntValue(exm);
 					if (num < 0)
 					{
-						throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYSHIFT", "5", num.ToString()));
+						throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYSHIFT", "5", num.ToString()));
 					}
 
 					if (num == 0)
@@ -913,7 +913,7 @@ internal sealed partial class Process
 				SpArrayControlArgument arrayArg = (SpArrayControlArgument)func.BuiltArgument;
 				if (!arrayArg.VarToken.Identifier.IsArray1D)
 				{
-					throw new CodeEE(string.Format(trerror.IsUsableOnly1DVar.Text, "ARRAYREMOVE"));
+					throw new CodeEE(string.Format(TrError.IsUsableOnly1DVar.Text, "ARRAYREMOVE"));
 				}
 
 				FixedVariableTerm p = arrayArg.VarToken.GetFixedVariableTerm(exm);
@@ -921,11 +921,11 @@ internal sealed partial class Process
 				int num = (int)arrayArg.Num2.GetIntValue(exm);
 				if (start < 0)
 				{
-					throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYREMOVE", "2", start.ToString()));
+					throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYREMOVE", "2", start.ToString()));
 				}
 
 				//if (num < 0)
-				//	throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYREMOVE", "3", start.ToString()));
+				//	throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYREMOVE", "3", start.ToString()));
 				//if (num <= 0)
 				//	break;
 				VariableEvaluator.RemoveArray(p, start, num);
@@ -936,7 +936,7 @@ internal sealed partial class Process
 				SpArraySortArgument arrayArg = (SpArraySortArgument)func.BuiltArgument;
 				if (!arrayArg.VarToken.Identifier.IsArray1D)
 				{
-					throw new CodeEE(string.Format(trerror.IsUsableOnly1DVar.Text, "ARRAYSORT"));
+					throw new CodeEE(string.Format(TrError.IsUsableOnly1DVar.Text, "ARRAYSORT"));
 				}
 
 				FixedVariableTerm p = arrayArg.VarToken.GetFixedVariableTerm(exm);
@@ -945,7 +945,7 @@ internal sealed partial class Process
 				int start = (int)arrayArg.Num1!.GetIntValue(exm);
 				if (start < 0)
 				{
-					throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYSORT", "3", start.ToString()));
+					throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYSORT", "3", start.ToString()));
 				}
 
 				int num = 0;
@@ -954,7 +954,7 @@ internal sealed partial class Process
 					num = (int)arrayArg.Num2.GetIntValue(exm);
 					if (num < 0)
 					{
-						throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, "ARRAYSORT", "4", start.ToString()));
+						throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, "ARRAYSORT", "4", start.ToString()));
 					}
 
 					if (num == 0)
@@ -988,48 +988,48 @@ internal sealed partial class Process
 					names[1] = varName2.GetStrValue(exm);
 					if ((vars[0] = GlobalStatic.IdentifierDictionary.GetVariableToken(names[0]!, null, true)) == null)
 					{
-						throw new CodeEE(string.Format(trerror.NotVariableName.Text, "ARRAYCOPY", "1", names[0]));
+						throw new CodeEE(string.Format(TrError.NotVariableName.Text, "ARRAYCOPY", "1", names[0]));
 					}
 
 					if (!vars[0]!.IsArray1D && !vars[0]!.IsArray2D && !vars[0]!.IsArray3D)
 					{
-						throw new CodeEE(string.Format(trerror.ArraycopyArgIsNotArray.Text, "1", names[0]));
+						throw new CodeEE(string.Format(TrError.ArraycopyArgIsNotArray.Text, "1", names[0]));
 					}
 
 					if (vars[0]!.IsCharacterData)
 					{
-						throw new CodeEE(string.Format(trerror.ArraycopyArgIsCharaVar.Text, "1", names[0]));
+						throw new CodeEE(string.Format(TrError.ArraycopyArgIsCharaVar.Text, "1", names[0]));
 					}
 
 					if ((vars[1] = GlobalStatic.IdentifierDictionary.GetVariableToken(names[1]!, null, true)) == null)
 					{
-						throw new CodeEE(string.Format(trerror.NotVariableName.Text, "ARRAYCOPY", "2", names[1]));
+						throw new CodeEE(string.Format(TrError.NotVariableName.Text, "ARRAYCOPY", "2", names[1]));
 					}
 
 					if (!vars[1]!.IsArray1D && !vars[1]!.IsArray2D && !vars[1]!.IsArray3D)
 					{
-						throw new CodeEE(string.Format(trerror.ArraycopyArgIsNotArray.Text, "2", names[1]));
+						throw new CodeEE(string.Format(TrError.ArraycopyArgIsNotArray.Text, "2", names[1]));
 					}
 
 					if (vars[1]!.IsCharacterData)
 					{
-						throw new CodeEE(string.Format(trerror.ArraycopyArgIsCharaVar.Text, "2", names[1]));
+						throw new CodeEE(string.Format(TrError.ArraycopyArgIsCharaVar.Text, "2", names[1]));
 					}
 
 					if (vars[1]!.IsConst)
 					{
-						throw new CodeEE(string.Format(trerror.ArraycopyArgIsConst.Text, "2", names[1]));
+						throw new CodeEE(string.Format(TrError.ArraycopyArgIsConst.Text, "2", names[1]));
 					}
 
 					if ((vars[0]!.IsArray1D && !vars[1]!.IsArray1D) || (vars[0]!.IsArray2D && !vars[1]!.IsArray2D) ||
 						(vars[0]!.IsArray3D && !vars[1]!.IsArray3D))
 					{
-						throw new CodeEE(trerror.DifferentArraycopyArgsDim.Text);
+						throw new CodeEE(TrError.DifferentArraycopyArgsDim.Text);
 					}
 
 					if ((vars[0]!.IsInteger && vars[1]!.IsString) || (vars[0]!.IsString && vars[1]!.IsInteger))
 					{
-						throw new CodeEE(trerror.DifferentArraycopyArgsType.Text);
+						throw new CodeEE(TrError.DifferentArraycopyArgsType.Text);
 					}
 				}
 				else
@@ -1040,7 +1040,7 @@ internal sealed partial class Process
 					vars[1] = arrayArg.ResolvedVar2;
 					if ((vars[0]!.IsInteger && vars[1]!.IsString) || (vars[0]!.IsString && vars[1]!.IsInteger))
 					{
-						throw new CodeEE(trerror.DifferentArraycopyArgsType.Text);
+						throw new CodeEE(TrError.DifferentArraycopyArgsType.Text);
 					}
 				}
 
@@ -1060,7 +1060,7 @@ internal sealed partial class Process
 				// result:0には長さが入るのでその分-1
 				if (target.Length > length - 1)
 				{
-					throw new CodeEE(string.Format(trerror.tooLongEncodetouniArg.Text, target.Length, length - 1));
+					throw new CodeEE(string.Format(TrError.tooLongEncodetouniArg.Text, target.Length, length - 1));
 				}
 
 				int[] ary = new int[target.Length];
@@ -1079,7 +1079,7 @@ internal sealed partial class Process
 				// INT_/EXPRESSION wiring, an empty string for STR_/FORM_STR), so the term is never null.
 				if (((ExpressionArgument)func.BuiltArgument).Term!.GetIntValue(exm) == 0)
 				{
-					throw new CodeEE(trerror.AssertArgIs0.Text);
+					throw new CodeEE(TrError.AssertArgIs0.Text);
 				}
 
 				break;
@@ -1138,7 +1138,7 @@ internal sealed partial class Process
 
 #if DEBUG
 			default:
-				throw new ExeEE(trerror.UndefinedFunc.Text);
+				throw new ExeEE(TrError.UndefinedFunc.Text);
 #endif
 		}
 	}
@@ -1160,23 +1160,23 @@ internal sealed partial class Process
 				long target = intExpArg.Term!.GetIntValue(exm);
 				if (target < 0)
 				{
-					throw new CodeEE(string.Format(trerror.LoaddataArgIsNegative.Text, target.ToString()));
+					throw new CodeEE(string.Format(TrError.LoaddataArgIsNegative.Text, target.ToString()));
 				}
 				else if (target > int.MaxValue)
 				{
-					throw new CodeEE(string.Format(trerror.TooLargeLoaddataArg.Text, target.ToString()));
+					throw new CodeEE(string.Format(TrError.TooLargeLoaddataArg.Text, target.ToString()));
 				}
 
 				//EraDataResult result = vEvaluator.checkData((int)target);
 				EraDataResult result = vEvaluator.CheckData((int)target, EraSaveFileType.Normal);
 				if (result.State != EraDataState.OK)
 				{
-					throw new CodeEE(trerror.LoadCorruptedData.Text);
+					throw new CodeEE(TrError.LoadCorruptedData.Text);
 				}
 
 				if (!vEvaluator.LoadFrom((int)target))
 				{
-					throw new ExeEE(trerror.UnexpectedErrorInLoaddata.Text);
+					throw new ExeEE(TrError.UnexpectedErrorInLoaddata.Text);
 				}
 
 				state.ClearFunctionList();
@@ -1272,7 +1272,7 @@ internal sealed partial class Process
 						break;
 					default:
 						exm.Console.PrintSystemLine(state.SystemState.ToString());
-						throw new CodeEE(trerror.CanNotUseDotrainHere.Text);
+						throw new CodeEE(TrError.CanNotUseDotrainHere.Text);
 				}
 
 				coms.Clear();
@@ -1282,12 +1282,12 @@ internal sealed partial class Process
 				long train = ((ExpressionArgument)func.BuiltArgument).Term!.GetIntValue(exm);
 				if (train < 0)
 				{
-					throw new CodeEE(trerror.DotrainArgLessThan0.Text);
+					throw new CodeEE(TrError.DotrainArgLessThan0.Text);
 				}
 
 				if (train >= TrainName.Length)
 				{
-					throw new CodeEE(trerror.DotrainArgOverTrainnameArray.Text);
+					throw new CodeEE(TrError.DotrainArgOverTrainnameArray.Text);
 				}
 
 				doTrainSelectCom = train;
@@ -1296,7 +1296,7 @@ internal sealed partial class Process
 			}
 #if DEBUG
 			default:
-				throw new ExeEE(trerror.UndefinedFunc.Text);
+				throw new ExeEE(TrError.UndefinedFunc.Text);
 #endif
 		}
 
@@ -1310,7 +1310,7 @@ internal sealed partial class Process
 	{
 		if (single && prevStateList.Count > 0)
 		{
-			throw new ExeEE(trerror.StateAlreadySaved.Text);
+			throw new ExeEE(TrError.StateAlreadySaved.Text);
 		}
 
 		if (state != null)
@@ -1324,7 +1324,7 @@ internal sealed partial class Process
 	{
 		if (prevStateList.Count == 0)
 		{
-			throw new ExeEE(trerror.NoSavedState.Text);
+			throw new ExeEE(TrError.NoSavedState.Text);
 		}
 
 		if (state != null)

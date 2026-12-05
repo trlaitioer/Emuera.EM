@@ -5,7 +5,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.UI.Game;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -50,7 +50,7 @@ internal sealed class HtmlGetPrintedStrMethod : FunctionMethod
 		if (lineNo < 0)
 		// throw new CodeEE("引数を0未満にできません");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, lineNo));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 1, lineNo));
 		}
 
 		ConsoleDisplayLine[]? dispLines = exm.Console.GetDisplayLines(lineNo);

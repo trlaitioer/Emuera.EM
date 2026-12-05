@@ -9,7 +9,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Loader;
 
@@ -172,7 +172,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 			Assert.Equal(!dynamicCall, body.IsError);
 			if (!dynamicCall)
 			{
-				Assert.Equal(trerror.CalledIgnoredFunction.Text, body.ErrMes);
+				Assert.Equal(TrError.CalledIgnoredFunction.Text, body.ErrMes);
 			}
 		}
 		finally
@@ -193,10 +193,10 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		string? directory = fromDirectory ? Program.ErbRoot.FullName : null;
 		string first = fromDirectory ? priorityName : "same.erb";
 		string second = fromDirectory ? "same.erb" : priorityName;
-		ParserDiagnostic ordinaryWarning = new(trerror.InvalidSharp.Text, new ScriptPosition("same.erb", 0), 1);
-		ParserDiagnostic priorityWarning = new(trerror.Use2EqualToAssign.Text, new ScriptPosition(priorityName, 1), 0);
+		ParserDiagnostic ordinaryWarning = new(TrError.InvalidSharp.Text, new ScriptPosition("same.erb", 0), 1);
+		ParserDiagnostic priorityWarning = new(TrError.Use2EqualToAssign.Text, new ScriptPosition(priorityName, 1), 0);
 		ParserDiagnostic MissingCall(string file) => new(
-			string.Format(trerror.NotDefinedFunc.Text, file == priorityName ? "ISSUE10_MISSING_PRIORITY" : "ISSUE10_MISSING_ORDINARY"),
+			string.Format(TrError.NotDefinedFunc.Text, file == priorityName ? "ISSUE10_MISSING_PRIORITY" : "ISSUE10_MISSING_ORDINARY"),
 			new ScriptPosition(file, 2), 2, Kind: ParserDiagnosticKind.UndefinedFunction);
 
 		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([ordinary, priority], directory);
@@ -244,7 +244,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 					MissingExpression(1),
 					MissingExpression(5),
 					MissingExpression(2),
-					new(string.Format(trerror.NotDefinedFunc.Text, "MISSING_CALL_TARGET"),
+					new(string.Format(TrError.NotDefinedFunc.Text, "MISSING_CALL_TARGET"),
 						new ScriptPosition(path, 3), 2, Kind: ParserDiagnosticKind.UndefinedFunction)
 				],
 				result.Diagnostics);
@@ -264,7 +264,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		}
 
 		ParserDiagnostic MissingExpression(int line) => new(
-			string.Format(trerror.NotDefinedUserFunc.Text, expressionFunction), new ScriptPosition(path, line), 2,
+			string.Format(TrError.NotDefinedUserFunc.Text, expressionFunction), new ScriptPosition(path, line), 2,
 			Kind: ParserDiagnosticKind.UndefinedExpressionFunction, FunctionName: expressionFunction);
 	}
 
@@ -281,9 +281,9 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		Assert.False(result.Succeeded);
 		Assert.True(result.StartedReadingScripts);
 		var failure = Assert.IsType<CodeEE>(result.Failure);
-		Assert.Equal(trerror.UnexpectedContinuationEnd.Text, failure.Message);
+		Assert.Equal(TrError.UnexpectedContinuationEnd.Text, failure.Message);
 		Assert.Equal(new ScriptPosition("broken.erb", 2), failure.Position);
-		Assert.Equal(new ParserDiagnostic(trerror.Use2EqualToAssign.Text, new ScriptPosition("broken.erb", 1), 0),
+		Assert.Equal(new ParserDiagnostic(TrError.Use2EqualToAssign.Text, new ScriptPosition("broken.erb", 1), 0),
 			Assert.Single(result.Diagnostics));
 	}
 
@@ -352,7 +352,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		var caller = Assert.Single(GlobalStatic.LabelDictionary.GetEventLabels("EVENTFIRST")![2]);
 		Assert.Equal(caller.Depth, callee.Depth);
 		var call = Assert.Single(ErbLoaderFixture.InstructionLines(caller));
-		string message = string.Format(trerror.SystemFuncHasArg.Text, "SYSTEM_TITLE");
+		string message = string.Format(TrError.SystemFuncHasArg.Text, "SYSTEM_TITLE");
 		Assert.True(call.IsError);
 		Assert.Equal(message, call.ErrMes);
 		Assert.Equal(new ParserDiagnostic(message, new ScriptPosition("call-edge.erb", 2), 2), Assert.Single(result.Diagnostics));

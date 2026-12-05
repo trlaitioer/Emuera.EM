@@ -22,7 +22,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Xml;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -142,7 +142,7 @@ internal sealed class XmlGetMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlGetError.Text, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlGetError.Text, xml, e.Message));
 			}
 		}
 
@@ -156,7 +156,7 @@ internal sealed class XmlGetMethod : FunctionMethod
 		}
 		catch (System.Xml.XPath.XPathException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlGetPathError.Text, path, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlGetPathError.Text, path, e.Message));
 		}
 
 		long outputStyle = slots.Count == 4 ? slots.Int(exm, 3) : 0;
@@ -458,19 +458,19 @@ internal sealed class GetVarMethod : FunctionMethod
 		{
 			if (var.Identifier == null)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 			}
 
 			if (!var.IsInteger)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotInt.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotInt.Text, name));
 			}
 
 			return var.GetIntValue(exm);
 		}
 		else
 		{
-			throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 		}
 	}
 }
@@ -500,19 +500,19 @@ internal sealed class GetVarsMethod : FunctionMethod
 		{
 			if (var.Identifier == null)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 			}
 
 			if (!var.IsString)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotStr.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotStr.Text, name));
 			}
 
 			return var.GetStrValue(exm);
 		}
 		else
 		{
-			throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 		}
 	}
 }
@@ -592,25 +592,25 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 
 	private string? CheckVariableTerm(AExpression? arg, string v)
 	{
-		string vname = v == null ? trerror.FirstArg.Text : v;
+		string vname = v == null ? TrError.FirstArg.Text : v;
 		if (!(arg is VariableTerm varTerm) || varTerm.Identifier.IsCalc || varTerm.Identifier.IsConst)
 		{
-			return string.Format(trerror.NotVarFunc.Text, Name, vname);
+			return string.Format(TrError.NotVarFunc.Text, Name, vname);
 		}
 
 		if (v == null && !varTerm.Identifier.IsArray1D)
 		{
-			return string.Format(trerror.Not1DFuncArg.Text, Name, "1");
+			return string.Format(TrError.Not1DFuncArg.Text, Name, "1");
 		}
 
 		if (varTerm.Identifier.IsCharacterData)
 		{
-			return string.Format(trerror.IsCharaVarFunc.Text, Name, vname);
+			return string.Format(TrError.IsCharaVarFunc.Text, Name, vname);
 		}
 
 		if (varTerm.Identifier is { IsArray1D: false, IsArray2D: false, IsArray3D: false })
 		{
-			return string.Format(trerror.NotDimVarFunc.Text, Name, vname);
+			return string.Format(TrError.NotDimVarFunc.Text, Name, vname);
 		}
 
 		return null;
@@ -797,7 +797,7 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 			}
 			else
 			{
-				throw new ExeEE(trerror.AbnormalArray.Text);
+				throw new ExeEE(TrError.AbnormalArray.Text);
 			}
 		}
 
@@ -833,14 +833,14 @@ internal sealed class SetVarMethod : FunctionMethod
 		{
 			if (var.Identifier == null || var.Identifier.IsConst)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 			}
 
 			if (var.IsString)
 			{
 				if (!slots.IsString(1))
 				{
-					throw new CodeEE(string.Format(trerror.IsNotInt.Text, name));
+					throw new CodeEE(string.Format(TrError.IsNotInt.Text, name));
 				}
 
 				var.SetValue(slots.Str(exm, 1), exm);
@@ -849,7 +849,7 @@ internal sealed class SetVarMethod : FunctionMethod
 			{
 				if (!slots.IsInteger(1))
 				{
-					throw new CodeEE(string.Format(trerror.IsNotStr.Text, name));
+					throw new CodeEE(string.Format(TrError.IsNotStr.Text, name));
 				}
 
 				var.SetValue(slots.Int(exm, 1), exm);
@@ -859,7 +859,7 @@ internal sealed class SetVarMethod : FunctionMethod
 		}
 		else
 		{
-			throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 		}
 	}
 }
@@ -903,7 +903,7 @@ internal sealed class VarSetExMethod : FunctionMethod
 		{
 			if (var.Identifier == null || var.Identifier.IsConst)
 			{
-				throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+				throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 			}
 
 			int start = (int)(slots.Count >= 4 ? slots.Int(exm, 3) : 0);
@@ -919,7 +919,7 @@ internal sealed class VarSetExMethod : FunctionMethod
 				string val = string.Empty;
 				if (slots.Count > 1 && !slots.IsString(1))
 				{
-					throw new CodeEE(string.Format(trerror.SetStrToInt.Text, name));
+					throw new CodeEE(string.Format(TrError.SetStrToInt.Text, name));
 				}
 
 				if (slots.Count > 1)
@@ -959,7 +959,7 @@ internal sealed class VarSetExMethod : FunctionMethod
 				long val = 0;
 				if (slots.Count > 1 && !slots.IsInteger(1))
 				{
-					throw new CodeEE(string.Format(trerror.SetIntToStr.Text, name));
+					throw new CodeEE(string.Format(TrError.SetIntToStr.Text, name));
 				}
 
 				if (slots.Count > 1)
@@ -1022,7 +1022,7 @@ internal sealed class VarSetExMethod : FunctionMethod
 		}
 		else
 		{
-			throw new CodeEE(string.Format(trerror.IsNotVar.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotVar.Text, name));
 		}
 	}
 }
@@ -1135,7 +1135,7 @@ internal sealed class RegexpMatchMethod : FunctionMethod
 		}
 		catch (ArgumentException e)
 		{
-			throw new CodeEE(string.Format(trerror.InvalidRegexArg.Text, Name, 2, e.Message));
+			throw new CodeEE(string.Format(TrError.InvalidRegexArg.Text, Name, 2, e.Message));
 		}
 
 		MatchCollection matches = reg.Matches(baseString);
@@ -1234,7 +1234,7 @@ internal sealed class XmlDocumentMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlGetError.Text, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlGetError.Text, xml, e.Message));
 			}
 
 			xmlDict.Add(idx, doc);
@@ -1369,7 +1369,7 @@ internal sealed class XmlSetMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 			}
 		}
 
@@ -1383,7 +1383,7 @@ internal sealed class XmlSetMethod : FunctionMethod
 		}
 		catch (System.Xml.XPath.XPathException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlXPathParseError.Text, Name, path, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlXPathParseError.Text, Name, path, e.Message));
 		}
 
 		bool setAllNodes = slots.Count >= 4 && slots.Int(exm, 3) != 0;
@@ -1722,7 +1722,7 @@ internal sealed class XmlAddNodeMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 			}
 		}
 
@@ -1735,7 +1735,7 @@ internal sealed class XmlAddNodeMethod : FunctionMethod
 		}
 		catch (System.Xml.XPath.XPathException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlXPathParseError.Text, Name, path, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlXPathParseError.Text, Name, path, e.Message));
 		}
 
 		if (nodes.Count > 0)
@@ -1753,7 +1753,7 @@ internal sealed class XmlAddNodeMethod : FunctionMethod
 				}
 				catch (XmlException e)
 				{
-					throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+					throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 				}
 
 				// LoadXml above throws for a document without a root element, which is the only way DocumentElement
@@ -1924,7 +1924,7 @@ internal sealed class XmlRemoveNodeMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 			}
 		}
 
@@ -1937,7 +1937,7 @@ internal sealed class XmlRemoveNodeMethod : FunctionMethod
 		}
 		catch (System.Xml.XPath.XPathException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlXPathParseError.Text, Name, path, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlXPathParseError.Text, Name, path, e.Message));
 		}
 
 		if (nodes.Count > 0)
@@ -2027,7 +2027,7 @@ internal sealed class XmlReplaceMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 			}
 		}
 		bool saveToArg0 = true;
@@ -2063,7 +2063,7 @@ internal sealed class XmlReplaceMethod : FunctionMethod
 			}
 			catch (XmlException e)
 			{
-				throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+				throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 			}
 		}
 
@@ -2076,7 +2076,7 @@ internal sealed class XmlReplaceMethod : FunctionMethod
 		}
 		catch (System.Xml.XPath.XPathException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlXPathParseError.Text, Name, path, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlXPathParseError.Text, Name, path, e.Message));
 		}
 
 		if (nodes.Count > 0)
@@ -2398,7 +2398,7 @@ internal sealed class DataTableColumnManagementMethod : FunctionMethod
 
 			if (t == null)
 			{
-				throw new CodeEE(string.Format(trerror.UnsupportedType.Text, Name));
+				throw new CodeEE(string.Format(TrError.UnsupportedType.Text, Name));
 			}
 		}
 
@@ -2484,7 +2484,7 @@ internal sealed class DataTableRowSetMethod : FunctionMethod
 	{
 		if (name == "id")
 		{
-			throw new CodeEE(string.Format(trerror.DTCanNotEditIdColumn.Text, Name, key));
+			throw new CodeEE(string.Format(TrError.DTCanNotEditIdColumn.Text, Name, key));
 		}
 
 		Utils.DataTable.RequireColumn(dt, Name, key, name);
@@ -2503,7 +2503,7 @@ internal sealed class DataTableRowSetMethod : FunctionMethod
 		{
 			case true when !v.IsString:
 			case false when !v.IsInteger:
-				throw new CodeEE(string.Format(trerror.DTInvalidDataType.Text, Name, key, name));
+				throw new CodeEE(string.Format(TrError.DTInvalidDataType.Text, Name, key, name));
 			case true:
 				row[name] = v.GetStrValue(exm);
 				break;
@@ -2518,7 +2518,7 @@ internal sealed class DataTableRowSetMethod : FunctionMethod
 		CheckName(dt, name, key);
 		if (dt.Columns[name]!.DataType != typeof(string))
 		{
-			throw new CodeEE(string.Format(trerror.DTInvalidDataType.Text, Name, key, name));
+			throw new CodeEE(string.Format(TrError.DTInvalidDataType.Text, Name, key, name));
 		}
 
 		row[name] = str;
@@ -2529,7 +2529,7 @@ internal sealed class DataTableRowSetMethod : FunctionMethod
 		CheckName(dt, name, key);
 		if (dt.Columns[name]!.DataType == typeof(string))
 		{
-			throw new CodeEE(string.Format(trerror.DTInvalidDataType.Text, Name, key, name));
+			throw new CodeEE(string.Format(TrError.DTInvalidDataType.Text, Name, key, name));
 		}
 
 		row[name] = Utils.DataTable.ConvertInt(v, dt.Columns[name]!.DataType);
@@ -3439,7 +3439,7 @@ internal sealed class MapFromXmlMethod : FunctionMethod
 		}
 		catch (XmlException e)
 		{
-			throw new CodeEE(string.Format(trerror.XmlParseError.Text, Name, xml, e.Message));
+			throw new CodeEE(string.Format(TrError.XmlParseError.Text, Name, xml, e.Message));
 		}
 
 		for (int i = 0; i < nodes.Count; i++)

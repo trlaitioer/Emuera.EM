@@ -4,7 +4,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Function;
 
@@ -126,7 +126,7 @@ internal sealed class UserDefinedRefMethodTerm : SuperUserDefinedMethodTerm
 		{
 			if (reffunc.CalledFunction == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefFunc.Text, reffunc.Name));
+				throw new CodeEE(string.Format(TrError.EmptyRefFunc.Text, reffunc.Name));
 			}
 
 			if (!reffunc.CalledFunction.TryConvertArg(srcArgs, out string? errMes, out UserDefinedFunctionArgument? argument))
@@ -144,7 +144,7 @@ internal sealed class UserDefinedRefMethodTerm : SuperUserDefinedMethodTerm
 		{
 			if (reffunc.CalledFunction == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefFunc.Text, reffunc.Name));
+				throw new CodeEE(string.Format(TrError.EmptyRefFunc.Text, reffunc.Name));
 			}
 
 			return reffunc.CalledFunction;
@@ -179,9 +179,9 @@ internal sealed class UserDefinedRefMethodNoArgTerm : SuperUserDefinedMethodTerm
 	}
 
 	private readonly UserDefinedRefMethod reffunc;
-	public override UserDefinedFunctionArgument Argument => throw new CodeEE(string.Format(trerror.RefFuncHasNotArg.Text, reffunc.Name));
+	public override UserDefinedFunctionArgument Argument => throw new CodeEE(string.Format(TrError.RefFuncHasNotArg.Text, reffunc.Name));
 
-	public override CalledFunction Call => throw new CodeEE(string.Format(trerror.RefFuncHasNotArg.Text, reffunc.Name));
+	public override CalledFunction Call => throw new CodeEE(string.Format(TrError.RefFuncHasNotArg.Text, reffunc.Name));
 
 	public string GetRefName()
 	{
@@ -195,17 +195,17 @@ internal sealed class UserDefinedRefMethodNoArgTerm : SuperUserDefinedMethodTerm
 
 	public override long GetIntValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.RefFuncHasNotArg.Text, reffunc.Name));
+		throw new CodeEE(string.Format(TrError.RefFuncHasNotArg.Text, reffunc.Name));
 	}
 
 	public override string GetStrValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.RefFuncHasNotArg.Text, reffunc.Name));
+		throw new CodeEE(string.Format(TrError.RefFuncHasNotArg.Text, reffunc.Name));
 	}
 
 	public override SingleTerm GetValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.RefFuncHasNotArg.Text, reffunc.Name));
+		throw new CodeEE(string.Format(TrError.RefFuncHasNotArg.Text, reffunc.Name));
 	}
 
 	public override AExpression Restructure(ExpressionMediator exm)

@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Data;
 
@@ -50,32 +50,32 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("CONST", cmp):
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
 					}
 
 					if (ret.Global)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
 					}
 
 					if (ret.Save)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "SAVEDATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "SAVEDATA"), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
 					}
 
 					if (!ret.Static)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "DYNAMIC"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "DYNAMIC"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					ret.Const = true;
@@ -86,32 +86,32 @@ internal sealed class UserDefinedVariableData
 					//	throw new CodeEE("広域変数の宣言に" + keyword + "キーワードは指定できません", sc);
 					if (staticDefined && ret.Static)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "STATIC"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "STATIC"), sc);
 					}
 
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
 					}
 
 					if (ret.Global)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
 					}
 
 					if (ret.Save)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "SAVEDATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "SAVEDATA"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					ret.Reference = true;
@@ -120,27 +120,27 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("DYNAMIC", cmp):
 					if (!isPrivate)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotUseKeywordGlobalVar.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.CanNotUseKeywordGlobalVar.Text, keyword), sc);
 					}
 
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
 					}
 
 					if (staticDefined)
 					{
 						if (ret.Static)
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "STATIC", "DYNAMIC"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "STATIC", "DYNAMIC"), sc);
 						}
 
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					staticDefined = true;
@@ -149,27 +149,27 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("STATIC", cmp):
 					if (!isPrivate)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotUseKeywordGlobalVar.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.CanNotUseKeywordGlobalVar.Text, keyword), sc);
 					}
 
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
 					}
 
 					if (staticDefined)
 					{
 						if (!ret.Static)
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "STATIC", "DYNAMIC"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "STATIC", "DYNAMIC"), sc);
 						}
 
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
 					}
 
 					staticDefined = true;
@@ -178,33 +178,33 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("GLOBAL", cmp):
 					if (isPrivate)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotUseKeywordLocalVar.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.CanNotUseKeywordLocalVar.Text, keyword), sc);
 					}
 
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CHARADATA"), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
 					}
 
 					if (staticDefined)
 					{
 						if (ret.Static)
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "STATIC", "GLOBAL"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "STATIC", "GLOBAL"), sc);
 						}
 						else
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "DYNAMIC", "GLOBAL"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "DYNAMIC", "GLOBAL"), sc);
 						}
 					}
 
@@ -213,32 +213,32 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("SAVEDATA", cmp):
 					if (isPrivate)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotUseKeywordLocalVar.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.CanNotUseKeywordLocalVar.Text, keyword), sc);
 					}
 
 					if (staticDefined)
 					{
 						if (ret.Static)
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "STATIC", "SAVEDATA"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "STATIC", "SAVEDATA"), sc);
 						}
 
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, "DYNAMIC", "SAVEDATA"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, "DYNAMIC", "SAVEDATA"), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
 					}
 
 					if (ret.Save)
 					{
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					ret.Save = true;
@@ -246,37 +246,37 @@ internal sealed class UserDefinedVariableData
 				case var _ when keyword.Equals("CHARADATA", cmp):
 					if (isPrivate)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotUseKeywordLocalVar.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.CanNotUseKeywordLocalVar.Text, keyword), sc);
 					}
 
 					if (ret.Reference)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "REF"), sc);
 					}
 
 					if (ret.Const)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "CONST"), sc);
 					}
 
 					if (staticDefined)
 					{
 						if (ret.Static)
 						{
-							throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "STATIC"), sc);
+							throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "STATIC"), sc);
 						}
 
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "DYNAMIC"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "DYNAMIC"), sc);
 					}
 
 					if (ret.Global)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
+						throw new CodeEE(string.Format(TrError.CanNotSpecifiedWith.Text, keyword, "GLOBAL"), sc);
 					}
 
 					if (ret.CharaData)
 					{
-						throw new CodeEE(string.Format(trerror.DuplicateKeyword.Text, keyword), sc);
+						throw new CodeEE(string.Format(TrError.DuplicateKeyword.Text, keyword), sc);
 					}
 
 					ret.CharaData = true;
@@ -290,7 +290,7 @@ internal sealed class UserDefinedVariableData
 	whilebreak:
 		if (ret.Name == null)
 		{
-			throw new CodeEE(string.Format(trerror.NotVarAfterKeyword.Text, keyword), sc);
+			throw new CodeEE(string.Format(TrError.NotVarAfterKeyword.Text, keyword), sc);
 		}
 
 		if (Config.Config.UseERD && Config.Config.CheckDuplicateIdentifier)
@@ -325,7 +325,7 @@ internal sealed class UserDefinedVariableData
 		{
 			if (ret.Const)
 			{
-				throw new CodeEE(trerror.ConstHasNotInitialValue.Text);
+				throw new CodeEE(TrError.ConstHasNotInitialValue.Text);
 			}
 
 			sizeNum.Add(1);
@@ -341,7 +341,7 @@ internal sealed class UserDefinedVariableData
 
 				if (wc.Current.Type != ',')
 				{
-					throw new CodeEE(trerror.WrongFormat.Text, sc);
+					throw new CodeEE(TrError.WrongFormat.Text, sc);
 				}
 
 				wc.ShiftNext();
@@ -361,7 +361,7 @@ internal sealed class UserDefinedVariableData
 
 				if (wc.EOL)
 				{
-					throw new CodeEE(trerror.HasNotExpressionAfterComma.Text, sc);
+					throw new CodeEE(TrError.HasNotExpressionAfterComma.Text, sc);
 				}
 
 				AExpression arg = ExpressionParser.ReduceIntegerTerm(wc, TermEndWith.Comma_Assignment);
@@ -371,14 +371,14 @@ internal sealed class UserDefinedVariableData
 				//the initial-value path below folds the same way.
 				if (arg.Restructure(GlobalStatic.EMediator) is not SingleLongTerm sizeTerm)
 				{
-					throw new CodeEE(trerror.HasNotExpressionAfterComma.Text, sc);
+					throw new CodeEE(TrError.HasNotExpressionAfterComma.Text, sc);
 				}
 
 				if (ret.Reference) //参照型には要素数指定不可(0にするか書かないかどっちか
 				{
 					if (sizeTerm.Int != 0)
 					{
-						throw new CodeEE(trerror.CanNotSizedRef.Text, sc);
+						throw new CodeEE(TrError.CanNotSizedRef.Text, sc);
 					}
 
 					continue;
@@ -386,7 +386,7 @@ internal sealed class UserDefinedVariableData
 
 				if (sizeTerm.Int is <= 0 or > 1000000)
 				{
-					throw new CodeEE(trerror.OoRDefinable.Text, sc);
+					throw new CodeEE(TrError.OoRDefinable.Text, sc);
 				}
 
 				sizeNum.Add((int)sizeTerm.Int);
@@ -398,29 +398,29 @@ internal sealed class UserDefinedVariableData
 		{
 			if (ret.Const)
 			{
-				throw new CodeEE(trerror.ConstHasNotInitialValue.Text);
+				throw new CodeEE(TrError.ConstHasNotInitialValue.Text);
 			}
 		}
 		else //初期値指定あり
 		{
 			if (((OperatorWord)wc.Current).Code != OperatorCode.Assignment)
 			{
-				throw new CodeEE(trerror.UnexpectedOp.Text);
+				throw new CodeEE(TrError.UnexpectedOp.Text);
 			}
 
 			if (ret.Reference)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotSetInitialValue.Text, trerror.RefType.Text));
+				throw new CodeEE(string.Format(TrError.CanNotSetInitialValue.Text, TrError.RefType.Text));
 			}
 
 			if (sizeNum.Count >= 2)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotSetInitialValue.Text, trerror.MultidimType.Text));
+				throw new CodeEE(string.Format(TrError.CanNotSetInitialValue.Text, TrError.MultidimType.Text));
 			}
 
 			if (ret.CharaData)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotSetInitialValue.Text, trerror.CharaType.Text));
+				throw new CodeEE(string.Format(TrError.CanNotSetInitialValue.Text, TrError.CharaType.Text));
 			}
 
 			int size = 0;
@@ -433,19 +433,19 @@ internal sealed class UserDefinedVariableData
 			List<AExpression?> terms = ExpressionParser.ReduceArguments(wc, ArgsEndWith.EoL, false);
 			if (terms.Count == 0)
 			{
-				throw new CodeEE(trerror.ArrayVarCanNotOmitInitialValue.Text);
+				throw new CodeEE(TrError.ArrayVarCanNotOmitInitialValue.Text);
 			}
 
 			if (size > 0)
 			{
 				if (terms.Count > size)
 				{
-					throw new CodeEE(trerror.InitialValueMoreThanArraySize.Text);
+					throw new CodeEE(TrError.InitialValueMoreThanArraySize.Text);
 				}
 
 				if (ret.Const && terms.Count != size)
 				{
-					throw new CodeEE(trerror.ConstInitialValueDifferentArraySize.Text);
+					throw new CodeEE(TrError.ConstInitialValueDifferentArraySize.Text);
 				}
 			}
 
@@ -463,18 +463,18 @@ internal sealed class UserDefinedVariableData
 				AExpression? term = terms[i];
 				if (term == null)
 				{
-					throw new CodeEE(trerror.ArrayVarCanNotOmitInitialValue.Text);
+					throw new CodeEE(TrError.ArrayVarCanNotOmitInitialValue.Text);
 				}
 
 				term = term.Restructure(GlobalStatic.EMediator);
 				if (term is not SingleTerm sTerm)
 				{
-					throw new CodeEE(trerror.InitialValueOnlyConst.Text);
+					throw new CodeEE(TrError.InitialValueOnlyConst.Text);
 				}
 
 				if (dims != sTerm.IsString)
 				{
-					throw new CodeEE(trerror.NotMatchVarTypeAndInitialValue.Text);
+					throw new CodeEE(TrError.NotMatchVarTypeAndInitialValue.Text);
 				}
 
 				if (dims)
@@ -495,7 +495,7 @@ internal sealed class UserDefinedVariableData
 
 		if (!wc.EOL)
 		{
-			throw new CodeEE(trerror.WrongFormat.Text, sc);
+			throw new CodeEE(TrError.WrongFormat.Text, sc);
 		}
 
 		if (sizeNum.Count == 0)
@@ -508,11 +508,11 @@ internal sealed class UserDefinedVariableData
 		switch (ret)
 		{
 			case { Const: true, Dimension: > 1 }:
-				throw new CodeEE(trerror.CanNotDeclareConstArray.Text);
+				throw new CodeEE(TrError.CanNotDeclareConstArray.Text);
 			case { CharaData: true, Dimension: > 2 }:
-				throw new CodeEE(trerror.CharaVarCanNotDeclareMoreThan3D.Text, sc);
+				throw new CodeEE(TrError.CharaVarCanNotDeclareMoreThan3D.Text, sc);
 			case { Dimension: > 3 }:
-				throw new CodeEE(trerror.VarCanNotDeclareMoreThan4D.Text, sc);
+				throw new CodeEE(TrError.VarCanNotDeclareMoreThan4D.Text, sc);
 		}
 
 		ret.Lengths = new int[sizeNum.Count];
@@ -530,7 +530,7 @@ internal sealed class UserDefinedVariableData
 
 		if (totalBytes is <= 0 or > 1000000)
 		{
-			throw new CodeEE(trerror.OoRDefinable.Text, sc);
+			throw new CodeEE(TrError.OoRDefinable.Text, sc);
 		}
 
 		if (isPrivate || !ret.Save || Config.Config.SystemSaveInBinary)
@@ -540,10 +540,10 @@ internal sealed class UserDefinedVariableData
 
 		if (dims && ret.Dimension > 1)
 		{
-			throw new CodeEE(trerror.StrVarrRequiredBinaryOption.Text, sc);
+			throw new CodeEE(TrError.StrVarrRequiredBinaryOption.Text, sc);
 		}
 
-		return ret.CharaData ? throw new CodeEE(trerror.CharaStrRequiredBinaryOption.Text, sc) : ret;
+		return ret.CharaData ? throw new CodeEE(TrError.CharaStrRequiredBinaryOption.Text, sc) : ret;
 	}
 }
 

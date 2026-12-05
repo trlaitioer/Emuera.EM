@@ -17,8 +17,8 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
 
@@ -59,9 +59,9 @@ internal sealed class ErbLoader(
 				if (displayReport)
 				{
 #if DEBUG
-					output?.PrintSystemLine(string.Format(trsl.ElapsedTimeLoad.Text, (DateTime.Now - startTime).TotalMilliseconds, filename));
+					output?.PrintSystemLine(string.Format(TrSystemLine.ElapsedTimeLoad.Text, (DateTime.Now - startTime).TotalMilliseconds, filename));
 #else
-					output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
+					output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, filename));
 #endif
 				}
 				await Task.Run(() => loadErb(file, filename, isOnlyEvent, diagnostics));
@@ -90,7 +90,7 @@ internal sealed class ErbLoader(
 					}
 					if (Program.AnalysisMode)
 					{
-						output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, fname));
+						output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, fname));
 					}
 					loadErb(fullPath, fname, isOnlyEvent, diagnostics);
 				}
@@ -150,7 +150,7 @@ internal sealed class ErbLoader(
 
 			if (displayReport)
 			{
-				output?.PrintSystemLine(trsl.BuildingUserFunc.Text);
+				output?.PrintSystemLine(TrSystemLine.BuildingUserFunc.Text);
 			}
 			using (ParserMediator.Capture(pending))
 			{
@@ -160,7 +160,7 @@ internal sealed class ErbLoader(
 			labelDic.Initialized = true;
 			if (displayReport)
 			{
-				output?.PrintSystemLine(trsl.CheckingSyntax.Text);
+				output?.PrintSystemLine(TrSystemLine.CheckingSyntax.Text);
 			}
 
 			ScriptParseSummary summary;
@@ -175,7 +175,7 @@ internal sealed class ErbLoader(
 			PrintParseTotals(summary.UsedLabels);
 			if (displayReport)
 			{
-				output?.PrintSystemLine(trsl.LoadComplete.Text);
+				output?.PrintSystemLine(TrSystemLine.LoadComplete.Text);
 			}
 		}
 		catch (Exception e)
@@ -198,7 +198,7 @@ internal sealed class ErbLoader(
 #if DEBUG
 			if (startTime is DateTime start)
 			{
-				output?.PrintSystemLine(string.Format(trsl.ElapsedTime.Text, (DateTime.Now - start).TotalMilliseconds));
+				output?.PrintSystemLine(string.Format(TrSystemLine.ElapsedTime.Text, (DateTime.Now - start).TotalMilliseconds));
 			}
 #endif
 		}
@@ -221,13 +221,13 @@ internal sealed class ErbLoader(
 				case "SKIPSTART":
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
 					if (skip)
 					{
-						ParserMediator.Warn(trerror.DuplicateSkipstart.Text, position, 1);
+						ParserMediator.Warn(TrError.DuplicateSkipstart.Text, position, 1);
 						break;
 					}
 
@@ -241,7 +241,7 @@ internal sealed class ErbLoader(
 				case "IF_DEBUG":
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
@@ -254,7 +254,7 @@ internal sealed class ErbLoader(
 				case "IF_NDEBUG":
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
@@ -267,7 +267,7 @@ internal sealed class ErbLoader(
 				case "IF":
 					if (string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingArguments.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.MissingArguments.Text, token), position, 1);
 						break;
 					}
 
@@ -280,13 +280,13 @@ internal sealed class ErbLoader(
 				case "ELSEIF":
 					if (string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingArguments.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.MissingArguments.Text, token), position, 1);
 						break;
 					}
 
 					if (ppMatch.Count == 0 || ppMatch.Pop() != "ELSEIF")
 					{
-						ParserMediator.Warn(string.Format(trerror.IsInvalid.Text, "[ELSEIF]"), position, 1);
+						ParserMediator.Warn(string.Format(TrError.IsInvalid.Text, "[ELSEIF]"), position, 1);
 						break;
 					}
 
@@ -297,13 +297,13 @@ internal sealed class ErbLoader(
 				case "ELSE":
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
 					if (ppMatch.Count == 0 || ppMatch.Pop() != "ELSEIF")
 					{
-						ParserMediator.Warn(string.Format(trerror.IsInvalid.Text, "[ELSE]"), position, 1);
+						ParserMediator.Warn(string.Format(TrError.IsInvalid.Text, "[ELSE]"), position, 1);
 						break;
 					}
 
@@ -316,14 +316,14 @@ internal sealed class ErbLoader(
 				{
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
 					string match = ppMatch.Count == 0 ? "" : ppMatch.Pop();
 					if (match != "SKIPEND")
 					{
-						ParserMediator.Warn(trerror.UnexpectedSkipend.Text, position, 1);
+						ParserMediator.Warn(TrError.UnexpectedSkipend.Text, position, 1);
 						break;
 					}
 
@@ -336,14 +336,14 @@ internal sealed class ErbLoader(
 				{
 					if (!string.IsNullOrEmpty(token2))
 					{
-						ParserMediator.Warn(string.Format(trerror.HasTooManyArg.Text, token), position, 1);
+						ParserMediator.Warn(string.Format(TrError.HasTooManyArg.Text, token), position, 1);
 						break;
 					}
 
 					string match = ppMatch.Count == 0 ? "" : ppMatch.Pop();
 					if (match != "ENDIF" && match != "ELSEIF")
 					{
-						ParserMediator.Warn(trerror.UnexpectedMacroEndif.Text, position, 1);
+						ParserMediator.Warn(TrError.UnexpectedMacroEndif.Text, position, 1);
 						break;
 					}
 
@@ -352,7 +352,7 @@ internal sealed class ErbLoader(
 				}
 				break;
 				default:
-					ParserMediator.Warn(trerror.UnrecognizedPreprosessor.Text, position, 1);
+					ParserMediator.Warn(TrError.UnrecognizedPreprosessor.Text, position, 1);
 					break;
 			}
 
@@ -375,7 +375,7 @@ internal sealed class ErbLoader(
 				match = "ENDIF";
 			}
 
-			ParserMediator.Warn(string.Format(trerror.TheresNo.Text, match), position, 1);
+			ParserMediator.Warn(string.Format(TrError.TheresNo.Text, match), position, 1);
 		}
 	}
 
@@ -389,7 +389,7 @@ internal sealed class ErbLoader(
 
 		if (!Preload.TryGetFileLines(filepath, out string[]? lines))
 		{
-			diagnostics.Add(new ParserDiagnostic(string.Format(trerror.FailedOpenFile.Text, filename),
+			diagnostics.Add(new ParserDiagnostic(string.Format(TrError.FailedOpenFile.Text, filename),
 				new ScriptPosition(filename, -1), 2, Kind: ParserDiagnosticKind.FileReadError));
 			return;
 		}
@@ -421,14 +421,14 @@ internal sealed class ErbLoader(
 				string token2 = LexicalAnalyzer.ReadSingleIdentifier(st);
 				if (string.IsNullOrEmpty(token) || st.Current != ']')
 				{
-					ParserMediator.Warn(trerror.InvalidSBrackets.Text, position, 1);
+					ParserMediator.Warn(TrError.InvalidSBrackets.Text, position, 1);
 				}
 
 				ppstate.AddKeyWord(token, token2, position);
 				st.ShiftNext();
 				if (!st.EOS)
 				{
-					ParserMediator.Warn(string.Format(trerror.IgnoreAfterPreprosessor.Text, token), position, 1);
+					ParserMediator.Warn(string.Format(TrError.IgnoreAfterPreprosessor.Text, token), position, 1);
 				}
 
 				continue;
@@ -446,7 +446,7 @@ internal sealed class ErbLoader(
 			{
 				if (lastLine is not FunctionLabelLine funcLine)
 				{
-					ParserMediator.Warn(trerror.InvalidSharp.Text, position, 1);
+					ParserMediator.Warn(TrError.InvalidSharp.Text, position, 1);
 					continue;
 				}
 
@@ -489,7 +489,7 @@ internal sealed class ErbLoader(
 								// FunctionLabelLine and InstructionLine are only built by
 								// LogicalLineParser (ParseLabelLine / ParseLine), each with a position.
 								ParserMediator.Warn(
-									string.Format(trerror.FuncIsAlreadyDefined.Text, label.LabelName, seniorLabel.Position!.Value.Filename,
+									string.Format(TrError.FuncIsAlreadyDefined.Text, label.LabelName, seniorLabel.Position!.Value.Filename,
 										seniorLabel.Position!.Value.LineNo.ToString()), position, 1);
 								funcCount = -1;
 							}
@@ -514,7 +514,7 @@ internal sealed class ErbLoader(
 							// and the lookup cannot miss; Position is set by the parser, as for every line.
 							ScriptPosition? pos = labelDic.GetLabelDollar(gotoLabel.LabelName, lastLabelLine)!.Position;
 							ParserMediator.Warn(
-								string.Format(trerror.LabelIsAlreadyDefined.Text, gotoLabel.LabelName, pos!.Value.Filename,
+								string.Format(TrError.LabelIsAlreadyDefined.Text, gotoLabel.LabelName, pos!.Value.Filename,
 									pos.Value.LineNo.ToString()), position, 2);
 						}
 					}
@@ -539,7 +539,7 @@ internal sealed class ErbLoader(
 				// to parse is not warned about a second time here.
 				if (lastLabelLine == null && nextLine is not InvalidLine)
 				{
-					ParserMediator.Warn(trerror.LineBeforeFunc.Text, position, 1);
+					ParserMediator.Warn(TrError.LineBeforeFunc.Text, position, 1);
 				}
 
 				switch (nextLine)
@@ -556,13 +556,13 @@ internal sealed class ErbLoader(
 						switch (instruction.FunctionCode)
 						{
 							case FunctionCode.RANDOMIZE:
-								ParserMediator.Warn(trerror.IgnoreRandomize.Text, position, 0);
+								ParserMediator.Warn(TrError.IgnoreRandomize.Text, position, 0);
 								break;
 							case FunctionCode.DUMPRAND:
-								ParserMediator.Warn(trerror.CanNotUseDumprand.Text, position, 0);
+								ParserMediator.Warn(TrError.CanNotUseDumprand.Text, position, 0);
 								break;
 							case FunctionCode.INITRAND:
-								ParserMediator.Warn(trerror.CanNotUseInitrand.Text, position, 0);
+								ParserMediator.Warn(TrError.CanNotUseInitrand.Text, position, 0);
 								break;
 						}
 
@@ -618,8 +618,8 @@ internal sealed class ErbLoader(
 					errmes = exc.GetType() + ":" + errmes;
 				}
 
-				ParserMediator.Warn(string.Format(trerror.FuncArgError.Text, label.LabelName, errmes), label, 2, true, false);
-				label.ErrMes = trerror.CalledFailedFunc.Text;
+				ParserMediator.Warn(string.Format(TrError.FuncArgError.Text, label.LabelName, errmes), label, 2, true, false);
+				label.ErrMes = TrError.CalledFailedFunc.Text;
 			}
 			finally
 			{
@@ -644,7 +644,7 @@ internal sealed class ErbLoader(
 		{
 			if (!wc.EOL)
 			{
-				ParserMediator.Warn(string.Format(trerror.EventFuncHasArg.Text, label.LabelName), label, 2, true, false);
+				ParserMediator.Warn(string.Format(TrError.EventFuncHasArg.Text, label.LabelName), label, 2, true, false);
 			}
 
 			//label.SubNames = subNames;
@@ -659,14 +659,14 @@ internal sealed class ErbLoader(
 		{
 			if (label.IsSystem)
 			{
-				ParserMediator.Warn(string.Format(trerror.SystemFuncHasArg.Text, label.LabelName), label, 2, true, false);
+				ParserMediator.Warn(string.Format(TrError.SystemFuncHasArg.Text, label.LabelName), label, 2, true, false);
 			}
 
 			SymbolWord? symbol = wc.Current as SymbolWord;
 			wc.ShiftNext();
 			if (symbol == null)
 			{
-				errMes = trerror.WrongArgFormat.Text;
+				errMes = TrError.WrongArgFormat.Text;
 				goto err;
 			}
 
@@ -675,7 +675,7 @@ internal sealed class ErbLoader(
 				List<AExpression?> subNamesRow = ExpressionParser.ReduceArguments(wc, ArgsEndWith.RightBracket, false);
 				if (subNamesRow.Count == 0)
 				{
-					errMes = trerror.CanNotEmptyFuncSBrackets.Text;
+					errMes = TrError.CanNotEmptyFuncSBrackets.Text;
 					goto err;
 				}
 
@@ -684,7 +684,7 @@ internal sealed class ErbLoader(
 				{
 					if (subNamesRow[i] == null)
 					{
-						errMes = trerror.CanNotOmitFuncDefineArg.Text;
+						errMes = TrError.CanNotOmitFuncDefineArg.Text;
 						goto err;
 					}
 
@@ -695,14 +695,14 @@ internal sealed class ErbLoader(
 						continue;
 					}
 
-					errMes = trerror.FuncDefineArgOnlyConst.Text;
+					errMes = TrError.FuncDefineArgOnlyConst.Text;
 					goto err;
 				}
 
 				symbol = wc.Current as SymbolWord;
 				if (!wc.EOL && symbol == null)
 				{
-					errMes = trerror.WrongArgFormat.Text;
+					errMes = TrError.WrongArgFormat.Text;
 					goto err;
 				}
 
@@ -722,7 +722,7 @@ internal sealed class ErbLoader(
 				}
 				else
 				{
-					errMes = trerror.WrongArgFormat.Text;
+					errMes = TrError.WrongArgFormat.Text;
 					goto err;
 				}
 
@@ -740,20 +740,20 @@ internal sealed class ErbLoader(
 					// omitted default becomes a NullTerm), so this entry is never null.
 					if (!(term!.Restructure(exm) is VariableTerm vTerm) || vTerm.Identifier.IsConst)
 					{
-						errMes = trerror.ArgCanOnlyAssignableVar.Text;
+						errMes = TrError.ArgCanOnlyAssignableVar.Text;
 						goto err;
 					}
 					else if (!vTerm.Identifier.IsReference) //参照型なら添え字不要
 					{
 						if (vTerm is VariableNoArgTerm)
 						{
-							errMes = string.Format(trerror.ArgHasNotSubscript.Text, vTerm.Identifier.Name);
+							errMes = string.Format(TrError.ArgHasNotSubscript.Text, vTerm.Identifier.Name);
 							goto err;
 						}
 
 						if (!vTerm.isAllConst)
 						{
-							errMes = trerror.ArgSubscriptOnlyConst.Text;
+							errMes = TrError.ArgSubscriptOnlyConst.Text;
 							goto err;
 						}
 					}
@@ -762,7 +762,7 @@ internal sealed class ErbLoader(
 					{
 						if (vTerm.checkSameTerm(args[j]))
 						{
-							ParserMediator.Warn(string.Format(trerror.DuplicateArg.Text, i + 1, vTerm.GetFullString(), j + 1), label, 1, false,
+							ParserMediator.Warn(string.Format(TrError.DuplicateArg.Text, i + 1, vTerm.GetFullString(), j + 1), label, 1, false,
 								false);
 						}
 					}
@@ -799,24 +799,24 @@ internal sealed class ErbLoader(
 						def = term!.Restructure(exm) as SingleTerm;
 						if (def == null)
 						{
-							errMes = trerror.ArgCanOnlyConst.Text;
+							errMes = TrError.ArgCanOnlyConst.Text;
 							goto err;
 						}
 
 						if (!canDef)
 						{
-							errMes = trerror.ArgCanOnlyPrivVar.Text;
+							errMes = TrError.ArgCanOnlyPrivVar.Text;
 							goto err;
 						}
 						else if (vTerm.Identifier.IsReference)
 						{
-							errMes = trerror.RefArgCanNotInitialize.Text;
+							errMes = TrError.RefArgCanNotInitialize.Text;
 							goto err;
 						}
 
 						if (vTerm.GetOperandType() != def.GetOperandType())
 						{
-							errMes = trerror.NotMatchTypeArgAndInitialValue.Text;
+							errMes = TrError.NotMatchTypeArgAndInitialValue.Text;
 							goto err;
 						}
 					}
@@ -829,7 +829,7 @@ internal sealed class ErbLoader(
 
 		if (!wc.EOL)
 		{
-			errMes = trerror.WrongArgFormat.Text;
+			errMes = TrError.WrongArgFormat.Text;
 			goto err;
 		}
 
@@ -840,7 +840,7 @@ internal sealed class ErbLoader(
 		label.ArgsLength = maxArgs;
 		return;
 	err:
-		ParserMediator.Warn(string.Format(trerror.FuncArgError.Text, label.LabelName, errMes), label, 2, true, false);
+		ParserMediator.Warn(string.Format(TrError.FuncArgError.Text, label.LabelName, errMes), label, 2, true, false);
 	}
 
 
@@ -929,7 +929,7 @@ internal sealed class ErbLoader(
 			//callform系が使われたら全ての関数が呼び出されたとみなす。
 			if (Program.AnalysisMode)
 			{
-				output?.PrintSystemLine(trerror.BeNotFuncCheckBecauseUseCallform.Text);
+				output?.PrintSystemLine(TrError.BeNotFuncCheckBecauseUseCallform.Text);
 			}
 
 			foreach (FunctionLabelLine label in labelList)
@@ -985,7 +985,7 @@ internal sealed class ErbLoader(
 				}
 				else
 				{
-					ParserMediator.Warn(string.Format(trerror.FuncNeverCalled.Text, label.LabelName), label, 1, false, false);
+					ParserMediator.Warn(string.Format(TrError.FuncNeverCalled.Text, label.LabelName), label, 1, false, false);
 				}
 
 				if (!ignoreUncalledFunction)
@@ -998,7 +998,7 @@ internal sealed class ErbLoader(
 					&& !label.NextLine.IsError
 				)
 				{
-					ParserMediator.MarkError(label.NextLine, trerror.CalledIgnoredFunction.Text);
+					ParserMediator.MarkError(label.NextLine, TrError.CalledIgnoredFunction.Text);
 				}
 			}
 		}
@@ -1045,7 +1045,7 @@ internal sealed class ErbLoader(
 
 		if (sentenceFuncs != null && (warningDic.Count > 0 || sentenceFuncs.Count > 0))
 		{
-			output?.PrintError(trerror.UndefinedFunctions.Text);
+			output?.PrintError(TrError.UndefinedFunctions.Text);
 			List<KeyValuePair<string, long>> generalFuncs;
 			lock (warningDicLock)
 			{
@@ -1054,19 +1054,19 @@ internal sealed class ErbLoader(
 
 			if (generalFuncs.Count > 0)
 			{
-				output?.PrintError(trerror.GeneralFunc.Text);
+				output?.PrintError(TrError.GeneralFunc.Text);
 				foreach (KeyValuePair<string, long> pair in generalFuncs)
 				{
-					output?.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
+					output?.PrintError("　　" + pair.Key + ": " + pair.Value + TrError.Occurrences.Text);
 				}
 			}
 
 			if (sentenceFuncs.Count > 0)
 			{
-				output?.PrintError(trerror.SentenceFunc.Text);
+				output?.PrintError(TrError.SentenceFunc.Text);
 				foreach (KeyValuePair<string, long> pair in sentenceFuncs)
 				{
-					output?.PrintError("　　" + pair.Key + ": " + pair.Value + trerror.Occurrences.Text);
+					output?.PrintError("　　" + pair.Key + ": " + pair.Value + TrError.Occurrences.Text);
 				}
 			}
 		}
@@ -1076,12 +1076,12 @@ internal sealed class ErbLoader(
 				&& Config.Config.DisplayWarningLevel <= 1
 				&& summary.UncalledWarning != DisplayWarningFlag.IGNORE)
 			{
-				output?.PrintError(string.Format(trerror.IgnoredFuncNeverCalled.Text, summary.IgnoredUncalledFunctions));
+				output?.PrintError(string.Format(TrError.IgnoredFuncNeverCalled.Text, summary.IgnoredUncalledFunctions));
 			}
 
 			if (ignoredMissingFunctions > 0 && Config.Config.DisplayWarningLevel <= 2 && summary.UncalledWarning != DisplayWarningFlag.IGNORE)
 			{
-				output?.PrintError(string.Format(trerror.IgnoredUndefinedFuncCall.Text, ignoredMissingFunctions));
+				output?.PrintError(string.Format(TrError.IgnoredUndefinedFuncCall.Text, ignoredMissingFunctions));
 			}
 		}
 	}
@@ -1105,7 +1105,7 @@ internal sealed class ErbLoader(
 	{
 		if (Config.Config.DisplayReport)
 		{
-			output?.PrintError(string.Format(trerror.TotalFunc.Text, enabledLineCount, labelDic.Count, usedLabelCount));
+			output?.PrintError(string.Format(TrError.TotalFunc.Text, enabledLineCount, labelDic.Count, usedLabelCount));
 		}
 
 		if (!Config.Config.AllowFunctionOverloading || !Config.Config.WarnFunctionOverloading)
@@ -1120,18 +1120,18 @@ internal sealed class ErbLoader(
 		}
 
 		output?.NewLine();
-		output?.PrintError(trerror.OverWriteSystemFuncWarn1.Text);
+		output?.PrintError(TrError.OverWriteSystemFuncWarn1.Text);
 		foreach (string funcname in overloadedList)
 		{
-			output?.PrintSystemLine(string.Format(trerror.OverWriteSystemFuncWarn2.Text, funcname));
+			output?.PrintSystemLine(string.Format(TrError.OverWriteSystemFuncWarn2.Text, funcname));
 		}
 
-		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn3.Text);
+		output?.PrintSystemLine(TrError.OverWriteSystemFuncWarn3.Text);
 		output?.NewLine();
-		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn4.Text);
-		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn5.Text);
-		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn6.Text);
-		output?.PrintSystemLine(trerror.OverWriteSystemFuncWarn7.Text);
+		output?.PrintSystemLine(TrError.OverWriteSystemFuncWarn4.Text);
+		output?.PrintSystemLine(TrError.OverWriteSystemFuncWarn5.Text);
+		output?.PrintSystemLine(TrError.OverWriteSystemFuncWarn6.Text);
+		output?.PrintSystemLine(TrError.OverWriteSystemFuncWarn7.Text);
 	}
 
 
@@ -1140,7 +1140,7 @@ internal sealed class ErbLoader(
 
 	private void ReportUndefinedFunction(string name, InstructionLine line, ParserDiagnostics diagnostics)
 	{
-		string message = string.Format(trerror.NotDefinedFunc.Text, name);
+		string message = string.Format(TrError.NotDefinedFunc.Text, name);
 		if (Program.AnalysisMode)
 		{
 			lock (warningDicLock)
@@ -1204,9 +1204,9 @@ internal sealed class ErbLoader(
 		catch (Exception exc)
 		{
 			string errmes = exc is EmueraException ? exc.Message : exc.GetType() + ":" + exc.Message;
-			ParserMediator.Warn(string.Format(trerror.FuncAnalysisError.Text, label.LabelName, errmes), label, 2, true, false,
+			ParserMediator.Warn(string.Format(TrError.FuncAnalysisError.Text, label.LabelName, errmes), label, 2, true, false,
 				exc is not EmueraException ? exc.StackTrace : null);
-			label.ErrMes = trerror.CalledFailedFunc.Text;
+			label.ErrMes = TrError.CalledFailedFunc.Text;
 			diagnostics.CountParseError();
 		}
 		finally
@@ -1239,7 +1239,7 @@ internal sealed class ErbLoader(
 			{
 				if (!func.Function.IsMethodSafe())
 				{
-					ParserMediator.Warn(string.Format(trerror.CanNotUseInUserFunc.Text, func.Function.Name), nextLine, 2, true, false);
+					ParserMediator.Warn(string.Format(TrError.CanNotUseInUserFunc.Text, func.Function.Name), nextLine, 2, true, false);
 					continue;
 				}
 			}
@@ -1288,7 +1288,7 @@ internal sealed class ErbLoader(
 						or FunctionCode.STRDATA or FunctionCode.DATALIST or FunctionCode.TRYCALLLIST or FunctionCode.TRYJUMPLIST or FunctionCode.TRYGOTOLIST)
 					//|| (currentBaseFunc.FunctionCode == FunctionCode.SELECTCASE))
 					{
-						ParserMediator.Warn(string.Format(trerror.CanNotLabelDefineInSyntax.Text, currentBaseFunc.Function.Name), nextLine, 2,
+						ParserMediator.Warn(string.Format(TrError.CanNotLabelDefineInSyntax.Text, currentBaseFunc.Function.Name), nextLine, 2,
 							true, false);
 					}
 				}
@@ -1309,7 +1309,7 @@ internal sealed class ErbLoader(
 						&& func.FunctionCode != FunctionCode.ENDDATA
 					)
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidInstructionInSyntax.Text, baseFunc.Function.Name, func.Function.Name), func,
+						ParserMediator.Warn(string.Format(TrError.InvalidInstructionInSyntax.Text, baseFunc.Function.Name, func.Function.Name), func,
 							2, true, false);
 						continue;
 					}
@@ -1322,19 +1322,19 @@ internal sealed class ErbLoader(
 							func.FunctionCode != FunctionCode.DATA
 							&& func.FunctionCode != FunctionCode.DATAFORM
 							&& func.FunctionCode != FunctionCode.ENDLIST:
-							ParserMediator.Warn(string.Format(trerror.InvalidInstructionInSyntax.Text, "DATALIST", func.Function.Name), func, 2, true, false);
+							ParserMediator.Warn(string.Format(TrError.InvalidInstructionInSyntax.Text, "DATALIST", func.Function.Name), func, 2, true, false);
 							continue;
 						case FunctionCode.TRYCALLLIST or FunctionCode.TRYJUMPLIST or FunctionCode.TRYGOTOLIST when
 							func.FunctionCode != FunctionCode.FUNC
 							&& func.FunctionCode != FunctionCode.ENDFUNC:
-							ParserMediator.Warn(string.Format(trerror.InvalidInstructionInSyntax.Text, baseFunc.Function.Name, func.Function.Name), func, 2, true, false);
+							ParserMediator.Warn(string.Format(TrError.InvalidInstructionInSyntax.Text, baseFunc.Function.Name, func.Function.Name), func, 2, true, false);
 							continue;
 						case FunctionCode.SELECTCASE when
 							baseFunc.IfCaseList.Count == 0
 							&& func.FunctionCode != FunctionCode.CASE
 							&& func.FunctionCode != FunctionCode.CASEELSE
 							&& func.FunctionCode != FunctionCode.ENDSELECT:
-							ParserMediator.Warn(string.Format(trerror.OutsideSelectcase.Text, func.Function.Name), func, 2, true, false);
+							ParserMediator.Warn(string.Format(TrError.OutsideSelectcase.Text, func.Function.Name), func, 2, true, false);
 							continue;
 					}
 				}
@@ -1348,7 +1348,7 @@ internal sealed class ErbLoader(
 						switch (iLine.FunctionCode)
 						{
 							case FunctionCode.REPEAT:
-								ParserMediator.Warn(trerror.NestedRepeat.Text, func, 1, false, false);
+								ParserMediator.Warn(TrError.NestedRepeat.Text, func, 1, false, false);
 								break;
 							case FunctionCode.FOR:
 							{
@@ -1357,7 +1357,7 @@ internal sealed class ErbLoader(
 								VariableTerm cnt = (iLine.Argument as SpForNextArgment)!.Cnt;
 								if (cnt.Identifier.Name == "COUNT" && cnt is { isAllConst: true, getEl1forArg: 0 })
 								{
-									ParserMediator.Warn(string.Format(trerror.RepeatInsideFor.Text, "0"), func, 1, false, false);
+									ParserMediator.Warn(string.Format(TrError.RepeatInsideFor.Text, "0"), func, 1, false, false);
 								}
 
 								break;
@@ -1403,7 +1403,7 @@ internal sealed class ErbLoader(
 								switch (iLine.FunctionCode)
 								{
 									case FunctionCode.REPEAT when Cnt is { isAllConst: true, getEl1forArg: 0 }:
-										ParserMediator.Warn(string.Format(trerror.RepeatInsideFor.Text, "0"), func, 1, false, false);
+										ParserMediator.Warn(string.Format(TrError.RepeatInsideFor.Text, "0"), func, 1, false, false);
 										break;
 									case FunctionCode.FOR:
 									{
@@ -1412,7 +1412,7 @@ internal sealed class ErbLoader(
 										if (destCnt.Identifier.Name == "COUNT" && Cnt.isAllConst && destCnt.isAllConst &&
 											destCnt.getEl1forArg == Cnt.getEl1forArg)
 										{
-											ParserMediator.Warn(string.Format(trerror.RepeatInsideFor.Text, Cnt.getEl1forArg.ToString()), func, 1, false,
+											ParserMediator.Warn(string.Format(TrError.RepeatInsideFor.Text, Cnt.getEl1forArg.ToString()), func, 1, false,
 												false);
 										}
 
@@ -1460,7 +1460,7 @@ internal sealed class ErbLoader(
 
 					if (loopLine == null)
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidLoopInstruction.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.InvalidLoopInstruction.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
@@ -1474,13 +1474,13 @@ internal sealed class ErbLoader(
 					InstructionLine? ifLine = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (ifLine is not { FunctionCode: FunctionCode.IF })
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidElse.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.InvalidElse.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
 					if (ifLine.IfCaseList[^1].FunctionCode == FunctionCode.ELSE)
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidElseAfterElse.Text, func.Function.Name), func, 1, false, false);
+						ParserMediator.Warn(string.Format(TrError.InvalidElseAfterElse.Text, func.Function.Name), func, 1, false, false);
 					}
 
 					ifLine.IfCaseList.Add(func);
@@ -1491,7 +1491,7 @@ internal sealed class ErbLoader(
 					InstructionLine? ifLine = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (ifLine is not { FunctionCode: FunctionCode.IF })
 					{
-						ParserMediator.Warn(trerror.UnexpectedEndif.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.UnexpectedEndif.Text, func, 2, true, false);
 						break;
 					}
 
@@ -1509,14 +1509,14 @@ internal sealed class ErbLoader(
 					InstructionLine? selectLine = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (selectLine == null || (selectLine.FunctionCode != FunctionCode.SELECTCASE && SelectcaseStack.Count == 0))
 					{
-						ParserMediator.Warn(string.Format(trerror.OutsideSelectcase.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.OutsideSelectcase.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 					else if (selectLine.FunctionCode != FunctionCode.SELECTCASE && SelectcaseStack.Count > 0)
 					{
 						do
 						{
-							string errMes = string.Format(trerror.InstructionNotClosed.Text, selectLine.Function.Name,
+							string errMes = string.Format(TrError.InstructionNotClosed.Text, selectLine.Function.Name,
 								FunctionIdentifier.getMatchFunction(selectLine.FunctionCode), func.Function.Name);
 							ParserMediator.Warn(errMes, func, 2, true, false);
 							//Dropped without its terminator, so it can never be paired: mark it instead
@@ -1534,7 +1534,7 @@ internal sealed class ErbLoader(
 					if (selectLine.IfCaseList.Count > 0 &&
 						selectLine.IfCaseList[^1].FunctionCode == FunctionCode.CASEELSE)
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidCaseAfterCaseelse.Text, func.Function.Name), func, 1, false, false);
+						ParserMediator.Warn(string.Format(TrError.InvalidCaseAfterCaseelse.Text, func.Function.Name), func, 1, false, false);
 					}
 
 					selectLine.IfCaseList.Add(func);
@@ -1545,14 +1545,14 @@ internal sealed class ErbLoader(
 					InstructionLine? selectLine = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (selectLine == null || (selectLine.FunctionCode != FunctionCode.SELECTCASE && SelectcaseStack.Count == 0))
 					{
-						ParserMediator.Warn(trerror.UnexpectedEndselect.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.UnexpectedEndselect.Text, func, 2, true, false);
 						break;
 					}
 					else if (selectLine.FunctionCode != FunctionCode.SELECTCASE && SelectcaseStack.Count > 0)
 					{
 						do
 						{
-							string errMes = string.Format(trerror.InstructionNotClosed.Text, selectLine.Function.Name,
+							string errMes = string.Format(TrError.InstructionNotClosed.Text, selectLine.Function.Name,
 								FunctionIdentifier.getMatchFunction(selectLine.FunctionCode), func.Function.Name);
 							ParserMediator.Warn(errMes, func, 2, true, false);
 							//Dropped without its terminator, so it can never be paired: mark it instead
@@ -1586,7 +1586,7 @@ internal sealed class ErbLoader(
 					AExpression? term = (selectLine.Argument as ExpressionArgument)!.Term;
 					if (term == null)
 					{
-						ParserMediator.Warn(trerror.MissingArg.Text, selectLine, 2, true, false);
+						ParserMediator.Warn(TrError.MissingArg.Text, selectLine, 2, true, false);
 						break;
 					}
 
@@ -1608,14 +1608,14 @@ internal sealed class ErbLoader(
 						CaseExpression[] caseExps = (caseLine.Argument as CaseArgument)!.CaseExps;
 						if (caseExps.Length == 0)
 						{
-							ParserMediator.Warn(trerror.MissingArg.Text, caseLine, 2, true, false);
+							ParserMediator.Warn(TrError.MissingArg.Text, caseLine, 2, true, false);
 						}
 
 						foreach (CaseExpression exp in caseExps)
 						{
 							if (exp.GetOperandType() != term.GetOperandType())
 							{
-								ParserMediator.Warn(trerror.NotMatchCaseTypeAndSelectcaseType.Text, caseLine, 2, true, false);
+								ParserMediator.Warn(TrError.NotMatchCaseTypeAndSelectcaseType.Text, caseLine, 2, true, false);
 							}
 						}
 					}
@@ -1632,7 +1632,7 @@ internal sealed class ErbLoader(
 					if (nestStack.Count == 0
 						|| nestStack.Peek().FunctionCode != parentFunc)
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingCorresponding.Text, parentFunc.ToString(), func.Function.Name), func, 2,
+						ParserMediator.Warn(string.Format(TrError.MissingCorresponding.Text, parentFunc.ToString(), func.Function.Name), func, 2,
 							true, false);
 						break;
 					}
@@ -1653,7 +1653,7 @@ internal sealed class ErbLoader(
 							&& trycLine.FunctionCode != FunctionCode.TRYCJUMPFORM)
 					   )
 					{
-						ParserMediator.Warn(trerror.MissingTryc.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.MissingTryc.Text, func, 2, true, false);
 						break;
 					}
 
@@ -1664,7 +1664,7 @@ internal sealed class ErbLoader(
 				case FunctionCode.ENDCATCH:
 					if (nestStack.Count == 0 || nestStack.Peek().FunctionCode != FunctionCode.CATCH)
 					{
-						ParserMediator.Warn(trerror.UnexpectedEndcatch.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.UnexpectedEndcatch.Text, func, 2, true, false);
 						break;
 					}
 
@@ -1685,13 +1685,13 @@ internal sealed class ErbLoader(
 					{
 						if (iLine.Function.IsPrintData())
 						{
-							ParserMediator.Warn(trerror.NestedPrintdata.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.NestedPrintdata.Text, func, 2, true, false);
 							break;
 						}
 
 						if (iLine.FunctionCode == FunctionCode.STRDATA)
 						{
-							ParserMediator.Warn(trerror.StrdataInsidePrintdata.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.StrdataInsidePrintdata.Text, func, 2, true, false);
 							break;
 						}
 					}
@@ -1711,13 +1711,13 @@ internal sealed class ErbLoader(
 					{
 						if (iLine.FunctionCode == FunctionCode.STRDATA)
 						{
-							ParserMediator.Warn(trerror.NestedStrdata.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.NestedStrdata.Text, func, 2, true, false);
 							break;
 						}
 
 						if (iLine.Function.IsPrintData())
 						{
-							ParserMediator.Warn(trerror.PrintdataInsideStrdata.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.PrintdataInsideStrdata.Text, func, 2, true, false);
 							break;
 						}
 					}
@@ -1736,7 +1736,7 @@ internal sealed class ErbLoader(
 					InstructionLine? pline = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pline == null || (!pline.Function.IsPrintData() && pline.FunctionCode != FunctionCode.STRDATA))
 					{
-						ParserMediator.Warn(trerror.UnexpectedDatalist.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.UnexpectedDatalist.Text, func, 2, true, false);
 						break;
 					}
 
@@ -1749,13 +1749,13 @@ internal sealed class ErbLoader(
 				{
 					if (nestStack.Count == 0 || nestStack.Peek().FunctionCode != FunctionCode.DATALIST)
 					{
-						ParserMediator.Warn(trerror.UnexpectedEndlist.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.UnexpectedEndlist.Text, func, 2, true, false);
 						break;
 					}
 
 					if (tempLineList.Count == 0)
 					{
-						ParserMediator.Warn(trerror.DatalistDataIsMissing.Text, func, 1, false, false);
+						ParserMediator.Warn(TrError.DatalistDataIsMissing.Text, func, 1, false, false);
 					}
 
 					nestStack.Pop();
@@ -1769,7 +1769,7 @@ internal sealed class ErbLoader(
 					if (pdata == null || (!pdata.Function.IsPrintData() && pdata.FunctionCode != FunctionCode.DATALIST &&
 										  pdata.FunctionCode != FunctionCode.STRDATA))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingPrintdata.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.MissingPrintdata.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
@@ -1791,18 +1791,18 @@ internal sealed class ErbLoader(
 					InstructionLine? pline = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pline == null || (!pline.Function.IsPrintData() && pline.FunctionCode != FunctionCode.STRDATA))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingPrintdataStrdata.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.MissingPrintdataStrdata.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
 					if (pline.FunctionCode == FunctionCode.DATALIST)
 					{
-						ParserMediator.Warn(trerror.DatalistNotClosed.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.DatalistNotClosed.Text, func, 2, true, false);
 					}
 
 					if (pline.dataList.Count == 0)
 					{
-						ParserMediator.Warn(string.Format(trerror.InstructionDataIsMissing.Text, pline.Function.Name), func, 1, false, false);
+						ParserMediator.Warn(string.Format(TrError.InstructionDataIsMissing.Text, pline.Function.Name), func, 1, false, false);
 					}
 
 					pline.JumpTo = func;
@@ -1816,7 +1816,7 @@ internal sealed class ErbLoader(
 					{
 						if (iLine.FunctionCode is FunctionCode.TRYCALLLIST or FunctionCode.TRYJUMPLIST or FunctionCode.TRYGOTOLIST)
 						{
-							ParserMediator.Warn(trerror.NestedTrycalllist.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.NestedTrycalllist.Text, func, 2, true, false);
 							break;
 						}
 					}
@@ -1836,13 +1836,13 @@ internal sealed class ErbLoader(
 						(pFunc.FunctionCode != FunctionCode.TRYCALLLIST && pFunc.FunctionCode != FunctionCode.TRYJUMPLIST &&
 						 pFunc.FunctionCode != FunctionCode.TRYGOTOLIST))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
 					if (func.Argument == null)
 					{
-						ParserMediator.Warn(string.Format(trerror.InvalidInstructionInTrycalllist.Text, func.Function.Name), pFunc, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.InvalidInstructionInTrycalllist.Text, func.Function.Name), pFunc, 2, true, false);
 						break;
 					}
 
@@ -1853,13 +1853,13 @@ internal sealed class ErbLoader(
 						SpCallArgment spCallArg = (func.Argument as SpCallArgment)!;
 						if (spCallArg.SubNames.Count != 0)
 						{
-							ParserMediator.Warn(trerror.TrygotolistToSBrackets.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.TrygotolistToSBrackets.Text, func, 2, true, false);
 							break;
 						}
 
 						if (spCallArg.RowArgs.Count != 0)
 						{
-							ParserMediator.Warn(trerror.TrygotolistTargetHasArg.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.TrygotolistTargetHasArg.Text, func, 2, true, false);
 							break;
 						}
 					}
@@ -1873,7 +1873,7 @@ internal sealed class ErbLoader(
 						(pf.FunctionCode != FunctionCode.TRYCALLLIST && pf.FunctionCode != FunctionCode.TRYJUMPLIST &&
 						 pf.FunctionCode != FunctionCode.TRYGOTOLIST))
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.MissingTrycalllist.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
@@ -1883,7 +1883,7 @@ internal sealed class ErbLoader(
 				case FunctionCode.NOSKIP:
 					if (nestStack.Any(iLine => iLine.FunctionCode == FunctionCode.NOSKIP))
 					{
-						ParserMediator.Warn(trerror.NestedNoskip.Text, func, 2, true, false);
+						ParserMediator.Warn(TrError.NestedNoskip.Text, func, 2, true, false);
 					}
 
 					if (func.IsError)
@@ -1897,7 +1897,7 @@ internal sealed class ErbLoader(
 					InstructionLine? pfunc = nestStack.Count == 0 ? null : nestStack.Peek();
 					if (pfunc is not { FunctionCode: FunctionCode.NOSKIP })
 					{
-						ParserMediator.Warn(string.Format(trerror.MissingNoskip.Text, func.Function.Name), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.MissingNoskip.Text, func.Function.Name), func, 2, true, false);
 						break;
 					}
 
@@ -1916,11 +1916,11 @@ internal sealed class ErbLoader(
 			string? funcMatch = FunctionIdentifier.getMatchFunction(func.FunctionCode);
 			if (func != null)
 			{
-				ParserMediator.Warn(string.Format(trerror.MissingCorresponding.Text, funcMatch, funcName), func, 2, true, false);
+				ParserMediator.Warn(string.Format(TrError.MissingCorresponding.Text, funcMatch, funcName), func, 2, true, false);
 			}
 			else
 			{
-				ParserMediator.Warn(trerror.DefaultError.Text, func!, 2, true, false);
+				ParserMediator.Warn(TrError.DefaultError.Text, func!, 2, true, false);
 			}
 		}
 

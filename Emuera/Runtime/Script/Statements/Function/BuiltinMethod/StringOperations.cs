@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
 using System.Text.RegularExpressions;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -315,7 +315,7 @@ internal sealed class StrCountMethod : FunctionMethod
 		catch (ArgumentException e)
 		{
 			// throw new CodeEE("第2引数が正規表現として不正です：" + e.Message);
-			throw new CodeEE(string.Format(trerror.InvalidRegexArg.Text, Name, 2, e.Message));
+			throw new CodeEE(string.Format(TrError.InvalidRegexArg.Text, Name, 2, e.Message));
 		}
 
 		return reg.Count(slots.Str(exm, 0));
@@ -374,7 +374,7 @@ internal sealed class ToStrMethod : FunctionMethod
 		catch (FormatException)
 		{
 			// throw new CodeEE("TOSTR関数の書式指定が間違っています");
-			throw new CodeEE(string.Format(trerror.InvalidFormat.Text, Name, 2));
+			throw new CodeEE(string.Format(TrError.InvalidFormat.Text, Name, 2));
 		}
 
 		return ret;
@@ -603,7 +603,7 @@ internal sealed class ReplaceMethod : FunctionMethod
 			catch (ArgumentException e)
 			{
 				// throw new CodeEE("第２引数が正規表現として不正です：" + e.Message);
-				throw new CodeEE(string.Format(trerror.InvalidRegexArg.Text, Name, 2, e.Message));
+				throw new CodeEE(string.Format(TrError.InvalidRegexArg.Text, Name, 2, e.Message));
 			}
 		}
 
@@ -618,7 +618,7 @@ internal sealed class ReplaceMethod : FunctionMethod
 					if (slots.Term(2) is not VariableTerm varTerm || varTerm.Identifier.IsCalc || !varTerm.Identifier.IsArray1D ||
 						!varTerm.Identifier.IsString || varTerm.Identifier.IsConst)
 					{
-						throw new CodeEE(string.Format(trerror.ArgIsNotNDStrArray.Text, Name, 3, 1));
+						throw new CodeEE(string.Format(TrError.ArgIsNotNDStrArray.Text, Name, 3, 1));
 					}
 
 					string[] items = (slots.Var(2).Identifier.GetArray() as string[])!;
@@ -669,7 +669,7 @@ internal sealed class UnicodeMethod : FunctionMethod
 		if (i is < 0 or > 0xFFFF)
 		// throw new CodeEE("UNICODE関数に範囲外の値(" + i.ToString() + ")が渡されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 1, i, 0, 0xFFFF));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 1, i, 0, 0xFFFF));
 		}
 
 		//改行関係以外の制御文字は警告扱いに変更
@@ -681,10 +681,10 @@ internal sealed class UnicodeMethod : FunctionMethod
 			// TODO: getCurrentLine.Position is not checked here, only asserted non-null; consider guarding it as well.
 			// GlobalStatic.Console.PrintSystemLine("注意:" + GlobalStatic.Process.getCurrentLine.Position.Value.Filename + "の" + GlobalStatic.Process.getCurrentLine.Position.Value.LineNo.ToString() + "行目でUNICODE関数に制御文字に対応する値(0x" + String.Format("{0:X}", i) + ")が渡されました");
 			{
-				GlobalStatic.Console.PrintSystemLine(string.Format(trerror.WarnPrefix.Text,
+				GlobalStatic.Console.PrintSystemLine(string.Format(TrError.WarnPrefix.Text,
 					GlobalStatic.Process.getCurrentLine.Position!.Value.Filename,
 					GlobalStatic.Process.getCurrentLine.Position.Value.LineNo,
-					string.Format(trerror.InvalidUnicode.Text, Name, i)));
+					string.Format(TrError.InvalidUnicode.Text, Name, i)));
 			}
 			else
 			//ParserMediator.Warn("UNICODE関数に制御文字に対応する値(0x" + String.Format("{0:X}", i) + ")が渡されました", GlobalStatic.Process.scaningLine, 1, false, false, null);
@@ -692,7 +692,7 @@ internal sealed class UnicodeMethod : FunctionMethod
 				// Warn reads line.Position, so this relies on a line being scanned. The field holds one
 				// during a parse, but a parallel parse worker keeps its line thread-locally, so the
 				// assertion is not provable for every path that can reach here.
-				ParserMediator.Warn(string.Format(trerror.InvalidUnicode.Text, Name, i), GlobalStatic.Process.scaningLine!, 1, false, false, null);
+				ParserMediator.Warn(string.Format(TrError.InvalidUnicode.Text, Name, i), GlobalStatic.Process.scaningLine!, 1, false, false, null);
 			}
 
 			return "";
@@ -752,7 +752,7 @@ internal sealed class ConvertIntMethod : FunctionMethod
 		if (toBase != 2 && toBase != 8 && toBase != 10 && toBase != 16)
 		// new CodeEE("CONVERT関数の第２引数は2, 8, 10, 16のいずれかでなければなりません");
 		{
-			throw new CodeEE(string.Format(trerror.ArgShouldBeSpecificValue.Text, Name, 2, "2, 8, 10, 16"));
+			throw new CodeEE(string.Format(TrError.ArgShouldBeSpecificValue.Text, Name, 2, "2, 8, 10, 16"));
 		}
 
 		return Convert.ToString(slots.Int(exm, 0), (int)toBase);
@@ -892,13 +892,13 @@ internal sealed class EncodeToUniMethod : FunctionMethod
 		if (position < 0)
 		// throw new CodeEE("ENCOIDETOUNI関数の第２引数(" + position.ToString() + ")が負の値です");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 2, position));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 2, position));
 		}
 
 		if (position >= baseStr.Length)
 		// throw new CodeEE("ENCOIDETOUNI関数の第２引数(" + position.ToString() + ")が第１引数の文字列(" + baseStr + ")の文字数を超えています");
 		{
-			throw new CodeEE(string.Format(trerror.EncodeToUni2ndArgError.Text, Name, position, baseStr));
+			throw new CodeEE(string.Format(TrError.EncodeToUni2ndArgError.Text, Name, position, baseStr));
 		}
 
 		return char.ConvertToUtf32(baseStr, (int)position);
@@ -958,7 +958,7 @@ internal sealed class GetLineStrMethod : FunctionMethod
 		if (string.IsNullOrEmpty(str))
 		// throw new CodeEE("GETLINESTR関数の引数が空文字列です");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsEmptyString.Text, Name, 1));
+			throw new CodeEE(string.Format(TrError.ArgIsEmptyString.Text, Name, 1));
 		}
 
 		return exm.Console.getStBar(str);
@@ -994,12 +994,12 @@ internal sealed class StrFormMethod : FunctionMethod
 		catch (CodeEE e)
 		{
 			// throw new CodeEE("STRFORM関数:文字列\"" + str + "\"の展開エラー:" + e.Message);
-			throw new CodeEE(string.Format(trerror.InvalidFormString.Text, Name, str, e.Message));
+			throw new CodeEE(string.Format(TrError.InvalidFormString.Text, Name, str, e.Message));
 		}
 		catch
 		{
 			// throw new CodeEE("STRFORM関数:文字列\"" + str+ "\"の展開処理中にエラーが発生しました");
-			throw new CodeEE(string.Format(trerror.UnexectedFormStringErr.Text, Name, str));
+			throw new CodeEE(string.Format(TrError.UnexectedFormStringErr.Text, Name, str));
 		}
 
 		return destStr;
@@ -1100,7 +1100,7 @@ internal sealed class JoinMethod : FunctionMethod
 		if (index2 < 0)
 		// throw new CodeEE("STRJOINの第4引数(" + index2.ToString()+ ")が負の値になっています");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 4, index2));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 4, index2));
 		}
 
 		p.IsArrayRangeValid(index1, index1 + index2, "STRJOIN", 2L, 3L);
@@ -1166,7 +1166,7 @@ internal sealed class GetConfigMethod : FunctionMethod
 		if (str == null || str.Length == 0)
 		// throw new CodeEE(funcname + "関数に空文字列が渡されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsEmptyString.Text, Name, 1));
+			throw new CodeEE(string.Format(TrError.ArgIsEmptyString.Text, Name, 1));
 		}
 
 		return ConfigData.GetConfigValueInERB(str);
@@ -1183,7 +1183,7 @@ internal sealed class GetConfigMethod : FunctionMethod
 		if (term is not SingleLongTerm singleLongTerm)
 		// throw new CodeEE(funcname + "関数:型が違います（GETCONFIGS関数を使用してください）");
 		{
-			throw new CodeEE(string.Format(trerror.InvalidType.Text, Name, "GETCONFIGS"));
+			throw new CodeEE(string.Format(TrError.InvalidType.Text, Name, "GETCONFIGS"));
 		}
 
 		return singleLongTerm.Int;
@@ -1200,7 +1200,7 @@ internal sealed class GetConfigMethod : FunctionMethod
 		if (term is not SingleStrTerm singleStrTerm)
 		// throw new CodeEE(funcname + "関数:型が違います（GETCONFIG関数を使用してください）");
 		{
-			throw new CodeEE(string.Format(trerror.InvalidType.Text, Name, "GETCONFIG"));
+			throw new CodeEE(string.Format(TrError.InvalidType.Text, Name, "GETCONFIG"));
 		}
 
 		return singleStrTerm.Str;

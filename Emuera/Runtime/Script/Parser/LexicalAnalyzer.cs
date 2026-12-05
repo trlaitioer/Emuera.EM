@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Parser;
 
@@ -203,7 +203,7 @@ internal static class LexicalAnalyzer
 			double d = significand * Math.Pow(expBase, exponent);
 			if (double.IsNaN(d) || double.IsInfinity(d) || d > long.MaxValue || d < long.MinValue)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInt64.Text, st.Substring(stStartPos, stEndPos)));
+				throw new CodeEE(string.Format(TrError.OoRInt64.Text, st.Substring(stStartPos, stEndPos)));
 			}
 
 			significand = (long)d;
@@ -262,7 +262,7 @@ internal static class LexicalAnalyzer
 				{
 					if (c != '0' && c != '1')
 					{
-						throw new CodeEE(trerror.CanNotUseBinaryNotate.Text);
+						throw new CodeEE(TrError.CanNotUseBinaryNotate.Text);
 					}
 
 					st.ShiftNext();
@@ -285,20 +285,20 @@ internal static class LexicalAnalyzer
 		}
 		catch (FormatException)
 		{
-			throw new CodeEE(string.Format(trerror.CanNotConvertToInt.Text, strInt.ToString()));
+			throw new CodeEE(string.Format(TrError.CanNotConvertToInt.Text, strInt.ToString()));
 		}
 		catch (OverflowException)
 		{
-			throw new CodeEE(string.Format(trerror.OoRInt64.Text, strInt.ToString()));
+			throw new CodeEE(string.Format(TrError.OoRInt64.Text, strInt.ToString()));
 		}
 		catch (ArgumentOutOfRangeException)
 		{
 			if (strInt.IsEmpty)
 			{
-				throw new CodeEE(trerror.CanNotInterpretNum.Text);
+				throw new CodeEE(TrError.CanNotInterpretNum.Text);
 			}
 
-			throw new CodeEE(string.Format(trerror.CanNotInterpretNumValue.Text, strInt.ToString()));
+			throw new CodeEE(string.Format(TrError.CanNotInterpretNumValue.Text, strInt.ToString()));
 		}
 	}
 
@@ -441,7 +441,7 @@ internal static class LexicalAnalyzer
 		ReadOnlySpan<char> str = ReadSingleIdentifierROS(st);
 		if (str.IsEmpty)
 		{
-			throw new CodeEE(trerror.LineBeginsIllegalCharacter.Text);
+			throw new CodeEE(TrError.LineBeginsIllegalCharacter.Text);
 		}
 
 		//1808a3 先頭1単語の展開をやめる。－命令の置換を禁止。
@@ -490,7 +490,7 @@ internal static class LexicalAnalyzer
 				i++;
 				if (i > MAX_EXPAND_MACRO)
 				{
-					throw new CodeEE(string.Format(trerror.MacroOverLimit.Text, MAX_EXPAND_MACRO.ToString()));
+					throw new CodeEE(string.Format(TrError.MacroOverLimit.Text, MAX_EXPAND_MACRO.ToString()));
 				}
 
 				if (macro == null)
@@ -500,7 +500,7 @@ internal static class LexicalAnalyzer
 
 				if (macro.IDWord == null)
 				{
-					throw new CodeEE(string.Format(trerror.MacroIsNotAvailable.Text, macro.Keyword));
+					throw new CodeEE(string.Format(TrError.MacroIsNotAvailable.Text, macro.Keyword));
 				}
 
 				str = macro.IDWord.Code;
@@ -590,7 +590,7 @@ internal static class LexicalAnalyzer
 						switch (st.Current)
 						{
 							case CharStream.EndOfString:
-								throw new CodeEE(trerror.MissingCharacterAfterEscape.Text);
+								throw new CodeEE(TrError.MissingCharacterAfterEscape.Text);
 							case '\n': break;
 							case 's': buffer.Append(' '); break;
 							case 'S': buffer.Append('　'); break;
@@ -659,7 +659,7 @@ internal static class LexicalAnalyzer
 					return OperatorCode.Assignment;
 				}
 
-				throw new CodeEE(trerror.UnexpectedEqual.Text);
+				throw new CodeEE(TrError.UnexpectedEqual.Text);
 			case '!':
 				if (next == '=')
 				{
@@ -736,7 +736,7 @@ internal static class LexicalAnalyzer
 				return OperatorCode.Ternary_b;
 		}
 
-		throw new CodeEE(string.Format(trerror.CanNotRecognizedOp.Text, cur));
+		throw new CodeEE(string.Format(TrError.CanNotRecognizedOp.Text, cur));
 	}
 
 	/// <summary>
@@ -811,7 +811,7 @@ internal static class LexicalAnalyzer
 					break;
 				}
 
-				throw new CodeEE(string.Format(trerror.CanNotRecognizedAssignOp.Text, "\'"));
+				throw new CodeEE(string.Format(TrError.CanNotRecognizedAssignOp.Text, "\'"));
 			case '<':
 				if (next == '<')
 				{
@@ -822,7 +822,7 @@ internal static class LexicalAnalyzer
 						break;
 					}
 
-					throw new CodeEE(string.Format(trerror.CanNotRecognizedAssignOp.Text, "<"));
+					throw new CodeEE(string.Format(TrError.CanNotRecognizedAssignOp.Text, "<"));
 				}
 
 				break;
@@ -836,7 +836,7 @@ internal static class LexicalAnalyzer
 						break;
 					}
 
-					throw new CodeEE(string.Format(trerror.CanNotRecognizedAssignOp.Text, ">"));
+					throw new CodeEE(string.Format(TrError.CanNotRecognizedAssignOp.Text, ">"));
 				}
 
 				break;
@@ -865,7 +865,7 @@ internal static class LexicalAnalyzer
 
 		if (ret == OperatorCode.NULL)
 		{
-			throw new CodeEE(string.Format(trerror.CanNotRecognizedAssignOp.Text, cur));
+			throw new CodeEE(string.Format(TrError.CanNotRecognizedAssignOp.Text, cur));
 		}
 
 		st.ShiftNext();
@@ -997,7 +997,7 @@ internal static class LexicalAnalyzer
 					case '　':
 						if (!st.ParseOptions.AllowFullWidthSpace)
 						{
-							throw new CodeEE(string.Format(trerror.UnexpectedFullWidthSpace.Text,
+							throw new CodeEE(string.Format(TrError.UnexpectedFullWidthSpace.Text,
 								Config.Config.GetConfigName(ConfigCode.SystemAllowFullSpace)));
 						}
 
@@ -1082,18 +1082,18 @@ internal static class LexicalAnalyzer
 							{
 								if (find == 2)
 								{
-									throw new CodeEE(trerror.EmptyTwoSBrackets.Text);
+									throw new CodeEE(TrError.EmptyTwoSBrackets.Text);
 								}
 								else
 								{
-									throw new CodeEE(trerror.MissingTwoSBrackets.Text);
+									throw new CodeEE(TrError.MissingTwoSBrackets.Text);
 								}
 							}
 
 							string key = st.Substring(start, find + 2);
 							//1810 ここまでで置換できなかったものは強制エラーにする
 							//行連結前に置換不能で行連結より置換することができるようになったものまで置換されていたため
-							throw new CodeEE(string.Format(trerror.CanNotRenameKey.Text, key));
+							throw new CodeEE(string.Format(TrError.CanNotRenameKey.Text, key));
 							//string value = null;
 						}
 
@@ -1123,7 +1123,7 @@ internal static class LexicalAnalyzer
 							ret.Add(new LiteralStringWord(ReadString(st, StrEndWith.SingleQuotation)));
 							if (st.Current != '\'')
 							{
-								throw new CodeEE(string.Format(trerror.NotClosed.Text, "'"));
+								throw new CodeEE(string.Format(TrError.NotClosed.Text, "'"));
 							}
 
 							st.ShiftNext();
@@ -1138,7 +1138,7 @@ internal static class LexicalAnalyzer
 								return;
 							}
 
-							throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, st.Current));
+							throw new CodeEE(string.Format(TrError.UnexpectedCharacter.Text, st.Current));
 						}
 
 						st.ShiftNext();
@@ -1155,14 +1155,14 @@ internal static class LexicalAnalyzer
 							return;
 						}
 
-						throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, st.Current));
+						throw new CodeEE(string.Format(TrError.UnexpectedCharacter.Text, st.Current));
 					case '\"':
 
 						st.ShiftNext();
 						ret.Add(new LiteralStringWord(ReadString(st, StrEndWith.DoubleQuotation)));
 						if (st.Current != '\"')
 						{
-							throw new CodeEE(string.Format(trerror.NotClosed.Text, "\""));
+							throw new CodeEE(string.Format(TrError.NotClosed.Text, "\""));
 						}
 
 						st.ShiftNext();
@@ -1182,7 +1182,7 @@ internal static class LexicalAnalyzer
 						ret.Add(AnalyseFormattedString(st, FormStrEndWith.DoubleQuotation, false));
 						if (st.Current != '\"')
 						{
-							throw new CodeEE(string.Format(trerror.NotClosed.Text, "\""));
+							throw new CodeEE(string.Format(TrError.NotClosed.Text, "\""));
 						}
 
 						st.ShiftNext();
@@ -1194,7 +1194,7 @@ internal static class LexicalAnalyzer
 					case '\\':
 						if (st.Next != '@')
 						{
-							throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, st.Current));
+							throw new CodeEE(string.Format(TrError.UnexpectedCharacter.Text, st.Current));
 						}
 
 						{
@@ -1204,7 +1204,7 @@ internal static class LexicalAnalyzer
 						break;
 					case '{':
 					case '$':
-						throw new CodeEE(string.Format(trerror.UnexpectedCharacter.Text, st.Current));
+						throw new CodeEE(string.Format(TrError.UnexpectedCharacter.Text, st.Current));
 					case ';': //1807 行中コメント
 						if (st.CurrentEqualTo(";#;") && Program.DebugMode)
 						{
@@ -1233,20 +1233,20 @@ internal static class LexicalAnalyzer
 		{
 			if (nestBracketS < 0)
 			{
-				throw new CodeEE(trerror.NotCloseBrackets.Text);
+				throw new CodeEE(TrError.NotCloseBrackets.Text);
 			}
 			else if (nestBracketS > 0)
 			{
-				throw new CodeEE(trerror.UnexpectedBrackets.Text);
+				throw new CodeEE(TrError.UnexpectedBrackets.Text);
 			}
 
 			if (nestBracketL < 0)
 			{
-				throw new CodeEE(trerror.NotCloseSBrackets.Text);
+				throw new CodeEE(TrError.NotCloseSBrackets.Text);
 			}
 			else if (nestBracketL > 0)
 			{
-				throw new CodeEE(trerror.NotCloseSBrackets.Text);
+				throw new CodeEE(TrError.NotCloseSBrackets.Text);
 			}
 		}
 
@@ -1283,7 +1283,7 @@ internal static class LexicalAnalyzer
 			count++;
 			if (count > MAX_EXPAND_MACRO)
 			{
-				throw new CodeEE(string.Format(trerror.MacroOverLimit.Text, MAX_EXPAND_MACRO.ToString()));
+				throw new CodeEE(string.Format(TrError.MacroOverLimit.Text, MAX_EXPAND_MACRO.ToString()));
 			}
 
 			if (!macro.HasArguments)
@@ -1308,7 +1308,7 @@ internal static class LexicalAnalyzer
 		SymbolWord? symbol = wc.Current as SymbolWord;
 		if (symbol is not { Type: '(' })
 		{
-			throw new CodeEE(string.Format(trerror.MacroHasNotArg.Text, macro.Keyword));
+			throw new CodeEE(string.Format(TrError.MacroHasNotArg.Text, macro.Keyword));
 		}
 
 		WordCollection macroWC = macro.Statement.Clone();
@@ -1323,7 +1323,7 @@ internal static class LexicalAnalyzer
 				wc.ShiftNext();
 				if (wc.EOL)
 				{
-					throw new CodeEE(string.Format(trerror.WrongMacroUsage.Text, macro.Keyword));
+					throw new CodeEE(string.Format(TrError.WrongMacroUsage.Text, macro.Keyword));
 				}
 
 				symbol = wc.Current as SymbolWord;
@@ -1345,7 +1345,7 @@ internal static class LexicalAnalyzer
 
 						if (i != macro.ArgCount - 1)
 						{
-							throw new CodeEE(string.Format(trerror.MacroDifferentArgCount.Text, macro.Keyword));
+							throw new CodeEE(string.Format(TrError.MacroDifferentArgCount.Text, macro.Keyword));
 						}
 
 						goto exitfor;
@@ -1364,7 +1364,7 @@ internal static class LexicalAnalyzer
 		exitwhile:
 			if (args[i].Collection.Count == 0)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotOmitMacroArg.Text, macro.Keyword));
+				throw new CodeEE(string.Format(TrError.CanNotOmitMacroArg.Text, macro.Keyword));
 			}
 		}
 
@@ -1373,7 +1373,7 @@ internal static class LexicalAnalyzer
 		symbol = wc.Current as SymbolWord;
 		if (symbol is not { Type: ')' })
 		{
-			throw new CodeEE(string.Format(trerror.WrongMacroUsage.Text, macro.Keyword));
+			throw new CodeEE(string.Format(TrError.WrongMacroUsage.Text, macro.Keyword));
 		}
 
 		LinkedListNode<Word>? macroEnd = wc.Pointer;
@@ -1468,7 +1468,7 @@ internal static class LexicalAnalyzer
 					SWTs.Add(new PercentSubWord(Analyse(st, LexEndWith.Percent, LexAnalyzeFlag.None)));
 					if (st.Current != '%')
 					{
-						throw new CodeEE(string.Format(trerror.NotFoundCorresponding.Text, "%", "%"));
+						throw new CodeEE(string.Format(TrError.NotFoundCorresponding.Text, "%", "%"));
 					}
 
 					break;
@@ -1479,7 +1479,7 @@ internal static class LexicalAnalyzer
 					SWTs.Add(new CurlyBraceSubWord(Analyse(st, LexEndWith.RightCurlyBrace, LexAnalyzeFlag.None)));
 					if (st.Current != '}')
 					{
-						throw new CodeEE(string.Format(trerror.NotFoundCorresponding.Text, "{", "}"));
+						throw new CodeEE(string.Format(TrError.NotFoundCorresponding.Text, "{", "}"));
 					}
 
 					break;
@@ -1509,7 +1509,7 @@ internal static class LexicalAnalyzer
 					switch (cur)
 					{
 						case '\0':
-							throw new CodeEE(trerror.MissingCharacterAfterEscape.Text);
+							throw new CodeEE(TrError.MissingCharacterAfterEscape.Text);
 						case '\n': break;
 						case 's': buffer.Append(' '); break;
 						case 'S': buffer.Append('　'); break;
@@ -1570,7 +1570,7 @@ internal static class LexicalAnalyzer
 		WordCollection w = Analyse(st, LexEndWith.Question, LexAnalyzeFlag.None);
 		if (st.Current != '?')
 		{
-			throw new CodeEE(string.Format(trerror.NotFoundCorresponding.Text, "\\@", "?"));
+			throw new CodeEE(string.Format(TrError.NotFoundCorresponding.Text, "\\@", "?"));
 		}
 
 		st.ShiftNext();
@@ -1579,13 +1579,13 @@ internal static class LexicalAnalyzer
 		{
 			if (st.Current != '@')
 			{
-				throw new CodeEE(string.Format(trerror.NotFoundCorresponding.Text, "\\@", "#"));
+				throw new CodeEE(string.Format(TrError.NotFoundCorresponding.Text, "\\@", "#"));
 			}
 
 			st.ShiftNext();
 			// Formatted strings are analysed during ErbLoader's parse passes, which always have a
 			// current line; the thread-local side covers freshly pooled workers.
-			ParserMediator.Warn(string.Format(trerror.NotFoundCorresponding.Text, "\\@", "#"), GlobalStatic.Process.GetScaningLine()!, 1, false,
+			ParserMediator.Warn(string.Format(TrError.NotFoundCorresponding.Text, "\\@", "#"), GlobalStatic.Process.GetScaningLine()!, 1, false,
 				false);
 			return new YenAtSubWord(w, left, null);
 		}
@@ -1594,7 +1594,7 @@ internal static class LexicalAnalyzer
 		StrFormWord right = AnalyseFormattedString(st, FormStrEndWith.YenAt, true);
 		if (st.Current != '@')
 		{
-			throw new CodeEE(string.Format(trerror.NotFoundCorresponding.Text, "\\@\',\'?\',\'#", "\\@"));
+			throw new CodeEE(string.Format(TrError.NotFoundCorresponding.Text, "\\@\',\'?\',\'#", "\\@"));
 		}
 
 		st.ShiftNext();

@@ -18,9 +18,9 @@ using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.GameProc;
 
@@ -74,9 +74,9 @@ internal sealed partial class Process(EmueraConsole view)
 			if (ParserMediator.HasWarning)
 			{
 				ParserMediator.FlushWarningList();
-				if (Dialog.ShowPrompt(trmb.ConfigFileError.Text, trmb.ConfigError.Text))
+				if (Dialog.ShowPrompt(TrMessageBox.ConfigFileError.Text, TrMessageBox.ConfigError.Text))
 				{
-					console.PrintSystemLine(trsl.SelectExitConfigMB.Text);
+					console.PrintSystemLine(TrSystemLine.SelectExitConfigMB.Text);
 					return false;
 				}
 			}
@@ -89,7 +89,7 @@ internal sealed partial class Process(EmueraConsole view)
 			if (err != null)
 			{
 				ParserMediator.FlushWarningList();
-				console.PrintSystemLine(trsl.ResourceReadError.Text);
+				console.PrintSystemLine(TrSystemLine.ResourceReadError.Text);
 				console.Print(err.ToString());
 				return false;
 			}
@@ -108,7 +108,7 @@ internal sealed partial class Process(EmueraConsole view)
 				{
 					if (Config.DisplayReport)
 					{
-						console.PrintSystemLine(trsl.LoadingMacro.Text);
+						console.PrintSystemLine(TrSystemLine.LoadingMacro.Text);
 					}
 
 					KeyMacro.LoadMacroFile(KeyMacro.MacroPath.FullName);
@@ -127,16 +127,16 @@ internal sealed partial class Process(EmueraConsole view)
 				{
 					if (Config.DisplayReport)
 					{
-						console.PrintSystemLine(trsl.LoadingReplace.Text);
+						console.PrintSystemLine(TrSystemLine.LoadingReplace.Text);
 					}
 
 					ConfigData.Instance.LoadReplaceFile(Program.CsvRoot.CombineName("_Replace.csv").FullName);
 					if (ParserMediator.HasWarning)
 					{
 						ParserMediator.FlushWarningList();
-						if (Dialog.ShowPrompt(trmb.ReplaceFileError.Text, trmb.ReplaceError.Text))
+						if (Dialog.ShowPrompt(TrMessageBox.ReplaceFileError.Text, TrMessageBox.ReplaceError.Text))
 						{
-							console.PrintSystemLine(trsl.SelectExitReplaceMB.Text);
+							console.PrintSystemLine(TrSystemLine.SelectExitReplaceMB.Text);
 							return false;
 						}
 					}
@@ -157,14 +157,14 @@ internal sealed partial class Process(EmueraConsole view)
 				{
 					if (Config.DisplayReport || Program.AnalysisMode)
 					{
-						console.PrintSystemLine(trsl.LoadingRename.Text);
+						console.PrintSystemLine(TrSystemLine.LoadingRename.Text);
 					}
 
 					RenameReplacements = RenameFile.Load(Program.CsvRoot.CombineName("_Rename.csv").FullName);
 				}
 				else
 				{
-					console.PrintError(trsl.MissingRename.Text);
+					console.PrintError(TrSystemLine.MissingRename.Text);
 				}
 			}
 
@@ -181,7 +181,7 @@ internal sealed partial class Process(EmueraConsole view)
 			if (!await Task.Run(() => gamebase.LoadGameBaseCsv(Program.CsvRoot.CombineName("GAMEBASE.CSV").FullName)))
 			{
 				ParserMediator.FlushWarningList();
-				console.PrintSystemLine(trsl.GamebaseError.Text);
+				console.PrintSystemLine(TrSystemLine.GamebaseError.Text);
 				return false;
 			}
 
@@ -221,7 +221,7 @@ internal sealed partial class Process(EmueraConsole view)
 			PluginManager.GetInstance().LoadPlugins();
 			if (GlobalStatic.ExistPlugin && Config.PluginAvailableWarn)
 			{
-				console.PrintSingleLine(trsl.PluginAvailable.Text);
+				console.PrintSingleLine(TrSystemLine.PluginAvailable.Text);
 			}
 
 			//ERH読込
@@ -266,7 +266,7 @@ internal sealed partial class Process(EmueraConsole view)
 		catch (Exception e)
 		{
 			handleException(e, null, true);
-			console.PrintSystemLine(trsl.ErhLoadingError.Text);
+			console.PrintSystemLine(TrSystemLine.ErhLoadingError.Text);
 			return false;
 		}
 
@@ -350,7 +350,7 @@ internal sealed partial class Process(EmueraConsole view)
 		if (result.Failure is { } failure)
 		{
 			System.Media.SystemSounds.Hand.Play();
-			console.PrintError(string.Format(trerror.UnexpectedErrorFrom.Text, AssemblyData.EmueraVersionText));
+			console.PrintError(string.Format(TrError.UnexpectedErrorFrom.Text, AssemblyData.EmueraVersionText));
 			console.PrintError(failure.GetType() + ":" + failure.Message);
 		}
 		return result.Succeeded;
@@ -363,7 +363,7 @@ internal sealed partial class Process(EmueraConsole view)
 		long[] selectcom = vEvaluator.SELECTCOM_ARRAY;
 		if (count >= selectcom.Length)
 		{
-			throw new CodeEE(trerror.CalltrainArgMoreThanSelectcom.Text);
+			throw new CodeEE(TrError.CalltrainArgMoreThanSelectcom.Text);
 		}
 
 		for (int i = 0; i < (int)count; i++)
@@ -524,13 +524,13 @@ internal sealed partial class Process(EmueraConsole view)
 			return; //クローズしてるとMessageBox.Showができないので。
 		}
 
-		string caption = string.Format(trmb.InfiniteLoop.Text);
+		string caption = string.Format(TrMessageBox.InfiniteLoop.Text);
 		string text = string.Format(
-			trmb.TooLongLoop.Text,
+			TrMessageBox.TooLongLoop.Text,
 			currentLine.Position!.Value.Filename, currentLine.Position.Value.LineNo, state.lineCount, elapsedTime);
 		if (Dialog.ShowPrompt(text, caption))
 		{
-			throw new CodeEE(trerror.SelectExitInfiniteLoopMB.Text);
+			throw new CodeEE(TrError.SelectExitInfiniteLoopMB.Text);
 		}
 		else
 		{
@@ -548,7 +548,7 @@ internal sealed partial class Process(EmueraConsole view)
 		{
 			//StackOverflowExceptionはcatchできない上に再現性がないので発生前に一定数で打ち切る。
 			//環境によっては100以前にStackOverflowExceptionがでるかも？
-			throw new CodeEE(trerror.OverflowFuncStack.Text);
+			throw new CodeEE(TrError.OverflowFuncStack.Text);
 		}
 
 		SingleTerm? ret = null;
@@ -695,11 +695,11 @@ internal sealed partial class Process(EmueraConsole view)
 		{
 			if (position.Value.LineNo >= 0)
 			{
-				posString = string.Format(trerror.ErrorFileAndLine.Text, position.Value.Filename, position.Value.LineNo.ToString());
+				posString = string.Format(TrError.ErrorFileAndLine.Text, position.Value.Filename, position.Value.LineNo.ToString());
 			}
 			else
 			{
-				posString = string.Format(trerror.ErrorFile.Text, position.Value.Filename);
+				posString = string.Format(TrError.ErrorFile.Text, position.Value.Filename);
 			}
 		}
 
@@ -710,15 +710,15 @@ internal sealed partial class Process(EmueraConsole view)
 			{
 				if (current is InstructionLine { FunctionCode: FunctionCode.THROW })
 				{
-					console.PrintErrorButton(string.Format(trerror.HasThrow.Text, posString), position);
+					console.PrintErrorButton(string.Format(TrError.HasThrow.Text, posString), position);
 					printRawLine(position);
-					console.PrintError(string.Format(trerror.ThrowMessage.Text, exc.Message));
+					console.PrintError(string.Format(TrError.ThrowMessage.Text, exc.Message));
 				}
 				else
 				{
 					console.PrintErrorButton(string.Format(ErrorReport.Header(kind).Text, posString, AssemblyData.EmueraVersionText), position);
 					printRawLine(position);
-					console.PrintError(string.Format(trerror.ErrorMessage.Text, exc.Message));
+					console.PrintError(string.Format(TrError.ErrorMessage.Text, exc.Message));
 				}
 
 				// The current function cannot always be named (a line without a parent label, a plugin or
@@ -728,7 +728,7 @@ internal sealed partial class Process(EmueraConsole view)
 					console.PrintError(currentFunction);
 				}
 
-				console.PrintError(trerror.FuncCallStack.Text);
+				console.PrintError(TrError.FuncCallStack.Text);
 				int depth = 0;
 				while (state.GetReturnAddressSequensial(depth++) is { } parent)
 				{

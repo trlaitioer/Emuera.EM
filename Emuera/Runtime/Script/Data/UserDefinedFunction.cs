@@ -2,7 +2,7 @@ using System;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Data;
 
@@ -51,7 +51,7 @@ internal sealed class UserDefinedFunctionData
 				case "GLOBAL":
 				case "SAVEDATA":
 				case "CHARADATA":
-					throw new CodeEE(string.Format(trerror.CanNotSpecifiedKeyword.Text, dims, keyword), sc);
+					throw new CodeEE(string.Format(TrError.CanNotSpecifiedKeyword.Text, dims, keyword), sc);
 				default:
 					ret.Name = keyword;
 					break;
@@ -60,12 +60,12 @@ internal sealed class UserDefinedFunctionData
 
 		if (ret.Name == null)
 		{
-			throw new CodeEE(string.Format(trerror.NotIdentifierAfterKeyword.Text, keyword), sc);
+			throw new CodeEE(string.Format(TrError.NotIdentifierAfterKeyword.Text, keyword), sc);
 		}
 
 		if (wc.EOL || wc.Current.Type != '(')
 		{
-			throw new CodeEE(trerror.NotIdentifierArg.Text, sc);
+			throw new CodeEE(TrError.NotIdentifierArg.Text, sc);
 		}
 
 		int errLevel = -1;
@@ -97,20 +97,20 @@ internal sealed class UserDefinedFunctionData
 			switch (wc.Current.Type)
 			{
 				case '\0':
-					throw new CodeEE(trerror.NotCloseBrackets.Text, sc);
+					throw new CodeEE(TrError.NotCloseBrackets.Text, sc);
 				case ')':
 					switch (state)
 					{
 						case 0 or 1:
 							goto argend;
 						case 4 or 5 when (argType & UserDifinedFunctionDataArgType.__Dimention) == 0:
-							throw new CodeEE(trerror.RefArgIsNotArray.Text, sc);
+							throw new CodeEE(TrError.RefArgIsNotArray.Text, sc);
 						case 4 or 5:
 							//state = 2;
 							argList.Add(argType);
 							goto argend;
 						default:
-							throw new CodeEE(trerror.UnexpectedBrackets.Text, sc);
+							throw new CodeEE(TrError.UnexpectedBrackets.Text, sc);
 					}
 				case '0':
 					if (((LiteralIntegerWord)wc.Current).Int != 0)
@@ -132,7 +132,7 @@ internal sealed class UserDefinedFunctionData
 						argType++;
 						if ((int)(argType & UserDifinedFunctionDataArgType.__Dimention) > 3)
 						{
-							throw new CodeEE(trerror.RefArrayCanNotMoreThan4.Text, sc);
+							throw new CodeEE(TrError.RefArrayCanNotMoreThan4.Text, sc);
 						}
 
 						continue;
@@ -146,7 +146,7 @@ internal sealed class UserDefinedFunctionData
 							state = 2;
 							continue;
 						case 4 or 5 when (argType & UserDifinedFunctionDataArgType.__Dimention) == 0:
-							throw new CodeEE(trerror.RefArgIsNotArray.Text, sc);
+							throw new CodeEE(TrError.RefArgIsNotArray.Text, sc);
 						case 4 or 5:
 							state = 2;
 							argList.Add(argType);
@@ -192,7 +192,7 @@ internal sealed class UserDefinedFunctionData
 		wc.ShiftNext();
 		if (!wc.EOL)
 		{
-			throw new CodeEE(trerror.ExtraCharacterAfterDeclaration.Text, sc);
+			throw new CodeEE(TrError.ExtraCharacterAfterDeclaration.Text, sc);
 		}
 
 		ret.ArgList = new UserDifinedFunctionDataArgType[argList.Count];
@@ -201,9 +201,9 @@ internal sealed class UserDefinedFunctionData
 	argerr:
 		if (!wc.EOL)
 		{
-			throw new CodeEE(string.Format(trerror.UnexpectedToken.Text, wc.Current), sc);
+			throw new CodeEE(string.Format(TrError.UnexpectedToken.Text, wc.Current), sc);
 		}
 
-		throw new CodeEE(trerror.ArgParsingError.Text, sc);
+		throw new CodeEE(TrError.ArgParsingError.Text, sc);
 	}
 }

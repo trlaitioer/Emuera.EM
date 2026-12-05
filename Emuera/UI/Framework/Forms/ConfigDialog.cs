@@ -8,7 +8,7 @@ using System.Drawing;
 using System.Drawing.Text;
 using System.IO;
 using System.Windows.Forms;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 
 namespace MinorShift.Emuera.Forms;
 
@@ -1064,7 +1064,7 @@ internal sealed partial class ConfigDialog : Form
 		disenabled |= setCheckBoxChecked(checkBox9, true) < 0;
 		if (disenabled)
 		{
-			Dialog.Show(trmb.UnableChangeSetting.Text, trmb.NotAllowChangeSetting.Text);
+			Dialog.Show(TrMessageBox.UnableChangeSetting.Text, TrMessageBox.NotAllowChangeSetting.Text);
 		}
 	}
 
@@ -1084,7 +1084,7 @@ internal sealed partial class ConfigDialog : Form
 		disenabled |= setCheckBoxChecked(checkBox9, false) < 0;
 		if (disenabled)
 		{
-			Dialog.Show(trmb.UnableChangeSetting.Text, trmb.NotAllowChangeSetting.Text);
+			Dialog.Show(TrMessageBox.UnableChangeSetting.Text, TrMessageBox.NotAllowChangeSetting.Text);
 		}
 	}
 
@@ -1102,7 +1102,7 @@ internal sealed partial class ConfigDialog : Form
 		disenabled |= setComboBoxChanged(comboBox4, 0) < 0;
 		if (disenabled)
 		{
-			Dialog.Show(trmb.UnableChangeSetting.Text, trmb.NotAllowChangeSetting.Text);
+			Dialog.Show(TrMessageBox.UnableChangeSetting.Text, TrMessageBox.NotAllowChangeSetting.Text);
 		}
 	}
 
@@ -1119,7 +1119,7 @@ internal sealed partial class ConfigDialog : Form
 		disenabled |= setComboBoxChanged(comboBox4, 0) < 0;
 		if (disenabled)
 		{
-			Dialog.Show(trmb.UnableChangeSetting.Text, trmb.NotAllowChangeSetting.Text);
+			Dialog.Show(TrMessageBox.UnableChangeSetting.Text, TrMessageBox.NotAllowChangeSetting.Text);
 		}
 	}
 

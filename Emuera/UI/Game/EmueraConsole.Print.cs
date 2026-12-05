@@ -13,9 +13,9 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using static MinorShift.Emuera.Runtime.Utils.EvilMask.Utils;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.GameView;
 
@@ -292,7 +292,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (errorStr != null)
 		{
-			Dialog.Show(trmb.IllegalFontError.Text, trmb.IllegalFontError.Text);
+			Dialog.Show(TrMessageBox.IllegalFontError.Text, TrMessageBox.IllegalFontError.Text);
 			Quit();
 			return;
 		}
@@ -526,17 +526,17 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (position.Value.LineNo >= 0)
 			{
-				PrintErrorButton(string.Format(trerror.Warning1.Text, level, position.Value.Filename, position.Value.LineNo, str), position, level);
+				PrintErrorButton(string.Format(TrError.Warning1.Text, level, position.Value.Filename, position.Value.LineNo, str), position, level);
 				GlobalStatic.Process.printRawLine(position);
 			}
 			else
 			{
-				PrintErrorButton(string.Format(trerror.Warning2.Text, level, position.Value.Filename, str), position, level);
+				PrintErrorButton(string.Format(TrError.Warning2.Text, level, position.Value.Filename, str), position, level);
 			}
 		}
 		else
 		{
-			PrintError(string.Format(trerror.Warning3.Text, level, str));
+			PrintError(string.Format(TrError.Warning3.Text, level, str));
 		}
 
 		force_temporary = b;
@@ -988,7 +988,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (string.IsNullOrEmpty(barStr))
 		{
-			throw new CodeEE(trerror.EmptyDrawline.Text);
+			throw new CodeEE(TrError.EmptyDrawline.Text);
 		}
 
 		StringStyle ss = userStyle;
@@ -1081,7 +1081,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 		catch (Exception)
 		{
-			Dialog.Show(trmb.FailedOutputLog.Text, trmb.FailedOutputLogError.Text);
+			Dialog.Show(TrMessageBox.FailedOutputLog.Text, TrMessageBox.FailedOutputLogError.Text);
 			return false;
 		}
 
@@ -1099,8 +1099,8 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 		else if (!GamePath.TryResolve(Program.GameRoot, filename, out GamePath? resolved, out PathReject reason))
 		{
-			Dialog.Show(trmb.FailedOutputLog.Text,
-				reason == PathReject.OutsideRoot ? trmb.CanNotOutputToParentDirectory.Text : trmb.CanOnlyOutputToSubDirectory.Text);
+			Dialog.Show(TrMessageBox.FailedOutputLog.Text,
+				reason == PathReject.OutsideRoot ? TrMessageBox.CanNotOutputToParentDirectory.Text : TrMessageBox.CanOnlyOutputToSubDirectory.Text);
 			return false;
 		}
 		else
@@ -1112,7 +1112,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (window.Created)
 			{
-				PrintSystemLine(string.Format(trsl.LogFileHasBeenCreated.Text, path.RelativeTo(Program.GameRoot).ToString()));
+				PrintSystemLine(string.Format(TrSystemLine.LogFileHasBeenCreated.Text, path.RelativeTo(Program.GameRoot).ToString()));
 				RefreshStrings(true);
 			}
 
@@ -1134,7 +1134,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		// Callers hand over a path the file system produced, so it is already absolute.
 		else if (!GamePath.TryResolveAbsolute(Program.GameRoot, filename, out GamePath? resolved, out _))
 		{
-			Dialog.Show(trmb.FailedOutputLog.Text, trmb.CanOnlyOutputToSubDirectory.Text);
+			Dialog.Show(TrMessageBox.FailedOutputLog.Text, TrMessageBox.CanOnlyOutputToSubDirectory.Text);
 			return false;
 		}
 		else
@@ -1146,7 +1146,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (window.Created)
 			{
-				PrintSystemLine(string.Format(trsl.LogFileHasBeenCreated.Text, path.RelativeTo(Program.GameRoot).ToString()));
+				PrintSystemLine(string.Format(TrSystemLine.LogFileHasBeenCreated.Text, path.RelativeTo(Program.GameRoot).ToString()));
 				RefreshStrings(true);
 			}
 
@@ -1166,13 +1166,13 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (!hideInfo)
 		{
-			builder.AppendLine(trsl.EnvironmentInformation.Text);
+			builder.AppendLine(TrSystemLine.EnvironmentInformation.Text);
 			builder.AppendLine(AssemblyData.EmueraVersionText);
 			builder.AppendLine();
-			builder.AppendLine(trsl.Variant.Text);
+			builder.AppendLine(TrSystemLine.Variant.Text);
 			if (string.IsNullOrEmpty(process.gameBase.ScriptTitle))
 			{
-				builder.AppendLine(trsl.NotDefinedGameBase.Text);
+				builder.AppendLine(TrSystemLine.NotDefinedGameBase.Text);
 			}
 			else
 			{
@@ -1182,7 +1182,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			string patchVersionsPath = Program.GameRoot.CombineName("patch_versions").FullName;
 			if (Directory.Exists(patchVersionsPath))
 			{
-				builder.AppendLine(trsl.PatchVersion.Text);
+				builder.AppendLine(TrSystemLine.PatchVersion.Text);
 				IEnumerable<string> versionTexts = Directory.EnumerateFiles(patchVersionsPath, "*.txt")
 					.Where(x => Path.GetExtension(x) == ".txt")
 					.OrderBy(x => x, StringComparer.Ordinal)
@@ -1192,7 +1192,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			}
 
 			builder.AppendLine();
-			builder.AppendLine(trsl.Log.Text);
+			builder.AppendLine(TrSystemLine.Log.Text);
 			builder.AppendLine();
 		}
 

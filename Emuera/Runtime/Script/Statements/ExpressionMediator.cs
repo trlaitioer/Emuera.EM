@@ -6,7 +6,7 @@ using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -36,7 +36,7 @@ internal sealed class ExpressionMediator
 	{
 		if (flag is < 0 or > 3)
 		{
-			throw new CodeEE(trerror.OoRForcekanaArg.Text);
+			throw new CodeEE(TrError.OoRForcekanaArg.Text);
 		}
 
 		forceKatakana = flag == 1;
@@ -144,17 +144,17 @@ internal sealed class ExpressionMediator
 	{
 		if (max <= 0)
 		{
-			throw new CodeEE(trerror.MaxBarNotPositive.Text);
+			throw new CodeEE(TrError.MaxBarNotPositive.Text);
 		}
 
 		if (length <= 0)
 		{
-			throw new CodeEE(trerror.BarNotPositive.Text);
+			throw new CodeEE(TrError.BarNotPositive.Text);
 		}
 
 		if (length >= 100) //暴走を防ぐため。
 		{
-			throw new CodeEE(trerror.TooLongBar.Text);
+			throw new CodeEE(TrError.TooLongBar.Text);
 		}
 
 		StringBuilder builder = new();

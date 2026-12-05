@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -55,13 +55,13 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		string? str = reader.ReadLine();
 		if (str == null)
 		{
-			throw new FileEE(trerror.NoStrToRead.Text);
+			throw new FileEE(TrError.NoStrToRead.Text);
 		}
 
 		return str;
@@ -71,18 +71,18 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		string? str = reader.ReadLine();
 		if (str == null)
 		{
-			throw new FileEE(trerror.NoNumToRead.Text);
+			throw new FileEE(TrError.NoNumToRead.Text);
 		}
 
 		if (!long.TryParse(str, out long ret))
 		{
-			throw new FileEE(trerror.CanNotInterpretNum.Text);
+			throw new FileEE(TrError.CanNotInterpretNum.Text);
 		}
 
 		return ret;
@@ -93,12 +93,12 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int i = -1;
@@ -109,7 +109,7 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -124,7 +124,7 @@ internal sealed class EraDataReader : IDisposable
 
 			if (!long.TryParse(str, out long integer))
 			{
-				throw new FileEE(trerror.InvalidArray.Text);
+				throw new FileEE(TrError.InvalidArray.Text);
 			}
 
 			array[i] = integer;
@@ -140,12 +140,12 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int i = -1;
@@ -156,7 +156,7 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -189,7 +189,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (reader.EndOfStream)
@@ -241,7 +241,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, string> strList = [];
@@ -251,12 +251,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -267,7 +267,7 @@ internal sealed class EraDataReader : IDisposable
 			int index = str.IndexOf(':', StringComparison.Ordinal);
 			if (index < 0)
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			string key = str[..index];
@@ -282,7 +282,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, long> intList = [];
@@ -292,12 +292,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -308,14 +308,14 @@ internal sealed class EraDataReader : IDisposable
 			int index = str.IndexOf(':', StringComparison.Ordinal);
 			if (index < 0)
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			string key = str[..index];
 			string valueStr = str.Substring(index + 1);
 			if (!long.TryParse(valueStr, out long value))
 			{
-				throw new FileEE(trerror.InvalidArray.Text);
+				throw new FileEE(TrError.InvalidArray.Text);
 			}
 
 			intList.TryAdd(key, value);
@@ -328,7 +328,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<long>> ret = [];
@@ -338,12 +338,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -358,12 +358,12 @@ internal sealed class EraDataReader : IDisposable
 				str = reader.ReadLine();
 				if (str == null)
 				{
-					throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+					throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 				}
 
 				if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
 				{
-					throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+					throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 				}
 
 				if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -373,7 +373,7 @@ internal sealed class EraDataReader : IDisposable
 
 				if (!long.TryParse(str, out long value))
 				{
-					throw new FileEE(trerror.InvalidArray.Text);
+					throw new FileEE(TrError.InvalidArray.Text);
 				}
 
 				valueList.Add(value);
@@ -389,7 +389,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<string>> ret = [];
@@ -399,12 +399,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -419,12 +419,12 @@ internal sealed class EraDataReader : IDisposable
 				str = reader.ReadLine();
 				if (str == null)
 				{
-					throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+					throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 				}
 
 				if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
 				{
-					throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+					throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 				}
 
 				if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -445,7 +445,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<long[]>> ret = [];
@@ -460,12 +460,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -480,12 +480,12 @@ internal sealed class EraDataReader : IDisposable
 				str = reader.ReadLine();
 				if (str == null)
 				{
-					throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+					throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 				}
 
 				if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
 				{
-					throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+					throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 				}
 
 				if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -506,7 +506,7 @@ internal sealed class EraDataReader : IDisposable
 				{
 					if (!long.TryParse(tokens[x], out intTokens[x]))
 					{
-						throw new FileEE(string.Format(trerror.CanNotInterpretNumValue.Text, tokens[x]));
+						throw new FileEE(string.Format(TrError.CanNotInterpretNumValue.Text, tokens[x]));
 					}
 				}
 
@@ -523,7 +523,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<string[]>> ret = [];
@@ -538,12 +538,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -551,7 +551,7 @@ internal sealed class EraDataReader : IDisposable
 				break;
 			}
 
-			throw new FileEE(trerror.NotSupportStringArray2D.Text);
+			throw new FileEE(TrError.NotSupportStringArray2D.Text);
 		}
 
 		return ret;
@@ -561,7 +561,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<List<long[]>>> ret = [];
@@ -576,12 +576,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -596,12 +596,12 @@ internal sealed class EraDataReader : IDisposable
 				str = reader.ReadLine();
 				if (str == null)
 				{
-					throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+					throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 				}
 
 				if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
 				{
-					throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+					throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 				}
 
 				if (str.Equals(FINISHER, StringComparison.Ordinal))
@@ -624,7 +624,7 @@ internal sealed class EraDataReader : IDisposable
 						// save instead of dereferencing the null line.
 						if (str == null)
 						{
-							throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+							throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 						}
 
 						if (str.Length == 0)
@@ -640,7 +640,7 @@ internal sealed class EraDataReader : IDisposable
 						{
 							if (!long.TryParse(tokens[x], out intTokens[x]))
 							{
-								throw new FileEE(string.Format(trerror.CanNotInterpretNumValue.Text, tokens[x]));
+								throw new FileEE(string.Format(TrError.CanNotInterpretNumValue.Text, tokens[x]));
 							}
 						}
 
@@ -661,7 +661,7 @@ internal sealed class EraDataReader : IDisposable
 	{
 		if (reader == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		Dictionary<string, List<List<string[]>>> ret = [];
@@ -676,12 +676,12 @@ internal sealed class EraDataReader : IDisposable
 			str = reader.ReadLine();
 			if (str == null)
 			{
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 
 			if (str.Equals(FINISHER, StringComparison.Ordinal))
 			{
-				throw new FileEE(trerror.InvalidSaveDataFormat.Text);
+				throw new FileEE(TrError.InvalidSaveDataFormat.Text);
 			}
 
 			if (str.Equals(EMU_SEPARATOR, StringComparison.Ordinal))
@@ -689,7 +689,7 @@ internal sealed class EraDataReader : IDisposable
 				break;
 			}
 
-			throw new FileEE(trerror.NotSupportStringArray2D.Text);
+			throw new FileEE(TrError.NotSupportStringArray2D.Text);
 		}
 
 		return ret;
@@ -751,7 +751,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		writer.WriteLine(integer.ToString());
@@ -762,7 +762,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (str == null)
@@ -779,12 +779,12 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int count = -1;
@@ -809,12 +809,12 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int count = -1;
@@ -850,7 +850,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		writer.WriteLine(EMU_START);
@@ -860,7 +860,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		writer.WriteLine(EMU_SEPARATOR);
@@ -870,7 +870,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (value == 0)
@@ -885,7 +885,7 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (string.IsNullOrEmpty(value))
@@ -901,12 +901,12 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int count = -1;
@@ -937,12 +937,12 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int count = -1;
@@ -980,12 +980,12 @@ internal sealed class EraDataWriter : IDisposable
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array2D == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int countX = 0;
@@ -1036,19 +1036,19 @@ internal sealed class EraDataWriter : IDisposable
 
 	public void WriteExtended(string key, string?[,] array2D)
 	{
-		throw new NotImplementedException(trerror.NotImplement.Text);
+		throw new NotImplementedException(TrError.NotImplement.Text);
 	}
 
 	public void WriteExtended(string key, long[,,] array3D)
 	{
 		if (writer == null)
 		{
-			throw new FileEE(trerror.InvalidStream.Text);
+			throw new FileEE(TrError.InvalidStream.Text);
 		}
 
 		if (array3D == null)
 		{
-			throw new FileEE(trerror.InvalidArray.Text);
+			throw new FileEE(TrError.InvalidArray.Text);
 		}
 
 		int countX = 0;
@@ -1117,7 +1117,7 @@ internal sealed class EraDataWriter : IDisposable
 
 	public void WriteExtended(string key, string?[,,] array2D)
 	{
-		throw new NotImplementedException(trerror.NotImplement.Text);
+		throw new NotImplementedException(TrError.NotImplement.Text);
 	}
 
 	#endregion

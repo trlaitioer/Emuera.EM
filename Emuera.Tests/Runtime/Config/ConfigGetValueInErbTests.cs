@@ -2,7 +2,7 @@ using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 // 命名空间不带 .Config:那会在 Emuera.Tests.Runtime 下造出 Config 命名空间,
 // 遮蔽 using 引入的 Config 类型(同目录既有用例同此处理)
@@ -41,7 +41,7 @@ public class ConfigGetValueInErbTests : IDisposable
 		Assert.False(ConfigData.TryGetConfigValueInERB(UnknownKey, out SingleTerm? term, out string? errMes));
 
 		Assert.Null(term);
-		Assert.Equal(string.Format(trerror.InvalidConfigName.Text, UnknownKey), errMes);
+		Assert.Equal(string.Format(TrError.InvalidConfigName.Text, UnknownKey), errMes);
 	}
 
 	[Fact]
@@ -72,7 +72,7 @@ public class ConfigGetValueInErbTests : IDisposable
 	{
 		var e = Assert.Throws<CodeEE>(() => ConfigData.GetConfigValueInERB(UnknownKey));
 
-		Assert.Equal(string.Format(trerror.InvalidConfigName.Text, UnknownKey), e.Message);
+		Assert.Equal(string.Format(TrError.InvalidConfigName.Text, UnknownKey), e.Message);
 	}
 
 	[Fact]

@@ -1,7 +1,7 @@
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -56,14 +56,14 @@ internal sealed class VariableStrArgTerm : AExpression
 		string key = strTerm.GetStrValue(exm);
 		if (string.IsNullOrEmpty(key))
 		{
-			throw new CodeEE(trerror.KeywordCanNotEmpty.Text);
+			throw new CodeEE(TrError.KeywordCanNotEmpty.Text);
 		}
 
 		#region EE_ERD
 
 		if (dic == null)
 		{
-			throw new CodeEE(string.Format(trerror.NotDefinedErdKey.Text, parentCode.ToString(), key));
+			throw new CodeEE(string.Format(TrError.NotDefinedErdKey.Text, parentCode.ToString(), key));
 		}
 
 		#endregion
@@ -72,11 +72,11 @@ internal sealed class VariableStrArgTerm : AExpression
 		{
 			if (errPos == null)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotSpecifiedByString.Text, parentCode.ToString()));
+				throw new CodeEE(string.Format(TrError.CanNotSpecifiedByString.Text, parentCode.ToString()));
 			}
 			else
 			{
-				throw new CodeEE(string.Format(trerror.NotDefinedKey.Text, errPos, key));
+				throw new CodeEE(string.Format(TrError.NotDefinedKey.Text, errPos, key));
 			}
 		}
 

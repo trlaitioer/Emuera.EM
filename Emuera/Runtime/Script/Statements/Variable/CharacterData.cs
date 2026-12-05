@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -778,7 +778,7 @@ internal sealed class CharacterData : IDisposable
 				//        reader.ReadStrArray3D(dataStringArray3D[codeInt], true);
 				//    break;
 				default:
-					throw new FileEE(trerror.AbnormalData.Text);
+					throw new FileEE(TrError.AbnormalData.Text);
 			}
 		}
 
@@ -934,7 +934,7 @@ internal sealed class CharacterData : IDisposable
 				int elem2 = (int)(elem64 & 0x7FFFFFFF);
 				if (elem1 < 0 || elem1 >= array.GetLength(0) || elem2 < 0 || elem2 >= array.GetLength(1))
 				{
-					throw new CodeEE(trerror.OoRSortKey.Text);
+					throw new CodeEE(TrError.OoRSortKey.Text);
 				}
 
 				// An unset entry sorts as the empty string, like the 1D and scalar branches below.
@@ -947,7 +947,7 @@ internal sealed class CharacterData : IDisposable
 					: dataStringArray[sortkey.CodeInt];
 				if (elem64 < 0 || elem64 >= array.Length)
 				{
-					throw new CodeEE(trerror.OoRSortKey.Text);
+					throw new CodeEE(TrError.OoRSortKey.Text);
 				}
 
 				temp_SortKey = array[(int)elem64] ?? "";
@@ -969,7 +969,7 @@ internal sealed class CharacterData : IDisposable
 				int elem2 = (int)(elem64 & 0x7FFFFFFF);
 				if (elem1 < 0 || elem1 >= array.GetLength(0) || elem2 < 0 || elem2 >= array.GetLength(1))
 				{
-					throw new CodeEE(trerror.OoRSortKey.Text);
+					throw new CodeEE(TrError.OoRSortKey.Text);
 				}
 
 				temp_SortKey = array[elem1, elem2];
@@ -981,7 +981,7 @@ internal sealed class CharacterData : IDisposable
 					: dataIntegerArray[sortkey.CodeInt];
 				if (elem64 < 0 || elem64 >= array.Length)
 				{
-					throw new CodeEE(trerror.OoRSortKey.Text);
+					throw new CodeEE(TrError.OoRSortKey.Text);
 				}
 
 				temp_SortKey = array[(int)elem64];

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Sub;
 
@@ -119,14 +119,14 @@ internal sealed partial class EraStreamReader : IDisposable
 			{
 				if (st.Current == '}')
 				{
-					throw new CodeEE(trerror.UnexpectedContinuationEnd.Text, new ScriptPosition(filename, curNo));
+					throw new CodeEE(TrError.UnexpectedContinuationEnd.Text, new ScriptPosition(filename, curNo));
 				}
 
 				if (st.Current == '{')
 				{
 					if (line.Trim() != "{")
 					{
-						throw new CodeEE(trerror.CharacterAfterContinuation.Text, new ScriptPosition(filename, curNo));
+						throw new CodeEE(TrError.CharacterAfterContinuation.Text, new ScriptPosition(filename, curNo));
 					}
 
 					break;
@@ -143,7 +143,7 @@ internal sealed partial class EraStreamReader : IDisposable
 			line = ReadLine();
 			if (line == null)
 			{
-				throw new CodeEE(trerror.NotCloseLineContinuation.Text, new ScriptPosition(filename, curNo));
+				throw new CodeEE(TrError.NotCloseLineContinuation.Text, new ScriptPosition(filename, curNo));
 			}
 
 			//if (useRename && (line.IndexOf("[[", StringComparison.Ordinal) >= 0) && (line.IndexOf("]]", StringComparison.Ordinal) >= 0))
@@ -169,7 +169,7 @@ internal sealed partial class EraStreamReader : IDisposable
 				{
 					if (!(test.TrimEnd() is "}"))
 					{
-						throw new CodeEE(trerror.CharacterAfterContinuationEnd.Text, new ScriptPosition(filename, curNo));
+						throw new CodeEE(TrError.CharacterAfterContinuationEnd.Text, new ScriptPosition(filename, curNo));
 					}
 
 					break;
@@ -181,7 +181,7 @@ internal sealed partial class EraStreamReader : IDisposable
 				//みたいなどうしようもないコードは知ったこっちゃない
 				if (test is "{")
 				{
-					throw new CodeEE(trerror.UnexpectedContinuation.Text, new ScriptPosition(filename, curNo));
+					throw new CodeEE(TrError.UnexpectedContinuation.Text, new ScriptPosition(filename, curNo));
 				}
 			}
 

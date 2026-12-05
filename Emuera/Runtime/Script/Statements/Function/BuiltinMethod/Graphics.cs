@@ -18,7 +18,7 @@ using System.Text;
 using System.Windows.Forms;
 using static MinorShift.Emuera.GameData.Function.BuiltinArgReaders;
 using static MinorShift.Emuera.GameData.Function.SaveDataPathBuilder;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -83,7 +83,7 @@ internal sealed class GraphicsStateMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -143,7 +143,7 @@ internal sealed class GraphicsStateStrMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -183,7 +183,7 @@ internal sealed class GraphicsGetColorMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -224,7 +224,7 @@ internal sealed class GraphicsSetColorMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -264,7 +264,7 @@ internal sealed class GraphicsSetBrushMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -313,7 +313,7 @@ internal sealed class GraphicsSetFontMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -405,7 +405,7 @@ internal sealed class GraphicsSetPenMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -442,7 +442,7 @@ internal sealed class GraphicsSetDashStyleMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -505,7 +505,7 @@ internal sealed class GraphicsDrawStringMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -581,7 +581,7 @@ internal sealed class GraphicsGetTextSizeMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		string text = slots.Str(exm, 0);
@@ -718,7 +718,7 @@ internal sealed class GraphicsDrawGWithRotateMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage dest = ReadGraphics(Name, exm, slots, 0);
@@ -796,7 +796,7 @@ internal sealed class GraphicsDrawLineMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1022,7 +1022,7 @@ internal sealed class GraphicsCreateMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1036,20 +1036,20 @@ internal sealed class GraphicsCreateMethod : FunctionMethod
 		int height = p.Y;
 		if (width <= 0) //{0}関数:GraphicsのWidthに0以下の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Width", width));
+			throw new CodeEE(string.Format(TrError.GParamIsNegative.Text, Name, "Width", width));
 		}
 		else if (width > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのWidthに{2}以上の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, width));
+			throw new CodeEE(string.Format(TrError.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, width));
 		}
 
 		if (height <= 0) //{0}関数:GraphicsのHeightに0以下の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Height", height));
+			throw new CodeEE(string.Format(TrError.GParamIsNegative.Text, Name, "Height", height));
 		}
 		else if (height > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのHeightに{2}以上の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, height));
+			throw new CodeEE(string.Format(TrError.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, height));
 		}
 
 		g.GCreate(width, height, false);
@@ -1079,7 +1079,7 @@ internal sealed class GraphicsCreateFromFileMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1168,7 +1168,7 @@ internal sealed class GraphicsDisposeMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1248,7 +1248,7 @@ internal sealed class SpriteCreateMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		string imgname = slots.Str(exm, 0);
@@ -1282,7 +1282,7 @@ internal sealed class SpriteCreateMethod : FunctionMethod
 
 			if (!rect.IntersectsWith(new Rectangle(0, 0, g.Width, g.Height)))
 			{
-				throw new CodeEE(string.Format(trerror.ImgRefOutOfRange.Text, Name));
+				throw new CodeEE(string.Format(TrError.ImgRefOutOfRange.Text, Name));
 			}
 
 			#endregion
@@ -1397,7 +1397,7 @@ internal sealed class GraphicsClearMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1445,7 +1445,7 @@ internal sealed class GraphicsFillRectangleMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -1544,7 +1544,7 @@ internal sealed class GraphicsDrawGMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage dest = ReadGraphics(Name, exm, slots, 0);
@@ -1620,7 +1620,7 @@ internal sealed class GraphicsDrawGWithMaskMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage dest = ReadGraphics(Name, exm, slots, 0);
@@ -1739,7 +1739,7 @@ internal sealed class GraphicsDrawSpriteMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage dest = ReadGraphics(Name, exm, slots, 0);
@@ -1831,7 +1831,7 @@ internal sealed class SpriteAnimeCreateMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		string imgname = slots.Str(exm, 0);
@@ -1850,20 +1850,20 @@ internal sealed class SpriteAnimeCreateMethod : FunctionMethod
 		Point pos = ReadPoint(Name, exm, slots, 1);
 		if (pos.X <= 0) //{0}関数:GraphicsのWidthに0以下の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Width", pos.X));
+			throw new CodeEE(string.Format(TrError.GParamIsNegative.Text, Name, "Width", pos.X));
 		}
 		else if (pos.X > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのWidthに{2}以上の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, pos.X));
+			throw new CodeEE(string.Format(TrError.GParamTooLarge.Text, Name, "Width", AbstractImage.MAX_IMAGESIZE, pos.X));
 		}
 
 		if (pos.Y <= 0) //{0}関数:GraphicsのHeightに0以下の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamIsNegative.Text, Name, "Height", pos.Y));
+			throw new CodeEE(string.Format(TrError.GParamIsNegative.Text, Name, "Height", pos.Y));
 		}
 		else if (pos.Y > AbstractImage.MAX_IMAGESIZE) //{0}関数:GraphicsのHeightに{2}以上の値({1})が指定されました
 		{
-			throw new CodeEE(string.Format(trerror.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, pos.Y));
+			throw new CodeEE(string.Format(TrError.GParamTooLarge.Text, Name, "Height", AbstractImage.MAX_IMAGESIZE, pos.Y));
 		}
 
 		AppContents.CreateSpriteAnime(imgname, pos.X, pos.Y);
@@ -1894,7 +1894,7 @@ internal sealed class SpriteAnimeAddFrameMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		string imgname = slots.Str(exm, 0);
@@ -2074,7 +2074,7 @@ internal sealed class CBGSetGraphicsMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -2087,7 +2087,7 @@ internal sealed class CBGSetGraphicsMethod : FunctionMethod
 		long z64 = slots.Int(exm, 3);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
 		}
 
 		exm.Console.CBG_SetGraphics(g, p.X, p.Y, (int)z64);
@@ -2117,7 +2117,7 @@ internal sealed class CBGSetBMapGMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -2165,7 +2165,7 @@ internal sealed class CBGSetCIMGMethod : FunctionMethod
 		long z64 = slots.Int(exm, 3);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRangeExcept.Text, Name, 4, z64, int.MinValue, int.MaxValue, 0));
 		}
 
 		if (!exm.Console.CBG_SetImage(img, p.X, p.Y, (int)z64))
@@ -2235,7 +2235,7 @@ internal sealed class CBGSETButtonSpriteMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		long b64 = slots.Int(exm, 0);
@@ -2253,7 +2253,7 @@ internal sealed class CBGSETButtonSpriteMethod : FunctionMethod
 		long z64 = slots.Int(exm, 5);
 		if (z64 is < int.MinValue or > int.MaxValue or 0)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRangeExcept.Text, Name, 6, z64, int.MinValue, int.MaxValue, 0));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRangeExcept.Text, Name, 6, z64, int.MinValue, int.MaxValue, 0));
 		}
 
 		string? tooltip = null;
@@ -2317,7 +2317,7 @@ internal sealed class GetKeyStateMethod : FunctionMethod
 			case "GETKEYTRIGGERED": return s < 0 && toggle != keytoggle[keycode] ? 1 : 0; //初回はtrue、2回目以降はトグル状態が前回と違う場合のみ1
 		}
 
-		throw new ExeEE(trerror.AbnormalBranch.Text);
+		throw new ExeEE(TrError.AbnormalBranch.Text);
 	}
 }
 
@@ -2350,7 +2350,7 @@ internal sealed class MousePosMethod : FunctionMethod
 			case "MOUSEY": return exm.Console.GetMousePosition().Y;
 		}
 
-		throw new ExeEE(trerror.AbnormalName.Text);
+		throw new ExeEE(TrError.AbnormalName.Text);
 	}
 }
 
@@ -2446,7 +2446,7 @@ internal sealed class SetAnimeTimerMethod : FunctionMethod
 		long i64 = slots.Int(exm, 0);
 		if (i64 is < int.MinValue or > short.MaxValue)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 1, i64, int.MinValue, int.MaxValue));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 1, i64, int.MinValue, int.MaxValue));
 		}
 
 		exm.Console.setRedrawTimer((int)i64);
@@ -2739,7 +2739,7 @@ internal sealed class GraphicsSaveMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);
@@ -2791,7 +2791,7 @@ internal sealed class GraphicsLoadMethod : FunctionMethod
 	{
 		if (Config.TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			throw new CodeEE(string.Format(trerror.GDIPlusOnly.Text, Name));
+			throw new CodeEE(string.Format(TrError.GDIPlusOnly.Text, Name));
 		}
 
 		GraphicsImage g = ReadGraphics(Name, exm, slots, 0);

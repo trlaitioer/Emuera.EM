@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.UI.Game.Image;
 
@@ -180,7 +180,7 @@ internal static class AppContents
 
 							if (!resourceImageDictionary.TryAdd(item.Name, item))
 							{
-								ParserMediator.Warn(string.Format(trerror.SpriteNameAlreadyUsed.Text, item.Name), sp, 0);
+								ParserMediator.Warn(string.Format(TrError.SpriteNameAlreadyUsed.Text, item.Name), sp, 0);
 								item.Dispose();
 							}
 							//else
@@ -288,7 +288,7 @@ internal static class AppContents
 		{
 			if (tokens.Length < 4)
 			{
-				ParserMediator.Warn(trerror.NotDeclaredAnimationSpriteSize.Text, sp, 1);
+				ParserMediator.Warn(TrError.NotDeclaredAnimationSpriteSize.Text, sp, 1);
 				return null;
 			}
 
@@ -303,7 +303,7 @@ internal static class AppContents
 			if (!sccs || sizeValue[0] <= 0 || sizeValue[1] <= 0 || sizeValue[0] > AbstractImage.MAX_IMAGESIZE ||
 				sizeValue[1] > AbstractImage.MAX_IMAGESIZE)
 			{
-				ParserMediator.Warn(trerror.InvalidAnimationSpriteSize.Text, sp, 1);
+				ParserMediator.Warn(TrError.InvalidAnimationSpriteSize.Text, sp, 1);
 				return null;
 			}
 
@@ -315,14 +315,14 @@ internal static class AppContents
 
 		if (arg2.IndexOf('.', StringComparison.Ordinal) < 0)
 		{
-			ParserMediator.Warn(string.Format(trerror.MissingSecondArgumentExtension.Text, arg2), sp, 1);
+			ParserMediator.Warn(string.Format(TrError.MissingSecondArgumentExtension.Text, arg2), sp, 1);
 			return null;
 		}
 
 		string? parentName = ResolveResourcePath(dir, arg2);
 		if (parentName is null)
 		{
-			ParserMediator.Warn(string.Format(trerror.FailedLoadFile.Text, arg2), sp, 1);
+			ParserMediator.Warn(string.Format(TrError.FailedLoadFile.Text, arg2), sp, 1);
 			return null;
 		}
 
@@ -341,7 +341,7 @@ internal static class AppContents
 
 			if (webpbmp == null)
 			{
-				ParserMediator.Warn(string.Format(trerror.FailedLoadFile.Text, arg2), sp, 1);
+				ParserMediator.Warn(string.Format(TrError.FailedLoadFile.Text, arg2), sp, 1);
 				return null;
 			}
 
@@ -351,7 +351,7 @@ internal static class AppContents
 			{
 				//1824-2 すでに8192以上の幅を持つ画像を利用したバリアントが存在してしまっていたため、警告しつつ許容するように変更
 				//	bmp.Dispose();
-				ParserMediator.Warn(string.Format(trerror.TooLargeImageFile.Text, AbstractImage.MAX_IMAGESIZE.ToString(), arg2), sp, 1);
+				ParserMediator.Warn(string.Format(TrError.TooLargeImageFile.Text, AbstractImage.MAX_IMAGESIZE.ToString(), arg2), sp, 1);
 				//return null;
 			}
 
@@ -359,7 +359,7 @@ internal static class AppContents
 			img.CreateFrom(bmp, filepath, Config.TextDrawingMode == TextDrawingMode.WINAPI);
 			if (!img.IsCreated)
 			{
-				ParserMediator.Warn(string.Format(trerror.FailedCreateResource.Text, arg2), sp, 1);
+				ParserMediator.Warn(string.Format(TrError.FailedCreateResource.Text, arg2), sp, 1);
 				return null;
 			}
 
@@ -370,7 +370,7 @@ internal static class AppContents
 
 		if (value is not ConstImage { IsCreated: true } parentImage)
 		{
-			ParserMediator.Warn(string.Format(trerror.SpriteCreateFromFailedResource.Text, arg2), sp, 1);
+			ParserMediator.Warn(string.Format(TrError.SpriteCreateFromFailedResource.Text, arg2), sp, 1);
 			return null;
 		}
 
@@ -394,13 +394,13 @@ internal static class AppContents
 				size = rect.Size;
 				if (rect.Width <= 0 || rect.Height <= 0)
 				{
-					ParserMediator.Warn(string.Format(trerror.SpriteSizeIsNegatibe.Text, name), sp, 1);
+					ParserMediator.Warn(string.Format(TrError.SpriteSizeIsNegatibe.Text, name), sp, 1);
 					return null;
 				}
 
 				if (!rect.IntersectsWith(new Rectangle(0, 0, parentImage.Width, parentImage.Height)))
 				{
-					ParserMediator.Warn(string.Format(trerror.OoRParentImage.Text, name), sp, 1);
+					ParserMediator.Warn(string.Format(TrError.OoRParentImage.Text, name), sp, 1);
 					return null;
 				}
 			}
@@ -423,7 +423,7 @@ internal static class AppContents
 					sccs = int.TryParse(tokens[8], out delay);
 					if (sccs && delay <= 0)
 					{
-						ParserMediator.Warn(string.Format(trerror.FrameTimeIsNegative.Text, name), sp, 1);
+						ParserMediator.Warn(string.Format(TrError.FrameTimeIsNegative.Text, name), sp, 1);
 						return null;
 					}
 
@@ -449,7 +449,7 @@ internal static class AppContents
 		{
 			if (!currentAnime.AddFrame(parentImage, rect, pos, delay))
 			{
-				ParserMediator.Warn(string.Format(trerror.FailedAddSpriteFrame.Text, arg2), sp, 1);
+				ParserMediator.Warn(string.Format(TrError.FailedAddSpriteFrame.Text, arg2), sp, 1);
 				return null;
 			}
 

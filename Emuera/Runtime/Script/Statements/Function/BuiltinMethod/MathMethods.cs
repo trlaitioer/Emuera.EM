@@ -4,7 +4,7 @@ using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -72,12 +72,12 @@ internal sealed class RandMethod : FunctionMethod
 			if (min == 0)
 			// throw new CodeEE("RANDの最大値に0以下の値(" + max.ToString() + ")が指定されました");
 			{
-				throw new CodeEE(string.Format(trerror.NegativeMaximum.Text, Name, max));
+				throw new CodeEE(string.Format(TrError.NegativeMaximum.Text, Name, max));
 			}
 			else
 			// throw new CodeEE("RANDの最大値に最小値以下の値(" + max.ToString() + ")が指定されました");
 			{
-				throw new CodeEE(string.Format(trerror.MaximumLowerThanMinimum.Text, Name, max));
+				throw new CodeEE(string.Format(TrError.MaximumLowerThanMinimum.Text, Name, max));
 			}
 		}
 
@@ -193,7 +193,7 @@ internal sealed class AbsMethod : FunctionMethod
 		//普通は使わない値なので例外として投げてしまう方向性で
 		if (ret == long.MinValue)
 		{
-			throw new CodeEE(string.Format(trerror.MinInt64CanNotApplyABS.Text, Name, long.MinValue));
+			throw new CodeEE(string.Format(TrError.MinInt64CanNotApplyABS.Text, Name, long.MinValue));
 		}
 
 		return Math.Abs(ret);
@@ -223,17 +223,17 @@ internal sealed class PowerMethod : FunctionMethod
 		if (double.IsNaN(pow))
 		// throw new CodeEE("累乗結果が非数値です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(pow))
 		//throw new CodeEE("累乗結果が無限大です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsInfinity.Text, Name));
 		}
 		else if (pow is >= long.MaxValue or <= long.MinValue)
 		//throw new CodeEE("累乗結果(" + pow.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, pow));
+			throw new CodeEE(string.Format(TrError.ResultIsOutOfTheRangeOfInt64.Text, Name, pow));
 		}
 
 		return (long)pow;
@@ -261,7 +261,7 @@ internal sealed class SqrtMethod : FunctionMethod
 		if (ret < 0)
 		// throw new CodeEE("SQRT関数の引数に負の値が指定されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, ret));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 1, ret));
 		}
 
 		return (long)Math.Sqrt(ret);
@@ -289,7 +289,7 @@ internal sealed class CbrtMethod : FunctionMethod
 		if (ret < 0)
 		// throw new CodeEE("CBRT関数の引数に負の値が指定されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, ret));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 1, ret));
 		}
 
 		return (long)Math.Pow(ret, 1.0 / 3.0);
@@ -334,7 +334,7 @@ internal sealed class LogMethod : FunctionMethod
 		if (ret <= 0)
 		// throw new CodeEE("対数関数の引数に0以下の値が指定されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNotMoreThan0.Text, Name, 1, ret));
+			throw new CodeEE(string.Format(TrError.ArgIsNotMoreThan0.Text, Name, 1, ret));
 		}
 
 		//　今の段階は発生しない
@@ -353,17 +353,17 @@ internal sealed class LogMethod : FunctionMethod
 		if (double.IsNaN(dret))
 		// throw new CodeEE("計算値が非数値です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(dret))
 		// throw new CodeEE("計算値が無限大です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsInfinity.Text, Name));
 		}
 		else if (dret is >= long.MaxValue or <= long.MinValue)
 		// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
+			throw new CodeEE(string.Format(TrError.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
 		}
 
 		return (long)dret;
@@ -392,17 +392,17 @@ internal sealed class ExpMethod : FunctionMethod
 		if (double.IsNaN(dret))
 		// throw new CodeEE("計算値が非数値です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsNaN.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsNaN.Text, Name));
 		}
 		else if (double.IsInfinity(dret))
 		// throw new CodeEE("計算値が無限大です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsInfinity.Text, Name));
+			throw new CodeEE(string.Format(TrError.ResultIsInfinity.Text, Name));
 		}
 		else if (dret is >= long.MaxValue or <= long.MinValue)
 		// throw new CodeEE("計算結果(" + dret.ToString() + ")が64ビット符号付き整数の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
+			throw new CodeEE(string.Format(TrError.ResultIsOutOfTheRangeOfInt64.Text, Name, dret));
 		}
 
 		return (long)dret;

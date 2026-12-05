@@ -2,7 +2,7 @@ using System.Text;
 using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Utils;
 
@@ -40,7 +40,7 @@ public class EraDataStreamTests
 		Assert.True(reader.SeekEmuStart()); // emu_version >= 1729,否则扩展数组段直接早退
 
 		FileEE ex = Assert.Throws<FileEE>(() => reader.ReadInt64Array3DExtended());
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, ex.Message);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, ex.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(ex));
 	}
 }

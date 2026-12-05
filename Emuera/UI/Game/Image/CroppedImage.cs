@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.UI.Game.Image;
 
@@ -267,12 +267,12 @@ internal sealed class SpriteAnime : ASprite
 #if DEBUG
 		if (FrameList.Count == 0)
 		{
-			throw new ExeEE(trerror.EmptyFramelist.Text);
+			throw new ExeEE(TrError.EmptyFramelist.Text);
 		}
 
 		if (lastFrame >= FrameList.Count)
 		{
-			throw new ExeEE(trerror.OoRLasframe.Text);
+			throw new ExeEE(TrError.OoRLasframe.Text);
 		}
 #endif
 		//一度もフレーム取得したことがない場合は現在時間を記録して最初のフレームを返す。
@@ -305,7 +305,7 @@ internal sealed class SpriteAnime : ASprite
 		}
 
 		//ここまでこないはず
-		throw new ExeEE(trerror.SpriteTimeOut.Text);
+		throw new ExeEE(TrError.SpriteTimeOut.Text);
 	}
 
 	public override bool IsCreated => true;

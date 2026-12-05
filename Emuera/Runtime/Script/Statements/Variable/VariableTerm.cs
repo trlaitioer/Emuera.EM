@@ -2,7 +2,7 @@ using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -176,7 +176,7 @@ internal class VariableTerm : AExpression
 			if (e is IndexOutOfRangeException or ArgumentOutOfRangeException or OverflowException)
 			{
 				Identifier.CheckElement(transporter);
-				throw new CodeEE(string.Format(trerror.AssignToVarOoR.Text, Identifier.Name));
+				throw new CodeEE(string.Format(TrError.AssignToVarOoR.Text, Identifier.Name));
 			}
 
 			throw;
@@ -202,7 +202,7 @@ internal class VariableTerm : AExpression
 			if (e is IndexOutOfRangeException or ArgumentOutOfRangeException or OverflowException)
 			{
 				Identifier.CheckElement(transporter);
-				throw new CodeEE(string.Format(trerror.AssignToVarOoR.Text, Identifier.Name));
+				throw new CodeEE(string.Format(TrError.AssignToVarOoR.Text, Identifier.Name));
 			}
 
 			throw;
@@ -591,57 +591,57 @@ internal sealed class VariableNoArgTerm : VariableTerm
 
 	public override long GetIntValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override string GetStrValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(long value, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(string value, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(long[] array, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(string[] array, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override long ChangeValue(long value, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override SingleTerm GetValue(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(SingleTerm value, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override void SetValue(AExpression value, ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override FixedVariableTerm GetFixedVariableTerm(ExpressionMediator exm)
 	{
-		throw new CodeEE(string.Format(trerror.MissingVarArg.Text, Identifier.Name));
+		throw new CodeEE(string.Format(TrError.MissingVarArg.Text, Identifier.Name));
 	}
 
 	public override AExpression Restructure(ExpressionMediator exm)

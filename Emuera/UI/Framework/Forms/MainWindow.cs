@@ -13,7 +13,7 @@ using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 using System.ComponentModel;
 
 namespace MinorShift.Emuera.Forms;
@@ -317,7 +317,7 @@ internal sealed partial class MainWindow : Form
 				bool doit = console != null;
 				if (console is { IsInProcess: true })
 				{
-					MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+					MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 					doit = false;
 				}
 
@@ -331,12 +331,12 @@ internal sealed partial class MainWindow : Form
 						{
 							if (!File.Exists(fname))
 							{
-								MessageBox.Show(trmb.FileNotFound.Text);
+								MessageBox.Show(TrMessageBox.FileNotFound.Text);
 								doit = false;
 							}
 							else if (!Path.GetExtension(fname).Equals(".ERB", StringComparison.CurrentCultureIgnoreCase))
 							{
-								MessageBox.Show(trmb.IsNotErb.Text, trmb.FileFormatError.Text); //
+								MessageBox.Show(TrMessageBox.IsNotErb.Text, TrMessageBox.FileFormatError.Text); //
 								doit = false;
 							}
 
@@ -365,7 +365,7 @@ internal sealed partial class MainWindow : Form
 
 					if (console is { IsInProcess: true })
 					{
-						MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+						MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 						doit = false;
 					}
 
@@ -373,11 +373,11 @@ internal sealed partial class MainWindow : Form
 					{
 						if (console.byError)
 						{
-							MessageBox.Show(trmb.ErrorInAnalysisMode.Text);
+							MessageBox.Show(TrMessageBox.ErrorInAnalysisMode.Text);
 						}
 						else
 						{
-							MessageBox.Show(trmb.CanNotReturnToTitle.Text);
+							MessageBox.Show(TrMessageBox.CanNotReturnToTitle.Text);
 						}
 
 						doit = false;
@@ -385,7 +385,7 @@ internal sealed partial class MainWindow : Form
 
 					if (doit)
 					{
-						result = MessageBox.Show(trmb.ReturnToTitleAsk.Text, trmb.ReturnToTitle.Text,
+						result = MessageBox.Show(TrMessageBox.ReturnToTitleAsk.Text, TrMessageBox.ReturnToTitle.Text,
 							MessageBoxButtons.OKCancel);
 						if (result != DialogResult.OK)
 						{
@@ -403,7 +403,7 @@ internal sealed partial class MainWindow : Form
 			}
 			case Keys.R when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
 			case Keys.Insert when (keyData & Keys.Modifiers & Keys.Control) == Keys.Control:
-				result = MessageBox.Show(trmb.RestartAsk.Text, trmb.Restart.Text, MessageBoxButtons.OKCancel);
+				result = MessageBox.Show(TrMessageBox.RestartAsk.Text, TrMessageBox.Restart.Text, MessageBoxButtons.OKCancel);
 				if (result == DialogResult.OK)
 				{
 					Reboot();
@@ -1229,7 +1229,7 @@ internal sealed partial class MainWindow : Form
 
 	private void exitToolStripMenuItem_Click(object sender, EventArgs e)
 	{
-		DialogResult result = MessageBox.Show(trmb.ExitAsk.Text, trmb.Exit.Text, MessageBoxButtons.OKCancel);
+		DialogResult result = MessageBox.Show(TrMessageBox.ExitAsk.Text, TrMessageBox.Exit.Text, MessageBoxButtons.OKCancel);
 		if (result != DialogResult.OK)
 		{
 			return;
@@ -1240,7 +1240,7 @@ internal sealed partial class MainWindow : Form
 
 	private void rebootToolStripMenuItem_Click(object sender, EventArgs e)
 	{
-		DialogResult result = MessageBox.Show(trmb.RestartAsk.Text, trmb.Restart.Text, MessageBoxButtons.OKCancel);
+		DialogResult result = MessageBox.Show(TrMessageBox.RestartAsk.Text, TrMessageBox.Restart.Text, MessageBoxButtons.OKCancel);
 		if (result != DialogResult.OK)
 		{
 			return;
@@ -1334,7 +1334,7 @@ internal sealed partial class MainWindow : Form
 
 		if (console.IsInProcess)
 		{
-			MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 			return;
 		}
 
@@ -1342,17 +1342,17 @@ internal sealed partial class MainWindow : Form
 		{
 			if (console.byError)
 			{
-				MessageBox.Show(trmb.ErrorInAnalysisMode.Text);
+				MessageBox.Show(TrMessageBox.ErrorInAnalysisMode.Text);
 			}
 			else
 			{
-				MessageBox.Show(trmb.CanNotReturnToTitle.Text);
+				MessageBox.Show(TrMessageBox.CanNotReturnToTitle.Text);
 			}
 
 			return;
 		}
 
-		DialogResult result = MessageBox.Show(trmb.ReturnToTitleAsk.Text, trmb.ReturnToTitle.Text, MessageBoxButtons.OKCancel);
+		DialogResult result = MessageBox.Show(TrMessageBox.ReturnToTitleAsk.Text, TrMessageBox.ReturnToTitle.Text, MessageBoxButtons.OKCancel);
 		if (result != DialogResult.OK)
 		{
 			return;
@@ -1370,11 +1370,11 @@ internal sealed partial class MainWindow : Form
 
 		if (console.IsInProcess)
 		{
-			MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 			return;
 		}
 
-		DialogResult result = MessageBox.Show(trmb.ReloadErbAsk.Text, trmb.ReloadErb.Text, MessageBoxButtons.OKCancel);
+		DialogResult result = MessageBox.Show(TrMessageBox.ReloadErbAsk.Text, TrMessageBox.ReloadErb.Text, MessageBoxButtons.OKCancel);
 		if (result != DialogResult.OK)
 		{
 			return;
@@ -1432,7 +1432,7 @@ internal sealed partial class MainWindow : Form
 		}
 		catch (Exception)
 		{
-			MessageBox.Show(trmb.CanNotOpenClipboard.Text);
+			MessageBox.Show(TrMessageBox.CanNotOpenClipboard.Text);
 		}
 	}
 
@@ -1445,7 +1445,7 @@ internal sealed partial class MainWindow : Form
 
 		if (console.IsInProcess)
 		{
-			MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 			return;
 		}
 
@@ -1457,13 +1457,13 @@ internal sealed partial class MainWindow : Form
 			{
 				if (!File.Exists(fname))
 				{
-					MessageBox.Show(trmb.FileNotFound.Text, trmb.FileNotFound.Text);
+					MessageBox.Show(TrMessageBox.FileNotFound.Text, TrMessageBox.FileNotFound.Text);
 					return;
 				}
 
 				if (!Path.GetExtension(fname).Equals(".ERB", StringComparison.OrdinalIgnoreCase))
 				{
-					MessageBox.Show(trmb.IsNotErb.Text, trmb.FileFormatError.Text);
+					MessageBox.Show(TrMessageBox.IsNotErb.Text, TrMessageBox.FileFormatError.Text);
 					return;
 				}
 
@@ -1483,11 +1483,11 @@ internal sealed partial class MainWindow : Form
 
 		if (console.IsInProcess)
 		{
-			MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 			return;
 		}
 
-		DialogResult result = MessageBox.Show(trmb.ReloadResourceAsk.Text, trmb.ReloadResource.Text, MessageBoxButtons.OKCancel);
+		DialogResult result = MessageBox.Show(TrMessageBox.ReloadResourceAsk.Text, TrMessageBox.ReloadResource.Text, MessageBoxButtons.OKCancel);
 		if (result != DialogResult.OK)
 		{
 			return;
@@ -1561,7 +1561,7 @@ internal sealed partial class MainWindow : Form
 
 		if (console.IsInProcess)
 		{
-			MessageBox.Show(trmb.NotAvailableDuringScript.Text);
+			MessageBox.Show(TrMessageBox.NotAvailableDuringScript.Text);
 			return;
 		}
 

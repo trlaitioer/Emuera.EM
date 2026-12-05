@@ -1,7 +1,7 @@
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Diagnostics.CodeAnalysis;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -26,7 +26,7 @@ internal static class MemoryLineEntry
 		errMes = "";
 		if (line == null)
 		{
-			errMes = trerror.CanNotInterpretedLine.Text;
+			errMes = TrError.CanNotInterpretedLine.Text;
 			return false;
 		}
 
@@ -38,19 +38,19 @@ internal static class MemoryLineEntry
 
 		if (line is not InstructionLine instruction)
 		{
-			errMes = trerror.InvalidDebugCommand.Text;
+			errMes = TrError.InvalidDebugCommand.Text;
 			return false;
 		}
 
 		if (instruction.Function.IsFlowContorol())
 		{
-			errMes = trerror.CanNotUseFlowInstruction.Text;
+			errMes = TrError.CanNotUseFlowInstruction.Text;
 			return false;
 		}
 
 		if (instruction.Function.IsWaitInput() || !instruction.Function.IsMethodSafe() || instruction.Function.IsPartial())
 		{
-			errMes = string.Format(trerror.CanNotUseInstruction.Text, instruction.Function.Name);
+			errMes = string.Format(TrError.CanNotUseInstruction.Text, instruction.Function.Name);
 			return false;
 		}
 
@@ -58,7 +58,7 @@ internal static class MemoryLineEntry
 		// SetArgumentTo leaves their argument unbuilt there, so running one reads a null BuiltArgument.
 		if (!Program.DebugMode && instruction.Function.IsDebug())
 		{
-			errMes = string.Format(trerror.CanNotUseInstruction.Text, instruction.Function.Name);
+			errMes = string.Format(TrError.CanNotUseInstruction.Text, instruction.Function.Name);
 			return false;
 		}
 
@@ -69,14 +69,14 @@ internal static class MemoryLineEntry
 			case FunctionCode.UPCHECK:
 			case FunctionCode.CUPCHECK:
 			case FunctionCode.SAVEDATA:
-				errMes = string.Format(trerror.CanNotUseInstruction.Text, instruction.Function.Name);
+				errMes = string.Format(TrError.CanNotUseInstruction.Text, instruction.Function.Name);
 				return false;
 		}
 
 		// Building the argument writes back into the line, so this yields the instruction to run as well
 		if (!ArgumentParser.SetArgumentTo(instruction) || instruction.IsError)
 		{
-			errMes = instruction.IsError ? instruction.ErrMes : trerror.ArgParsingError.Text;
+			errMes = instruction.IsError ? instruction.ErrMes : TrError.ArgParsingError.Text;
 			return false;
 		}
 

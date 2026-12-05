@@ -8,7 +8,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -104,7 +104,7 @@ internal sealed class GetspcharaMethod : FunctionMethod
 		if (!Config.CompatiSPChara)
 		// throw new CodeEE("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 		{
-			throw new CodeEE(trerror.SPCharacterFeatureDisabled.Text);
+			throw new CodeEE(TrError.SPCharacterFeatureDisabled.Text);
 		}
 
 		long integer = slots.Int(exm, 0);
@@ -189,7 +189,7 @@ internal sealed class CsvStrDataMethod : FunctionMethod
 		if (!Config.CompatiSPChara && y != 0)
 		// throw new CodeEE("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 		{
-			throw new CodeEE(trerror.SPCharacterFeatureDisabled.Text);
+			throw new CodeEE(TrError.SPCharacterFeatureDisabled.Text);
 		}
 
 		return exm.VEvaluator.GetCharacterStrfromCSVData(x, charaStr, y != 0, 0);
@@ -244,7 +244,7 @@ internal sealed class CsvcstrMethod : FunctionMethod
 		if (!Config.CompatiSPChara && z != 0)
 		// throw new CodeEE("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 		{
-			throw new CodeEE(trerror.SPCharacterFeatureDisabled.Text);
+			throw new CodeEE(TrError.SPCharacterFeatureDisabled.Text);
 		}
 
 		return exm.VEvaluator.GetCharacterStrfromCSVData(x, CharacterStrData.CSTR, z != 0, y);
@@ -363,7 +363,7 @@ internal sealed class CsvDataMethod : FunctionMethod
 		if (!Config.CompatiSPChara && z != 0)
 		// throw new CodeEE("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 		{
-			throw new CodeEE(trerror.SPCharacterFeatureDisabled.Text);
+			throw new CodeEE(TrError.SPCharacterFeatureDisabled.Text);
 		}
 
 		return exm.VEvaluator.GetCharacterIntfromCSVData(x, charaInt, z != 0, y);
@@ -455,13 +455,13 @@ internal sealed class FindcharaMethod : FunctionMethod
 		if (startindex < 0 || startindex >= exm.VEvaluator.CHARANUM)
 		// throw new CodeEE((isLast ? "" : "") + "関数の第3引数(" + startindex.ToString() + ")はキャラクタ位置の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.CharacterIndexOutOfRange.Text, Name, 3, startindex));
+			throw new CodeEE(string.Format(TrError.CharacterIndexOutOfRange.Text, Name, 3, startindex));
 		}
 
 		if (lastindex < 0 || lastindex > exm.VEvaluator.CHARANUM)
 		// throw new CodeEE((isLast ? "" : "") + "関数の第4引数(" + lastindex.ToString() + ")はキャラクタ位置の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.CharacterIndexOutOfRange.Text, Name, 4, lastindex));
+			throw new CodeEE(string.Format(TrError.CharacterIndexOutOfRange.Text, Name, 4, lastindex));
 		}
 
 		long ret;
@@ -523,7 +523,7 @@ internal sealed class ExistCsvMethod : FunctionMethod
 		if (!Config.CompatiSPChara && isSp)
 		// throw new CodeEE("SPキャラ関係の機能は標準では使用できません(互換性オプション「SPキャラを使用する」をONにしてください)");
 		{
-			throw new CodeEE(trerror.SPCharacterFeatureDisabled.Text);
+			throw new CodeEE(TrError.SPCharacterFeatureDisabled.Text);
 		}
 
 		return exm.VEvaluator.ExistCsv(no, isSp);

@@ -6,7 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Xml;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -147,7 +147,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 			{
 				// The wording the text-format reader throws for the same situation
 				// (EraDataStream.cs, EraDataReader.ReadInt64Array and the same ReadLine null check elsewhere).
-				throw new FileEE(trerror.UnexpectedSaveDataEnd.Text);
+				throw new FileEE(TrError.UnexpectedSaveDataEnd.Text);
 			}
 			catch (Exception e) when (e is DecoderFallbackException or FormatException or IOException)
 			{
@@ -168,7 +168,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 	/// reported without a stack, so they are the only clue to which of those it was.
 	/// </summary>
 	private static FileEE CorruptedSaveDataError(Exception exc) =>
-		new($"{trerror.CorruptedSaveData.Text} ({exc.GetType().Name}: {exc.Message})");
+		new($"{TrError.CorruptedSaveData.Text} ({exc.GetType().Name}: {exc.Message})");
 
 	/// <summary>
 	/// The funnel for content-level failures: a duplicate key, malformed XML, an unusable DataTable schema.
@@ -203,7 +203,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 		{
 			if (length < 0)
 			{
-				throw new FileEE(trerror.AbnormalBinaryData.Text);
+				throw new FileEE(TrError.AbnormalBinaryData.Text);
 			}
 
 			// Each factor is at most int.MaxValue and the running product stops at Array.MaxLength, so the
@@ -211,7 +211,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 			total *= length;
 			if (total > Array.MaxLength)
 			{
-				throw new FileEE(trerror.AbnormalBinaryData.Text);
+				throw new FileEE(TrError.AbnormalBinaryData.Text);
 			}
 		}
 	}
@@ -228,7 +228,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 	{
 		if (outOfRange)
 		{
-			throw new FileEE(trerror.AbnormalBinaryData.Text);
+			throw new FileEE(TrError.AbnormalBinaryData.Text);
 		}
 	}
 
@@ -313,7 +313,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 
 			// A version this build does not read. The version stays in the message because it is the only
 			// thing that tells an older save apart from a damaged one.
-			throw new FileEE($"{trerror.CorruptedSaveData.Text} (version: {version})");
+			throw new FileEE($"{TrError.CorruptedSaveData.Text} (version: {version})");
 		}
 		catch (Exception e) when (e is not FileEE)
 		{
@@ -395,7 +395,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				return (EraSaveFileType)type;
 			}
 
-			throw new FileEE(trerror.AbnormalFileData.Text);
+			throw new FileEE(TrError.AbnormalFileData.Text);
 		}
 
 		/// <summary>
@@ -426,7 +426,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				return reader.ReadInt64();
 			}
 
-			throw new FileEE(trerror.AbnormalBinaryData.Text);
+			throw new FileEE(TrError.AbnormalBinaryData.Text);
 		}
 
 		public override long ReadInt64()
@@ -576,7 +576,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				x++;
@@ -711,7 +711,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				y++;
@@ -905,7 +905,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				z++;
@@ -997,7 +997,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				x++;
@@ -1120,7 +1120,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				y++;
@@ -1297,7 +1297,7 @@ internal abstract class EraBinaryDataReader : IDisposable
 				}
 				else
 				{
-					throw new FileEE(trerror.AbnormalBinaryData.Text);
+					throw new FileEE(TrError.AbnormalBinaryData.Text);
 				}
 
 				z++;

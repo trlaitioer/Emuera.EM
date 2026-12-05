@@ -8,7 +8,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -141,7 +141,7 @@ internal sealed class InstructionLine : LogicalLine
 	{
 		CharStream? ret = argprimitive;
 		argprimitive = null;
-		return ret ?? throw new ExeEE(trerror.MissingArg.Text);
+		return ret ?? throw new ExeEE(TrError.MissingArg.Text);
 	}
 
 	/// <summary>

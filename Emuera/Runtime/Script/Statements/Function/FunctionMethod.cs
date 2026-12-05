@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Function;
 
@@ -369,7 +369,7 @@ internal abstract class FunctionMethod
 					int variadicGroupStart = list.ArgTypes.Count - vs.Length;
 					if (arguments.Count > variadicGroupStart && (arguments.Count - variadicGroupStart) % vs.Length != 0)
 					{
-						errMsg[idx] = string.Format(trerror.ArgsNotFitExpr.Text, name, arguments.Count, variadicGroupStart, vs.Length);
+						errMsg[idx] = string.Format(TrError.ArgsNotFitExpr.Text, name, arguments.Count, variadicGroupStart, vs.Length);
 						continue;
 					}
 				}
@@ -383,7 +383,7 @@ internal abstract class FunctionMethod
 					{
 						if (RejectsEmptySlot(list, rule, i))
 						{
-							errMsg[idx] = string.Format(trerror.ArgCanNotBeNull.Text, name, i + 1);
+							errMsg[idx] = string.Format(TrError.ArgCanNotBeNull.Text, name, i + 1);
 							break;
 						}
 						else
@@ -399,7 +399,7 @@ internal abstract class FunctionMethod
 						if (rule.CharacterData && (!(arguments[i] is VariableTerm cvarTerm) || !cvarTerm.Identifier.IsCharacterData))
 						{
 							// キャラ変数ではない
-							errMsg[idx] = string.Format(trerror.ArgIsNotCharacterVar.Text, name, i + 1);
+							errMsg[idx] = string.Format(TrError.ArgIsNotCharacterVar.Text, name, i + 1);
 							break;
 						}
 
@@ -412,24 +412,24 @@ internal abstract class FunctionMethod
 							case 0:
 							{
 								// 普通の場合
-								Lang.TranslatableString err = rule.String ? trerror.ArgIsNotStrVar
-									: rule.Int ? trerror.ArgIsNotIntVar : trerror.ArgIsNotVar;
+								Lang.TranslatableString err = rule.String ? TrError.ArgIsNotStrVar
+									: rule.Int ? TrError.ArgIsNotIntVar : TrError.ArgIsNotVar;
 								errText = string.Format(err.Text, name, i + 1);
 								break;
 							}
 							case -1:
 							{
 								// 任意配列の場合
-								Lang.TranslatableString err = rule.String ? trerror.ArgIsNotStrArray
-									: rule.Int ? trerror.ArgIsNotIntArray : trerror.ArgIsNotArray;
+								Lang.TranslatableString err = rule.String ? TrError.ArgIsNotStrArray
+									: rule.Int ? TrError.ArgIsNotIntArray : TrError.ArgIsNotArray;
 								errText = string.Format(err.Text, name, i + 1);
 								break;
 							}
 							default:
 							{
 								// 1-3次元配列の場合
-								Lang.TranslatableString err = rule.String ? trerror.ArgIsNotNDStrArray
-									: rule.Int ? trerror.ArgIsNotNDIntArray : trerror.ArgIsNotNDArray;
+								Lang.TranslatableString err = rule.String ? TrError.ArgIsNotNDStrArray
+									: rule.Int ? TrError.ArgIsNotNDIntArray : TrError.ArgIsNotNDArray;
 								errText = string.Format(err.Text, name, i + 1, dims);
 								break;
 							}
@@ -467,8 +467,8 @@ internal abstract class FunctionMethod
 						Type type = ExpectedType(rule, firstType) ?? rule.Type;
 						// 引数の型が違う
 						errMsg[idx] = type == typeof(string)
-							? string.Format(trerror.ArgIsNotStr.Text, name, i + 1)
-							: string.Format(trerror.ArgIsNotInt.Text, name, i + 1);
+							? string.Format(TrError.ArgIsNotStr.Text, name, i + 1)
+							: string.Format(TrError.ArgIsNotInt.Text, name, i + 1);
 						break;
 					}
 				}
@@ -484,23 +484,23 @@ internal abstract class FunctionMethod
 				// 数固定の引数が必要
 				if (list.ArgTypes.Count > 0)
 				{
-					errMsg[idx] = string.Format(trerror.ArgsCountNotMatches.Text, name, list.ArgTypes.Count, arguments.Count);
+					errMsg[idx] = string.Format(TrError.ArgsCountNotMatches.Text, name, list.ArgTypes.Count, arguments.Count);
 				}
 				else
 				{
-					errMsg[idx] = string.Format(trerror.ArgsNotNeeded.Text, name);
+					errMsg[idx] = string.Format(TrError.ArgsNotNeeded.Text, name);
 				}
 			}
 			// 可変長引数
 			else if (!argsNotMoreThanRule)
 			{
 				// 引数が多すぎる
-				errMsg[idx] = string.Format(trerror.TooManyFuncArgs.Text, name);
+				errMsg[idx] = string.Format(TrError.TooManyFuncArgs.Text, name);
 			}
 			else
 			{
 				// 引数が足りない
-				errMsg[idx] = string.Format(trerror.NotEnoughArgs.Text, name, list.OmitStart < 0 ? list.ArgTypes.Count : list.OmitStart);
+				errMsg[idx] = string.Format(TrError.NotEnoughArgs.Text, name, list.OmitStart < 0 ? list.ArgTypes.Count : list.OmitStart);
 			}
 		}
 
@@ -512,14 +512,14 @@ internal abstract class FunctionMethod
 		StringBuilder sb = new();
 		for (int i = 0; i < errMsg.Length; i++)
 		{
-			sb.Append(string.Format(trerror.NotValidArgsReason.Text, i + 1, errMsg[i]));
+			sb.Append(string.Format(TrError.NotValidArgsReason.Text, i + 1, errMsg[i]));
 			if (i + 1 < errMsg.Length)
 			{
 				sb.Append(" | ");
 			}
 		}
 
-		return string.Format(trerror.NotValidArgs.Text, name, sb);
+		return string.Format(TrError.NotValidArgs.Text, name, sb);
 	}
 
 	/// <summary>
@@ -542,11 +542,11 @@ internal abstract class FunctionMethod
 			{
 				if (argumentTypeArray.Length > 0)
 				{
-					return string.Format(trerror.ArgsCountNotMatches.Text, name, argumentTypeArray.Length, arguments.Count);
+					return string.Format(TrError.ArgsCountNotMatches.Text, name, argumentTypeArray.Length, arguments.Count);
 				}
 				else
 				{
-					return string.Format(trerror.ArgsNotNeeded.Text, name);
+					return string.Format(TrError.ArgsNotNeeded.Text, name);
 				}
 			}
 
@@ -555,15 +555,15 @@ internal abstract class FunctionMethod
 				if (arguments[i] == null)
 				// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentNotNullable0, name, i + 1);
 				{
-					return string.Format(trerror.ArgCanNotBeNull.Text, name, i + 1);
+					return string.Format(TrError.ArgCanNotBeNull.Text, name, i + 1);
 				}
 
 				if (argumentTypeArray[i] != arguments.Required(i).GetOperandType())
 				// return string.Format(Properties.Resources.SyntaxErrMesMethodDefaultArgumentType0, name, i + 1);
 				{
 					return argumentTypeArray[i] == typeof(string)
-						? string.Format(trerror.ArgIsNotStr.Text, name, i + 1)
-						: string.Format(trerror.ArgIsNotInt.Text, name, i + 1);
+						? string.Format(TrError.ArgIsNotStr.Text, name, i + 1)
+						: string.Format(TrError.ArgIsNotInt.Text, name, i + 1);
 				}
 			}
 		}
@@ -661,13 +661,13 @@ internal abstract class FunctionMethod
 	/// </summary>
 	public virtual long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
-		throw new ExeEE(trerror.ReturnTypeDifferentOrNotImpelemnt.Text);
+		throw new ExeEE(TrError.ReturnTypeDifferentOrNotImpelemnt.Text);
 	}
 
 	/// <inheritdoc cref="GetIntValue(ExpressionMediator, ArgumentSlots)"/>
 	public virtual string GetStrValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
-		throw new ExeEE(trerror.ReturnTypeDifferentOrNotImpelemnt.Text);
+		throw new ExeEE(TrError.ReturnTypeDifferentOrNotImpelemnt.Text);
 	}
 
 	/// <inheritdoc cref="GetIntValue(ExpressionMediator, ArgumentSlots)"/>
@@ -691,7 +691,7 @@ internal abstract class FunctionMethod
 	/// <returns></returns>
 	public virtual bool UniqueRestructure(ExpressionMediator exm, List<AExpression?> arguments)
 	{
-		throw new ExeEE(trerror.NotImplement.Text);
+		throw new ExeEE(TrError.NotImplement.Text);
 	}
 
 

@@ -8,8 +8,8 @@ using MinorShift.Emuera.Sub;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
 
@@ -46,7 +46,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 			{
 				if (displayReport)
 				{
-					output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, filename));
+					output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, filename));
 				}
 
 				noLoadError = loadHeaderFile(file, filename);
@@ -88,7 +88,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 		//eramakerEXの仕様的には.ERHに適用するのはおかしいけど、もうEmueraの仕様になっちゃってるのでしかたないか
 		if (!Preload.TryGetFileLines(filepath, out string[]? lines))
 		{
-			throw new CodeEE(string.Format(trerror.FailedOpenFile.Text, filename));
+			throw new CodeEE(string.Format(TrError.FailedOpenFile.Text, filename));
 		}
 
 		using EraStreamReader eReader = new(parentProcess.RenameReplacements, idDic.ParseOptions);
@@ -107,14 +107,14 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 				LexicalAnalyzer.SkipWhiteSpace(st);
 				if (st.Current != '#')
 				{
-					throw new CodeEE(trerror.NotStartedSharpLineInHeader.Text, position);
+					throw new CodeEE(TrError.NotStartedSharpLineInHeader.Text, position);
 				}
 
 				st.ShiftNext();
 				ReadOnlySpan<char> sharpID = LexicalAnalyzer.ReadSingleIdentifierROS(st);
 				if (sharpID.IsEmpty)
 				{
-					ParserMediator.Warn(trerror.CanNotInterpretSharpLine.Text, position, 1);
+					ParserMediator.Warn(TrError.CanNotInterpretSharpLine.Text, position, 1);
 					return false;
 				}
 
@@ -138,7 +138,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 						break;
 					}
 					default:
-						throw new CodeEE(string.Format(trerror.UnknownPreprocessorInSharpLine.Text, sharpID.ToString()), position);
+						throw new CodeEE(string.Format(TrError.UnknownPreprocessorInSharpLine.Text, sharpID.ToString()), position);
 				}
 			}
 		}
@@ -173,7 +173,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 		string srcID = LexicalAnalyzer.ReadSingleIdentifier(st);
 		if (srcID == null)
 		{
-			throw new CodeEE(trerror.MissingReplacementSource.Text, position);
+			throw new CodeEE(TrError.MissingReplacementSource.Text, position);
 		}
 
 		//ここで名称重複判定しないと、大変なことになる
@@ -209,21 +209,21 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 			wc.ShiftNext(); //'('を読み飛ばす
 			if (wc.Current.Type == ')')
 			{
-				throw new CodeEE(trerror.FuncMacroArgIs0.Text, position);
+				throw new CodeEE(TrError.FuncMacroArgIs0.Text, position);
 			}
 
 			while (!wc.EOL)
 			{
 				if (wc.Current is not IdentifierWord word)
 				{
-					throw new CodeEE(trerror.WrongFormatReplacementSource.Text, position);
+					throw new CodeEE(TrError.WrongFormatReplacementSource.Text, position);
 				}
 
 				word.SetIsMacro();
 				string id = word.Code;
 				if (argID.Contains(id))
 				{
-					throw new CodeEE(trerror.DuplicateCharacterReplcaementSource.Text, position);
+					throw new CodeEE(TrError.DuplicateCharacterReplcaementSource.Text, position);
 				}
 
 				argID.Add(id);
@@ -239,12 +239,12 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 					break;
 				}
 
-				throw new CodeEE(trerror.WrongFormatReplacementSource.Text, position);
+				throw new CodeEE(TrError.WrongFormatReplacementSource.Text, position);
 			}
 
 			if (wc.EOL)
 			{
-				throw new CodeEE(trerror.NotCloseBrackets.Text, position);
+				throw new CodeEE(TrError.NotCloseBrackets.Text, position);
 			}
 
 			wc.ShiftNext();
@@ -252,7 +252,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 
 		if (wc.EOL)
 		{
-			throw new CodeEE(trerror.MissingSubstitution.Text, position);
+			throw new CodeEE(TrError.MissingSubstitution.Text, position);
 		}
 
 		WordCollection destWc = new(wc.ParseOptions);
@@ -290,7 +290,7 @@ internal sealed class ErhLoader(EmueraConsole? output, IdentifierDictionary idDi
 
 		if (hasArg) //1808a3 関数型マクロの封印
 		{
-			throw new CodeEE(trerror.CanNotDeclaredFuncMacro.Text, position);
+			throw new CodeEE(TrError.CanNotDeclaredFuncMacro.Text, position);
 		}
 
 		DefineMacro mac = new(srcID, destWc, argID.Count);

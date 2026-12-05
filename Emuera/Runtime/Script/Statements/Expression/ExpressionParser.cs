@@ -6,7 +6,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Expression;
 
@@ -57,7 +57,7 @@ internal static class ExpressionParser
 	{
 		if (wc == null)
 		{
-			throw new ExeEE(trerror.EmptyStream.Text);
+			throw new ExeEE(TrError.EmptyStream.Text);
 		}
 
 		LinkedList<AExpression?> terms = new();
@@ -87,12 +87,12 @@ internal static class ExpressionParser
 					case '\0':
 						if (endWith == ArgsEndWith.RightBracket)
 						{
-							throw new CodeEE(trerror.NotCloseSBrackets.Text);
+							throw new CodeEE(TrError.NotCloseSBrackets.Text);
 						}
 
 						if (endWith == ArgsEndWith.RightParenthesis)
 						{
-							throw new CodeEE(trerror.NotCloseBrackets.Text);
+							throw new CodeEE(TrError.NotCloseBrackets.Text);
 						}
 
 						return;
@@ -103,7 +103,7 @@ internal static class ExpressionParser
 							return;
 						}
 
-						throw new CodeEE(trerror.UnexpectedBrackets.Text);
+						throw new CodeEE(TrError.UnexpectedBrackets.Text);
 					case ']':
 						if (endWith == ArgsEndWith.RightBracket)
 						{
@@ -111,7 +111,7 @@ internal static class ExpressionParser
 							return;
 						}
 
-						throw new CodeEE(trerror.UnexpectedSBrackets.Text);
+						throw new CodeEE(TrError.UnexpectedSBrackets.Text);
 				}
 
 				if (!isDefine)
@@ -124,7 +124,7 @@ internal static class ExpressionParser
 					AExpression? argTerm = ReduceExpressionTerm(wc, termEndWith_Assignment);
 					if (argTerm == null)
 					{
-						throw new CodeEE(trerror.CannotOmitFuncArg.Text);
+						throw new CodeEE(TrError.CannotOmitFuncArg.Text);
 					}
 
 					terms.AddLast(argTerm);
@@ -135,12 +135,12 @@ internal static class ExpressionParser
 						AExpression? defaultTerm = reduceTerm(wc, false, termEndWith, VariableCode.__NULL__);
 						if (defaultTerm == null)
 						{
-							throw new CodeEE(trerror.NoExpressionAfterEqual.Text);
+							throw new CodeEE(TrError.NoExpressionAfterEqual.Text);
 						}
 
 						if (defaultTerm.GetOperandType() != argTerm.GetOperandType())
 						{
-							throw new CodeEE(trerror.DoesNotMatchEqual.Text);
+							throw new CodeEE(TrError.DoesNotMatchEqual.Text);
 						}
 
 						terms.AddLast(defaultTerm);
@@ -202,12 +202,12 @@ internal static class ExpressionParser
 		AExpression? term = reduceTerm(wc, false, endwith, VariableCode.__NULL__);
 		if (term == null)
 		{
-			throw new CodeEE(trerror.CanNotInterpretedExpression.Text);
+			throw new CodeEE(TrError.CanNotInterpretedExpression.Text);
 		}
 
 		if (!term.IsInteger)
 		{
-			throw new CodeEE(trerror.ExpressionResultIsNotNumeric.Text);
+			throw new CodeEE(TrError.ExpressionResultIsNotNumeric.Text);
 		}
 
 		return term;
@@ -255,7 +255,7 @@ internal static class ExpressionParser
 		AExpression? ret = reduceTerm(wc, false, TermEndWith.EoL, varCode, id);
 		if (ret == null)
 		{
-			throw new CodeEE(trerror.MissingArgAfterColon.Text);
+			throw new CodeEE(TrError.MissingArgAfterColon.Text);
 		}
 
 		return ret;
@@ -272,7 +272,7 @@ internal static class ExpressionParser
 			IdentifierWord? subidWT = wc.Current as IdentifierWord;
 			if (subidWT == null)
 			{
-				throw new CodeEE(trerror.InvalidAt.Text);
+				throw new CodeEE(TrError.InvalidAt.Text);
 			}
 
 			wc.ShiftNext();
@@ -312,7 +312,7 @@ internal static class ExpressionParser
 			wc.ShiftNext();
 			if (symbol.Type == '[') //1810 多分永久に実装されない
 			{
-				throw new CodeEE(trerror.SBracketsFuncNotImprement.Text);
+				throw new CodeEE(TrError.SBracketsFuncNotImprement.Text);
 			}
 
 			//引数を処理
@@ -404,7 +404,7 @@ internal static class ExpressionParser
 			GlobalStatic.IdentifierDictionary.ThrowException(idStr, false);
 		}
 
-		throw new ExeEE(trerror.ThrowFailed.Text); //ここまででthrowかreturnのどちらかをするはず。
+		throw new ExeEE(TrError.ThrowFailed.Text); //ここまででthrowかreturnのどちらかをするはず。
 	}
 
 	#endregion
@@ -421,13 +421,13 @@ internal static class ExpressionParser
 			ret.CaseType = CaseExpressionType.Is;
 			if (wc.Current is not OperatorWord opWT)
 			{
-				throw new CodeEE(trerror.NoOpAfterIs.Text);
+				throw new CodeEE(TrError.NoOpAfterIs.Text);
 			}
 
 			OperatorCode op = opWT.Code;
 			if (!OperatorManager.IsBinary(op))
 			{
-				throw new CodeEE(trerror.NotBinaryOpAfterThis.Text);
+				throw new CodeEE(TrError.NotBinaryOpAfterThis.Text);
 			}
 
 			wc.ShiftNext();
@@ -435,7 +435,7 @@ internal static class ExpressionParser
 			ret.LeftTerm = reduceTerm(wc, false, TermEndWith.Comma, VariableCode.__NULL__);
 			if (ret.LeftTerm == null)
 			{
-				throw new CodeEE(trerror.NothingAfterIs.Text);
+				throw new CodeEE(TrError.NothingAfterIs.Text);
 			}
 
 			//Type type = ret.LeftTerm.GetOperandType();
@@ -445,7 +445,7 @@ internal static class ExpressionParser
 		ret.LeftTerm = reduceTerm(wc, true, TermEndWith.Comma, VariableCode.__NULL__);
 		if (ret.LeftTerm == null)
 		{
-			throw new CodeEE(trerror.CanNotOmitCaseArg.Text);
+			throw new CodeEE(TrError.CanNotOmitCaseArg.Text);
 		}
 
 		id = wc.Current as IdentifierWord;
@@ -456,18 +456,18 @@ internal static class ExpressionParser
 			ret.RightTerm = reduceTerm(wc, true, TermEndWith.Comma, VariableCode.__NULL__);
 			if (ret.RightTerm == null)
 			{
-				throw new CodeEE(trerror.NoExpressionAfterTo.Text);
+				throw new CodeEE(TrError.NoExpressionAfterTo.Text);
 			}
 
 			id = wc.Current as IdentifierWord;
 			if (id != null && id.Code.Equals("TO", wc.ParseOptions.NameComparison))
 			{
-				throw new CodeEE(trerror.DuplicateTo.Text);
+				throw new CodeEE(TrError.DuplicateTo.Text);
 			}
 
 			if (ret.LeftTerm.GetOperandType() != ret.RightTerm.GetOperandType())
 			{
-				throw new CodeEE(trerror.DoesNotMatchTo.Text);
+				throw new CodeEE(TrError.DoesNotMatchTo.Text);
 			}
 
 			return ret;
@@ -534,12 +534,12 @@ internal static class ExpressionParser
 						}
 						else
 						{
-							throw new CodeEE(trerror.InvalidTo.Text);
+							throw new CodeEE(TrError.InvalidTo.Text);
 						}
 					}
 					else if (idStr.Equals("IS", wc.ParseOptions.NameComparison))
 					{
-						throw new CodeEE(trerror.InvalidIs.Text);
+						throw new CodeEE(TrError.InvalidIs.Text);
 					}
 
 					#region EM_私家版_HTMLパラメータ拡張
@@ -566,7 +566,7 @@ internal static class ExpressionParser
 				{
 					if (varArg)
 					{
-						throw new CodeEE(trerror.UnexpectedOpInVarArg.Text);
+						throw new CodeEE(TrError.UnexpectedOpInVarArg.Text);
 					}
 
 					OperatorCode op = (token as OperatorWord)!.Code;
@@ -577,7 +577,7 @@ internal static class ExpressionParser
 							return end(stack, ternaryCount);
 						}
 
-						throw new CodeEE(trerror.EqualInExpression.Text);
+						throw new CodeEE(TrError.EqualInExpression.Text);
 					}
 
 					if (formerOp is OperatorCode.Equal or OperatorCode.Greater or OperatorCode.Less or OperatorCode.GreaterEqual or OperatorCode.LessEqual or OperatorCode.NotEqual)
@@ -586,7 +586,7 @@ internal static class ExpressionParser
 						{
 							// Always called from the parser, which runs inside ErbLoader's file/name
 							// passes with a current line set; the thread-local side covers fresh workers.
-							ParserMediator.Warn(trerror.ComparisonOpContinuous.Text, GlobalStatic.Process.GetScaningLine()!, 0, false, false);
+							ParserMediator.Warn(TrError.ComparisonOpContinuous.Text, GlobalStatic.Process.GetScaningLine()!, 0, false, false);
 						}
 					}
 
@@ -604,7 +604,7 @@ internal static class ExpressionParser
 						}
 						else
 						{
-							throw new CodeEE(trerror.MissingQuestion.Text);
+							throw new CodeEE(TrError.MissingQuestion.Text);
 						}
 					}
 
@@ -615,13 +615,13 @@ internal static class ExpressionParser
 					AExpression? inTerm = reduceTerm(wc, false, TermEndWith.RightParenthesis, VariableCode.__NULL__);
 					if (inTerm == null)
 					{
-						throw new CodeEE(trerror.NoContainExpressionInBrackets.Text);
+						throw new CodeEE(TrError.NoContainExpressionInBrackets.Text);
 					}
 
 					stack.Add(inTerm);
 					if (wc.Current.Type != ')')
 					{
-						throw new CodeEE(trerror.NotCloseBrackets.Text);
+						throw new CodeEE(TrError.NotCloseBrackets.Text);
 					}
 
 					//termCount++;
@@ -633,25 +633,25 @@ internal static class ExpressionParser
 						return end(stack, ternaryCount);
 					}
 
-					throw new CodeEE(string.Format(trerror.UnexpectedSymbol.Text, token.Type));
+					throw new CodeEE(string.Format(TrError.UnexpectedSymbol.Text, token.Type));
 				case ']':
 					if ((endWith & TermEndWith.RightBracket) == TermEndWith.RightBracket)
 					{
 						return end(stack, ternaryCount);
 					}
 
-					throw new CodeEE(string.Format(trerror.UnexpectedSymbol.Text, token.Type));
+					throw new CodeEE(string.Format(TrError.UnexpectedSymbol.Text, token.Type));
 				case ',':
 					if ((endWith & TermEndWith.Comma) == TermEndWith.Comma)
 					{
 						return end(stack, ternaryCount);
 					}
 
-					throw new CodeEE(string.Format(trerror.UnexpectedSymbol.Text, token.Type));
+					throw new CodeEE(string.Format(TrError.UnexpectedSymbol.Text, token.Type));
 				case 'M':
-					throw new ExeEE(trerror.FailedSolveMacro.Text);
+					throw new ExeEE(TrError.FailedSolveMacro.Text);
 				default:
-					throw new CodeEE(string.Format(trerror.UnexpectedSymbol.Text, token.Type));
+					throw new CodeEE(string.Format(TrError.UnexpectedSymbol.Text, token.Type));
 			}
 
 			//termCount++;
@@ -664,7 +664,7 @@ internal static class ExpressionParser
 		{
 			if (ternaryCount > 0)
 			{
-				throw new CodeEE(trerror.TernaryBinaryError.Text);
+				throw new CodeEE(TrError.TernaryBinaryError.Text);
 			}
 
 			return stack.ReduceAll();
@@ -693,14 +693,14 @@ internal static class ExpressionParser
 		{
 			if (state is 2 or 3)
 			{
-				throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+				throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 			}
 
 			if (state == 0)
 			{
 				if (!OperatorManager.IsUnary(op))
 				{
-					throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+					throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 				}
 
 				stack.Push(op);
@@ -724,13 +724,13 @@ internal static class ExpressionParser
 					if (hasAfter)
 					{
 						hasAfter = false;
-						throw new CodeEE(trerror.MultipleUnaryOp.Text);
+						throw new CodeEE(TrError.MultipleUnaryOp.Text);
 					}
 
 					if (hasBefore)
 					{
 						hasBefore = false;
-						throw new CodeEE(trerror.DuplicateIncrementDecrement.Text);
+						throw new CodeEE(TrError.DuplicateIncrementDecrement.Text);
 					}
 
 					stack.Push(op);
@@ -749,7 +749,7 @@ internal static class ExpressionParser
 
 				if (!OperatorManager.IsBinary(op) && !OperatorManager.IsTernary(op))
 				{
-					throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+					throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 				}
 
 				//先に未解決の前置演算子解決
@@ -773,7 +773,7 @@ internal static class ExpressionParser
 				return;
 			}
 
-			throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+			throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 		}
 
 		public void Add(long i)
@@ -791,7 +791,7 @@ internal static class ExpressionParser
 			stack.Push(term);
 			if (state == 1)
 			{
-				throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+				throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 			}
 
 			if (state == 2)
@@ -832,7 +832,7 @@ internal static class ExpressionParser
 
 			if (state != 1)
 			{
-				throw new CodeEE(trerror.UnrecognizedSyntax.Text);
+				throw new CodeEE(TrError.UnrecognizedSyntax.Text);
 			}
 
 			//単項演算子の待ちが未解決の時はここで解決
@@ -889,7 +889,7 @@ internal static class ExpressionParser
 					return;
 				}
 
-				throw new CodeEE(trerror.InsufficientExpression.Text);
+				throw new CodeEE(TrError.InsufficientExpression.Text);
 			}
 
 			AExpression newTerm = OperatorMethodManager.ReduceBinaryTerm(op, left, right);

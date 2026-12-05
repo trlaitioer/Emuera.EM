@@ -6,7 +6,7 @@ using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -261,7 +261,7 @@ public partial class DebugDialog : Form
 		}
 		catch
 		{
-			MessageBox.Show(trmb.ConsoleLogSaveFailed.Text, trmb.DebugWindow.Text);
+			MessageBox.Show(TrMessageBox.ConsoleLogSaveFailed.Text, TrMessageBox.DebugWindow.Text);
 		}
 		finally
 		{
@@ -285,7 +285,7 @@ public partial class DebugDialog : Form
 		}
 		catch
 		{
-			MessageBox.Show(trmb.WatchListSaveFailed.Text, trmb.DebugWindow.Text);
+			MessageBox.Show(TrMessageBox.WatchListSaveFailed.Text, TrMessageBox.DebugWindow.Text);
 		}
 		finally
 		{
@@ -316,7 +316,7 @@ public partial class DebugDialog : Form
 		}
 		catch
 		{
-			MessageBox.Show(trmb.WatchListLoadFailed.Text, trmb.DebugWindow.Text);
+			MessageBox.Show(TrMessageBox.WatchListLoadFailed.Text, TrMessageBox.DebugWindow.Text);
 			return;
 		}
 		finally

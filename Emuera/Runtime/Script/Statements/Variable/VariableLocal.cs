@@ -1,6 +1,6 @@
 using MinorShift.Emuera.GameData.Variable;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -78,11 +78,11 @@ internal sealed class VariableLocal
 			{
 				if (!func.IsSystem)
 				{
-					ParserMediator.Warn(string.Format(trerror.UseArgVarInHasNotArgFunc.Text, varCode), line, 1, false, false);
+					ParserMediator.Warn(string.Format(TrError.UseArgVarInHasNotArgFunc.Text, varCode), line, 1, false, false);
 				}
 				else
 				{
-					ParserMediator.Warn(string.Format(trerror.UseArgVarInSystemFunc.Text, func.LabelName, varCode), line, 1, false, false);
+					ParserMediator.Warn(string.Format(TrError.UseArgVarInSystemFunc.Text, func.LabelName, varCode), line, 1, false, false);
 				}
 			}
 			//throw new CodeEE("この関数に引数変数\"" + varCode + "\"は定義されていません");
