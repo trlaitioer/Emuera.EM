@@ -1,4 +1,3 @@
-using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
@@ -18,11 +17,8 @@ internal static class FunctionMethodCreator
 	// for the mechanism).
 	static FunctionMethodCreator()
 	{
-		methodList = new Dictionary<string, FunctionMethod>(Config.StrComper);
-		// Uniqueness is enforced with OrdinalIgnoreCase whatever Config.StrComper says: with IgnoreCase=NO the
-		// comparer is ordinal, so two names differing only in case would both register and one would shadow
-		// the other silently - the shape this mechanism exists to remove. Today no builtin has a case variant,
-		// so both rules agree; `Add` (not the indexer) keeps the dictionary comparer as a second safety net.
+		methodList = new Dictionary<string, FunctionMethod>(StringComparer.Ordinal);
+		// Built-in names must remain unique in both lookup modes.
 		HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
 
 		// No sort: the registry order is the scan order (reflection metadata order) and is deliberately not
@@ -43,6 +39,7 @@ internal static class FunctionMethodCreator
 		{
 			pair.Value.SetMethodName(pair.Key);
 		}
+		methodListIgnoreCase = new(methodList, StringComparer.OrdinalIgnoreCase);
 	}
 
 	/// <summary>
@@ -86,9 +83,10 @@ internal static class FunctionMethodCreator
 	}
 
 	private static readonly Dictionary<string, FunctionMethod> methodList;
+	private static readonly Dictionary<string, FunctionMethod> methodListIgnoreCase;
 
-	public static Dictionary<string, FunctionMethod> GetMethodList()
+	public static Dictionary<string, FunctionMethod> GetMethodList(bool ignoreCase = false)
 	{
-		return methodList;
+		return ignoreCase ? methodListIgnoreCase : methodList;
 	}
 }

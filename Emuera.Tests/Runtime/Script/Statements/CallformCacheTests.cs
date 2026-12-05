@@ -1,6 +1,7 @@
 using MinorShift.Emuera;
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;
+using MinorShift.Emuera.Runtime.Script.Data;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
@@ -59,7 +60,7 @@ public class CallformCacheTests : IDisposable
 	public void SingleIntForm_KeyIsEvaluatedTerm_NoNameBuild()
 	{
 		SetTflag(1);
-		var cache = new CallformCache(ParseFuncname("PRE_{TFLAG}"));
+		var cache = new CallformCache(ParseFuncname("PRE_{TFLAG}"), GlobalStatic.LabelDictionary);
 
 		// miss:long 键模式下 strKey 为 null(未拼接任何名字字符串)
 		Assert.Null(cache.Lookup(Exm, out long key, out string? strKey));
@@ -81,7 +82,7 @@ public class CallformCacheTests : IDisposable
 		// "{TFLAG}" 经 Restructure 解包为 FunctionMethodTerm(CurlyBrace)(生产形态),
 		// 无字面前缀的单插值名(语料中 {NO:ARG} 类高频形态)同样命中零拼接键
 		SetTflag(7);
-		var cache = new CallformCache(ParseFuncname("{TFLAG}"));
+		var cache = new CallformCache(ParseFuncname("{TFLAG}"), GlobalStatic.LabelDictionary);
 		Assert.Null(cache.Lookup(Exm, out long key, out string? strKey));
 		Assert.Null(strKey);
 		Assert.Equal(7L, key);
@@ -98,7 +99,7 @@ public class CallformCacheTests : IDisposable
 	public void NegativeResult_Roundtrips()
 	{
 		SetTflag(9);
-		var cache = new CallformCache(ParseFuncname("TRY_{TFLAG}"));
+		var cache = new CallformCache(ParseFuncname("TRY_{TFLAG}"), GlobalStatic.LabelDictionary);
 		Assert.Null(cache.Lookup(Exm, out long key, out _));
 
 		// 负结果(Call 为 null)原样命中,调用方按未找到处理且不再重复查表
@@ -117,7 +118,7 @@ public class CallformCacheTests : IDisposable
 		// 整型 + 字符串两段插值不满足 SingleIntFormTerm 的折叠条件,故走 str 键
 		SetTflag(0);
 		SetSavestr("B");
-		var cache = new CallformCache(ParseFuncname("A_{TFLAG}_%SAVESTR%"));
+		var cache = new CallformCache(ParseFuncname("A_{TFLAG}_%SAVESTR%"), GlobalStatic.LabelDictionary);
 
 		// str 键模式:lookup 即拼出名字,按名字内容缓存
 		Assert.Null(cache.Lookup(Exm, out long longKey, out string? strKey));
@@ -137,21 +138,36 @@ public class CallformCacheTests : IDisposable
 		Assert.Null(cache.Lookup(Exm, out _, out _));
 	}
 
-	[Fact]
-	public void StrKey_UsesStrComper()
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void StringKeysFollowNameComparison(bool ignoreCase)
 	{
-		Assert.Equal(StringComparer.OrdinalIgnoreCase, Config.StrComper);
-
+		var options = new ScriptParseOptions(ignoreCase, AllowFullWidthSpace: false, IgnoreTripleSymbol: false);
+		var labels = new LabelDictionary(options);
 		SetSavestr("abc");
-		var cache = new CallformCache(ParseFuncname("%SAVESTR%"));
+		var cache = new CallformCache(ParseFuncname("%SAVESTR%"), labels);
 		Assert.Null(cache.Lookup(Exm, out long longKey, out string? strKey));
 		Assert.Equal("abc", strKey);
 		var entry = new CallformEntry { LabelName = strKey! };
 		cache.Store(longKey, strKey, entry);
 
-		// 内容同、大小写不同时命中,与 LabelDictionary 的查表语义一致
 		SetSavestr("ABC");
-		Assert.Same(entry, cache.Lookup(Exm, out _, out _));
+		var hit = cache.Lookup(Exm, out long upperLongKey, out string? upperKey);
+		if (ignoreCase)
+		{
+			Assert.Same(entry, hit);
+		}
+		else
+		{
+			Assert.Null(hit);
+			Assert.Equal("ABC", upperKey);
+			var upperEntry = new CallformEntry { LabelName = "ABC" };
+			cache.Store(upperLongKey, upperKey, upperEntry);
+			Assert.Same(upperEntry, cache.Lookup(Exm, out _, out _));
+			SetSavestr("abc");
+			Assert.Same(entry, cache.Lookup(Exm, out _, out _));
+		}
 
 		SetSavestr("XYZ");
 		Assert.Null(cache.Lookup(Exm, out _, out _));

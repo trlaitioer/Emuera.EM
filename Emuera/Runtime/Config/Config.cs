@@ -27,17 +27,10 @@ internal static class Config
 	public static void SetConfig(ConfigData instance)
 	{
 		nameDic = instance.GetConfigNameDic();
-		IgnoreCase = instance.GetConfigValue<bool>(ConfigCode.IgnoreCase);
-		if (IgnoreCase)
-		{
-			StringComparison = StringComparison.OrdinalIgnoreCase;
-			StrComper = StringComparer.OrdinalIgnoreCase;
-		}
-		else
-		{
-			StringComparison = StringComparison.Ordinal;
-			StrComper = StringComparer.Ordinal;
-		}
+		ParseOptions = new ScriptParseOptions(
+			instance.GetConfigValue<bool>(ConfigCode.IgnoreCase),
+			instance.GetConfigValue<bool>(ConfigCode.SystemAllowFullSpace),
+			instance.GetConfigValue<bool>(ConfigCode.SystemIgnoreTripleSymbol));
 
 		UseRenameFile = instance.GetConfigValue<bool>(ConfigCode.UseRenameFile);
 		UseReplaceFile = instance.GetConfigValue<bool>(ConfigCode.UseReplaceFile);
@@ -101,9 +94,7 @@ internal static class Config
 		CompatiRAND = instance.GetConfigValue<bool>(ConfigCode.CompatiRAND);
 		//CompatiDRAWLINE = instance.GetConfigValue<bool>(ConfigCode.CompatiDRAWLINE);
 		CompatiLinefeedAs1739 = instance.GetConfigValue<bool>(ConfigCode.CompatiLinefeedAs1739);
-		SystemAllowFullSpace = instance.GetConfigValue<bool>(ConfigCode.SystemAllowFullSpace);
 		SystemSaveInBinary = instance.GetConfigValue<bool>(ConfigCode.SystemSaveInBinary);
-		SystemIgnoreTripleSymbol = instance.GetConfigValue<bool>(ConfigCode.SystemIgnoreTripleSymbol);
 		SystemIgnoreStringSet = instance.GetConfigValue<bool>(ConfigCode.SystemIgnoreStringSet);
 
 		CompatiFuncArgAutoConvert = instance.GetConfigValue<bool>(ConfigCode.CompatiFuncArgAutoConvert);
@@ -529,17 +520,20 @@ internal static class Config
 		return FileEnumeration.Enumerate(dir, rootdir, pattern, new(SearchSubdirectory, SortWithFilename));
 	}
 
+	// Keep the name comparer and lexer defaults available before loading the game configuration.
+	public static ScriptParseOptions ParseOptions { get; private set; } = new(IgnoreCase: true, AllowFullWidthSpace: false, IgnoreTripleSymbol: false);
+
 	/// <summary>
 	/// 関数名・属性名的な名前のIgnoreCaseフラグ
 	/// 関数・属性・BEGINのキーワード
 	/// どうせeramaker用の互換処理なのでEmuera専用構文については適当に。
 	/// </summary>
-	public static bool IgnoreCase { get; private set; }
+	public static bool IgnoreCase => ParseOptions.IgnoreCase;
 
 	/// <summary>
 	/// 関数名・属性名的な名前の比較フラグ
 	/// </summary>
-	public static StringComparison StringComparison { get; private set; }
+	public static StringComparison StringComparison => ParseOptions.NameComparison;
 
 	/// <summary>
 	/// ファイル名的な名前の比較フラグ
@@ -640,13 +634,13 @@ internal static class Config
 
 	//public static bool CompatiDRAWLINE { get; private set; }
 	public static bool CompatiLinefeedAs1739 { get; private set; }
-	public static bool SystemAllowFullSpace { get; private set; }
+	public static bool SystemAllowFullSpace => ParseOptions.AllowFullWidthSpace;
 	public static bool SystemSaveInBinary { get; private set; }
 	public static bool CompatiFuncArgAutoConvert { get; private set; }
 	public static bool CompatiFuncArgOptional { get; private set; }
 	public static bool CompatiCallEvent { get; private set; }
 	public static bool CompatiSPChara { get; private set; }
-	public static bool SystemIgnoreTripleSymbol { get; private set; }
+	public static bool SystemIgnoreTripleSymbol => ParseOptions.IgnoreTripleSymbol;
 	public static bool SystemNoTarget { get; private set; }
 	public static bool SystemIgnoreStringSet { get; private set; }
 
@@ -736,7 +730,7 @@ internal static class Config
 
 	#endregion
 
-	public static StringComparer StrComper = StringComparer.OrdinalIgnoreCase;
+	public static StringComparer StrComper => ParseOptions.NameComparer;
 
 	#region EE版_UPDATECHECK
 

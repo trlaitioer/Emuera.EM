@@ -43,7 +43,7 @@ internal sealed class UserDefinedVariableData
 		{
 			wc.ShiftNext();
 			keyword = idw.Code;
-			StringComparison cmp = Config.Config.StringComparison;
+			StringComparison cmp = wc.ParseOptions.NameComparison;
 			//TODO ifの数があたまわるい なんとかしたい
 			switch (keyword)
 			{

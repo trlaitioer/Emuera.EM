@@ -2,6 +2,7 @@ using Microsoft.VisualBasic;
 using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.GameView;
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Text;
@@ -22,6 +23,7 @@ internal sealed class ExpressionMediator
 	}
 
 	public readonly VariableEvaluator VEvaluator;
+	public ScriptParseOptions ParseOptions => VEvaluator.VariableData.ParseOptions;
 	public readonly Process Process;
 	public readonly EmueraConsole Console;
 

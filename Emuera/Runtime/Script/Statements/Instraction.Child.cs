@@ -234,7 +234,7 @@ internal sealed partial class FunctionIdentifier
 				if (isForms)
 				{
 					str = ExpressionMediator.CheckEscape(str);
-					StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str), FormStrEndWith.EoL, false);
+					StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str, exm.ParseOptions), FormStrEndWith.EoL, false);
 					StrForm strForm = StrForm.FromWordToken(wt);
 					str = strForm.GetString(exm);
 				}
@@ -4004,7 +4004,7 @@ internal sealed partial class FunctionIdentifier
 			//    return;
 			//int termnum = 0;
 			// FORM_STR substitutes an empty SingleStrTerm for an omitted argument.
-			CharStream aSt = new(((ExpressionArgument)func.BuiltArgument).Term!.GetStrValue(exm));
+			CharStream aSt = new(((ExpressionArgument)func.BuiltArgument).Term!.GetStrValue(exm), exm.ParseOptions);
 			List<long> termList = [];
 			while (!aSt.EOS)
 			{

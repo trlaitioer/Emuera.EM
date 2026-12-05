@@ -987,7 +987,7 @@ internal sealed class StrFormMethod : FunctionMethod
 		string destStr;
 		try
 		{
-			StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str), FormStrEndWith.EoL, false);
+			StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str, exm.ParseOptions), FormStrEndWith.EoL, false);
 			StrForm strForm = StrForm.FromWordToken(wt);
 			destStr = strForm.GetString(exm);
 		}
@@ -1023,7 +1023,7 @@ internal sealed class StrFormMethod : FunctionMethod
 		string str = arguments.Required(0).GetStrValue(exm);
 		try
 		{
-			StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str), FormStrEndWith.EoL, false);
+			StrFormWord wt = LexicalAnalyzer.AnalyseFormattedString(new CharStream(str, exm.ParseOptions), FormStrEndWith.EoL, false);
 			StrForm strForm = StrForm.FromWordToken(wt);
 			if (!strForm.IsConst)
 			{

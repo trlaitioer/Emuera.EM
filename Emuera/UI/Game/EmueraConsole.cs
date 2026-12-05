@@ -2791,12 +2791,13 @@ internal sealed partial class EmueraConsole : IDisposable
 			LogicalLine? line = null;
 			if (!com.StartsWith('@') && !com.StartsWith('"') && !com.StartsWith('\\'))
 			{
-				line = LogicalLineParser.ParseLine(com);
+				line = LogicalLineParser.ParseLine(com, process.LabelDictionary.ParseOptions);
 			}
 
 			if (line is null or InvalidLine)
 			{
-				WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(com), LexEndWith.EoL, LexAnalyzeFlag.None);
+				CharStream stream = new(com, process.LabelDictionary.ParseOptions);
+				WordCollection wc = LexicalAnalyzer.Analyse(stream, LexEndWith.EoL, LexAnalyzeFlag.None);
 				AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 				if (term == null)
 				{
@@ -2826,7 +2827,7 @@ internal sealed partial class EmueraConsole : IDisposable
 					}
 				}
 
-				line = LogicalLineParser.ParseLine(com);
+				line = LogicalLineParser.ParseLine(com, process.LabelDictionary.ParseOptions);
 			}
 
 			// The rules a single line has to satisfy are shared with PluginManager.ExecuteLine

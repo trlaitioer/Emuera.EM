@@ -74,7 +74,7 @@ internal sealed class ExistFunctionMethod : FunctionMethod
 		if (slots.Count == 1 || slots.Int(exm, 1) == 0)
 		{
 			FunctionLabelLine? func;
-			if (Config.StringComparison == StringComparison.OrdinalIgnoreCase)
+			if (GlobalStatic.LabelDictionary.ParseOptions.IgnoreCase)
 			{
 				func = GlobalStatic.LabelDictionary.GetNonEventLabel(functionname.ToUpper());
 			}

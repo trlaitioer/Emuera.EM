@@ -1,5 +1,4 @@
 using MinorShift.Emuera.GameData.Function;
-using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using System;
@@ -42,9 +41,8 @@ internal sealed partial class FunctionIdentifier
 	#region static
 
 	//元BuiltInFunctionManager部分
-	private static readonly Dictionary<string, FunctionIdentifier> funcDic = Config.IgnoreCase
-		? new Dictionary<string, FunctionIdentifier>(StringComparer.OrdinalIgnoreCase)
-		: new Dictionary<string, FunctionIdentifier>();
+	private static readonly Dictionary<string, FunctionIdentifier> funcDic = new(StringComparer.Ordinal);
+	private static readonly Dictionary<string, FunctionIdentifier> funcDicIgnoreCase;
 
 	private static readonly Dictionary<FunctionCode, string> funcMatch = [];
 	private static readonly Dictionary<FunctionCode, FunctionCode> funcParent = [];
@@ -71,9 +69,9 @@ internal sealed partial class FunctionIdentifier
 		funcDic.Add(key, new FunctionIdentifier(key, code, arg, flag));
 	}
 
-	public static Dictionary<string, FunctionIdentifier> GetInstructionNameDic()
+	public static Dictionary<string, FunctionIdentifier> GetInstructionNameDic(bool ignoreCase)
 	{
-		return funcDic;
+		return ignoreCase ? funcDicIgnoreCase : funcDic;
 	}
 
 	private static void addPrintFunction(FunctionCode code)
@@ -522,6 +520,7 @@ internal sealed partial class FunctionIdentifier
 		funcParent[FunctionCode.NEXT] = FunctionCode.FOR;
 		funcParent[FunctionCode.WEND] = FunctionCode.WHILE;
 		funcParent[FunctionCode.LOOP] = FunctionCode.DO;
+		funcDicIgnoreCase = new(funcDic, StringComparer.OrdinalIgnoreCase);
 	}
 
 	public static FunctionIdentifier SETFunction { get; }

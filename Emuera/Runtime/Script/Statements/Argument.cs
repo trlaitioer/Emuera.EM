@@ -397,7 +397,7 @@ internal sealed class CallformEntry
 /// </summary>
 internal sealed class CallformCache
 {
-	public CallformCache(AExpression funcnameTerm)
+	public CallformCache(AExpression funcnameTerm, LabelDictionary labels)
 	{
 		nameTerm = funcnameTerm;
 		longTerm = StrForm.SingleIntFormTerm(funcnameTerm);
@@ -407,7 +407,7 @@ internal sealed class CallformCache
 		}
 		else
 		{
-			strDic = new Dictionary<string, CallformEntry>(Config.Config.StrComper);
+			strDic = new Dictionary<string, CallformEntry>(labels.ParseOptions.NameComparer);
 		}
 	}
 
@@ -471,7 +471,7 @@ internal sealed class CallformCache
 			return CalledFunction.CallFunction(process, labelName, retAddress);
 		}
 
-		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm);
+		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm, process.LabelDictionary);
 		CallformEntry? entry = cache.Lookup(exm, out long longKey, out string? strKey);
 		if (entry != null)
 		{
@@ -506,7 +506,7 @@ internal sealed class CallformCache
 			return state.CurrentCalled.CallLabel(process, labelName);
 		}
 
-		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm);
+		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm, process.LabelDictionary);
 		CallformEntry? entry = cache.Lookup(exm, out long longKey, out string? strKey);
 		if (entry != null)
 		{
@@ -529,7 +529,7 @@ internal sealed class CallformCache
 			return GlobalStatic.IdentifierDictionary.GetFunctionMethod(GlobalStatic.LabelDictionary, labelName, spCallArg.RowArgs, true);
 		}
 
-		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm);
+		CallformCache cache = spCallArg.Cache ??= new CallformCache(spCallArg.FuncnameTerm, GlobalStatic.LabelDictionary);
 		CallformEntry? entry = cache.Lookup(exm, out long longKey, out string? strKey);
 		if (entry != null)
 		{

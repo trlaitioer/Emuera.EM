@@ -451,7 +451,7 @@ internal sealed class GetVarMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		string name = slots.Str(exm, 0);
-		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0)), LexEndWith.EoL, LexAnalyzeFlag.None);
+		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0), exm.ParseOptions), LexEndWith.EoL, LexAnalyzeFlag.None);
 		AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 
 		if (term is VariableTerm var)
@@ -493,7 +493,7 @@ internal sealed class GetVarsMethod : FunctionMethod
 	public override string GetStrValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		string name = slots.Str(exm, 0);
-		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0)), LexEndWith.EoL, LexAnalyzeFlag.None);
+		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0), exm.ParseOptions), LexEndWith.EoL, LexAnalyzeFlag.None);
 		AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 
 		if (term is VariableTerm var)
@@ -618,7 +618,7 @@ internal sealed class ArrayMultiSortExMethod : FunctionMethod
 
 	private VariableTerm GetConvertedTerm(ExpressionMediator exm, string name)
 	{
-		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(name), LexEndWith.EoL, LexAnalyzeFlag.None);
+		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(name, exm.ParseOptions), LexEndWith.EoL, LexAnalyzeFlag.None);
 		AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 		string? err = CheckVariableTerm(term, name);
 		if (err != null)
@@ -826,7 +826,7 @@ internal sealed class SetVarMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		string name = slots.Str(exm, 0);
-		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0)), LexEndWith.EoL, LexAnalyzeFlag.None);
+		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0), exm.ParseOptions), LexEndWith.EoL, LexAnalyzeFlag.None);
 		AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 
 		if (term is VariableTerm var)
@@ -896,7 +896,7 @@ internal sealed class VarSetExMethod : FunctionMethod
 	public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		string name = slots.Str(exm, 0);
-		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0)), LexEndWith.EoL, LexAnalyzeFlag.None);
+		WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(slots.Str(exm, 0), exm.ParseOptions), LexEndWith.EoL, LexAnalyzeFlag.None);
 		AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 
 		if (term is VariableTerm var)

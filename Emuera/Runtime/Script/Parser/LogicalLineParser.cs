@@ -30,7 +30,7 @@ internal static class LogicalLineParser
 		{
 			switch (token)
 			{
-				case var s when s.Equals("SINGLE", Config.Config.StringComparison):
+				case var s when s.Equals("SINGLE", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
 						ParserMediator.Warn(trerror.UseSingleUserFunc.Text, position, 1);
@@ -54,7 +54,7 @@ internal static class LogicalLineParser
 
 					label.IsSingle = true;
 					break;
-				case var s when s.Equals("LATER", Config.Config.StringComparison):
+				case var s when s.Equals("LATER", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
 						ParserMediator.Warn(trerror.UseLaterUserFunc.Text, position, 1);
@@ -82,7 +82,7 @@ internal static class LogicalLineParser
 
 					label.IsLater = true;
 					break;
-				case var s when s.Equals("PRI", Config.Config.StringComparison):
+				case var s when s.Equals("PRI", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
 						ParserMediator.Warn(trerror.UsePriUserFunc.Text, position, 1);
@@ -110,7 +110,7 @@ internal static class LogicalLineParser
 
 					label.IsPri = true;
 					break;
-				case var s when s.Equals("ONLY", Config.Config.StringComparison):
+				case var s when s.Equals("ONLY", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
 						ParserMediator.Warn(trerror.UseOnlyUserFunc.Text, position, 1);
@@ -152,8 +152,8 @@ internal static class LogicalLineParser
 					}
 
 					break;
-				case var s when s.Equals("FUNCTION", Config.Config.StringComparison) ||
-								s.Equals("FUNCTIONS", Config.Config.StringComparison):
+				case var s when s.Equals("FUNCTION", st.ParseOptions.NameComparison) ||
+								s.Equals("FUNCTIONS", st.ParseOptions.NameComparison):
 					if (!string.IsNullOrEmpty(label.LabelName) && char.IsDigit(label.LabelName[0]))
 					{
 						ParserMediator.Warn(string.Format(trerror.CanNotDeclaredBeginNumberFunction.Text, token), position, 1);
@@ -190,7 +190,7 @@ internal static class LogicalLineParser
 
 					label.IsMethod = true;
 					label.Depth = 0;
-					if (token.Equals("FUNCTIONS", Config.Config.StringComparison))
+					if (token.Equals("FUNCTIONS", st.ParseOptions.NameComparison))
 					{
 						label.MethodType = typeof(string);
 					}
@@ -224,8 +224,8 @@ internal static class LogicalLineParser
 					}
 
 					break;
-				case var s when s.Equals("LOCALSIZE", Config.Config.StringComparison) ||
-								s.Equals("LOCALSSIZE", Config.Config.StringComparison):
+				case var s when s.Equals("LOCALSIZE", st.ParseOptions.NameComparison) ||
+								s.Equals("LOCALSSIZE", st.ParseOptions.NameComparison):
 				{
 					WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 					if (wc.EOL)
@@ -297,8 +297,8 @@ internal static class LogicalLineParser
 					}
 				}
 				break;
-				case var s when s.Equals("DIM", Config.Config.StringComparison) ||
-								s.Equals("DIMS", Config.Config.StringComparison):
+				case var s when s.Equals("DIM", st.ParseOptions.NameComparison) ||
+								s.Equals("DIMS", st.ParseOptions.NameComparison):
 				{
 					WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 
@@ -330,10 +330,10 @@ internal static class LogicalLineParser
 		return true;
 	}
 
-	public static LogicalLine? ParseLine(string str)
+	public static LogicalLine? ParseLine(string str, ScriptParseOptions? parseOptions = null)
 	{
 		ScriptPosition? position = new();
-		CharStream stream = new(str);
+		CharStream stream = new(str, parseOptions);
 		return ParseLine(stream, position);
 	}
 
@@ -547,7 +547,7 @@ internal static class LogicalLineParser
 								if (!right.IsWhiteSpace())
 								{
 									GlobalStatic.Process.scaningLine = line;
-									WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(right.ToString()), LexEndWith.EoL,
+									WordCollection wc = LexicalAnalyzer.Analyse(new CharStream(right.ToString(), stream.ParseOptions), LexEndWith.EoL,
 										LexAnalyzeFlag.None);
 									exp = ExpressionParser.ReduceIntegerTerm(wc, TermEndWith.EoL);
 								}
@@ -619,7 +619,7 @@ internal static class LogicalLineParser
 					}
 
 					char current = stream.Current;
-					if (current != ';' && current != ' ' && current != '\t' && (!Config.Config.SystemAllowFullSpace || current != '　'))
+					if (current != ';' && current != ' ' && current != '\t' && (!stream.ParseOptions.AllowFullWidthSpace || current != '　'))
 					{
 						if (current == '　')
 						{

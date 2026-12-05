@@ -105,7 +105,7 @@ internal partial class IdentifierDictionary
 	#endregion
 
 
-	private readonly Dictionary<string, DefinedNameType> nameDic = new(Config.StrComper);
+	private readonly Dictionary<string, DefinedNameType> nameDic;
 
 	private readonly List<string> privateDimList = [];
 	//Dictionary<string, VariableToken> userDefinedVarDic = new Dictionary<string, VariableToken>();
@@ -117,13 +117,16 @@ internal partial class IdentifierDictionary
 	private readonly Dictionary<string, FunctionMethod> methodDic;
 	private readonly Dictionary<string, UserDefinedRefMethod> refmethodDic;
 	public List<UserDefinedCharaVariableToken> CharaDimList = [];
+	public ScriptParseOptions ParseOptions { get; }
 
 	#region initialize
 
 	public IdentifierDictionary(VariableData varData)
 	{
 		this.varData = varData;
-		nameDic.Clear();
+		ParseOptions = varData.ParseOptions;
+		nameDic = new(ParseOptions.NameComparer);
+		macroDic = new(ParseOptions.NameComparer);
 		//予約語を登録。式中に登場すると構文解析が崩壊する名前群。
 		//ただしeramaker用スクリプトなら特に気にすることはない。式中に出てこない単語も同様。
 		nameDic.Add("IS", DefinedNameType.Reserved);
@@ -143,7 +146,7 @@ internal partial class IdentifierDictionary
 		nameDic.Add("_", DefinedNameType.Reserved);
 		try
 		{
-			instructionDic = FunctionIdentifier.GetInstructionNameDic();
+			instructionDic = FunctionIdentifier.GetInstructionNameDic(ParseOptions.IgnoreCase);
 		}
 		catch
 		{
@@ -153,8 +156,8 @@ internal partial class IdentifierDictionary
 
 		varTokenDic = varData.GetVarTokenDicClone();
 		localvarTokenDic = varData.GetLocalvarTokenDic();
-		methodDic = FunctionMethodCreator.GetMethodList();
-		refmethodDic = new Dictionary<string, UserDefinedRefMethod>(Config.StrComper);
+		methodDic = FunctionMethodCreator.GetMethodList(ParseOptions.IgnoreCase);
+		refmethodDic = new(ParseOptions.NameComparer);
 
 		foreach (KeyValuePair<string, FunctionMethod> pair in methodDic)
 		{
@@ -441,7 +444,7 @@ internal partial class IdentifierDictionary
 	#region header.erb
 
 	//1807 ErbLoaderに移動
-	private readonly Dictionary<string, DefineMacro> macroDic = new(Config.StrComper);
+	private readonly Dictionary<string, DefineMacro> macroDic;
 
 	internal void AddUseDefinedVariable(VariableToken var)
 	{
@@ -555,7 +558,7 @@ internal partial class IdentifierDictionary
 			return null;
 		}
 
-		if (Config.IgnoreCase)
+		if (ParseOptions.IgnoreCase)
 		{
 			key = key.ToUpper();
 		}
