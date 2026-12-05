@@ -1,5 +1,8 @@
+using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Utils;
+using MinorShift.Emuera.Runtime.Utils.EvilMask;
+using System.Reflection;
 using Xunit;
 
 namespace Emuera.Tests.Runtime.Script.Parser;
@@ -168,15 +171,33 @@ public class LexicalAnalyzerTests : IDisposable
 		Assert.Equal(':', Assert.IsType<SymbolWord>(wc.Collection.First!.Next!.Value).Type);
 	}
 
-	[Fact]
-	public void FullWidthSpace_Throws_By_Default()
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void FullWidthSpace_WhenDisabled_ReportsConfigName(bool withConfigNames)
 	{
-		// PRINTFORM 　\@ GETBIT(危険日感知フラグ, 1) ? 危险期 # 发情期 \@还剩2天结束
-		// 词法器对全角空格(U+3000)的处理依赖 Config.SystemAllowFullSpace,默认 false → 拒绝。
-		// 注意:未调用 Config.SetConfig 时,拒绝路径里的 GetConfigName 依赖 nameDic(为 null)
-		// 会抛 NRE——潜在健壮性问题(真实运行中 SetConfig 总先执行),已记入 tracker。
-		var line = "PRINTFORM 　\\@ GETBIT(危険日感知フラグ, 1) ? 危险期 # 发情期 \\@还剩2天结束";
-		Assert.ThrowsAny<Exception>(() => Analyse(line));
+		var configNames = typeof(Config).GetField("nameDic", BindingFlags.NonPublic | BindingFlags.Static)!;
+		var allowFullSpace = typeof(Config).GetProperty(nameof(Config.SystemAllowFullSpace))!;
+		var previousNames = configNames.GetValue(null);
+		var previousAllowFullSpace = Config.SystemAllowFullSpace;
+		var item = ConfigData.Instance.GetRequiredConfigItem(ConfigCode.SystemAllowFullSpace);
+		string expectedName = withConfigNames ? $"{item.Text}/{item.EngText}" : nameof(ConfigCode.SystemAllowFullSpace);
+		try
+		{
+			// 只设置诊断所需的两项，避免重置进程的其他配置。
+			configNames.SetValue(null, withConfigNames ? ConfigData.Instance.GetConfigNameDic() : null);
+			allowFullSpace.SetValue(null, false);
+
+			var error = Assert.Throws<CodeEE>(() => Analyse("1\u30002"));
+			Assert.Equal(string.Format(Lang.Error.UnexpectedFullWidthSpace.Text, expectedName), error.Message);
+			Assert.Equal(expectedName, Config.GetConfigName(ConfigCode.SystemAllowFullSpace));
+			Assert.Equal(nameof(ConfigCode.DebugShowWindow), Config.GetConfigName(ConfigCode.DebugShowWindow));
+		}
+		finally
+		{
+			configNames.SetValue(null, previousNames);
+			allowFullSpace.SetValue(null, previousAllowFullSpace);
+		}
 	}
 
 	[Fact]
