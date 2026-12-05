@@ -5,29 +5,8 @@ namespace MinorShift.Emuera.Runtime.Utils;
 /// <summary>
 /// wrapされたtimer。外からは、このTickCountだけを呼び出す。
 /// </summary>
-internal sealed class WinmmTimer
+internal static class WinmmTimer
 {
-	static WinmmTimer()
-	{
-		instance = new WinmmTimer();
-	}
-
-	private WinmmTimer()
-	{
-		mm_BeginPeriod(1);
-	}
-
-	~WinmmTimer()
-	{
-		mm_EndPeriod(1);
-	}
-
-	/// <summary>
-	/// 起動時にBeginPeriod、終了時にEndPeriodを呼び出すためだけのインスタンス。
-	/// staticなデストラクタがあればいらないんだけど
-	/// </summary>
-	private static volatile WinmmTimer instance;
-
 	/// <summary>
 	/// timeGetTime()。Windows が起動してから経過した時間(ms)。一周して0になる可能性に注意。
 	/// </summary>
@@ -48,10 +27,4 @@ internal sealed class WinmmTimer
 
 	[DllImport("winmm.dll", EntryPoint = "timeGetTime")]
 	private static extern uint mm_GetTime();
-
-	[DllImport("winmm.dll", EntryPoint = "timeBeginPeriod")]
-	private static extern uint mm_BeginPeriod(uint uMilliseconds);
-
-	[DllImport("winmm.dll", EntryPoint = "timeEndPeriod")]
-	private static extern uint mm_EndPeriod(uint uMilliseconds);
 }

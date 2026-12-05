@@ -107,12 +107,6 @@ internal sealed class ConstImage : AbstractImage
 		RealBitmap = null!;
 	}
 
-	~ConstImage()
-	{
-		Dispose();
-	}
-
-
 	public override bool IsCreated => RealIsCreated;
 
 	public override Bitmap Bitmap
