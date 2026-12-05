@@ -2,7 +2,7 @@ using MinorShift.Emuera.GameView;
 using MinorShift.Emuera.Runtime.Config;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -218,7 +218,7 @@ internal sealed class ConsoleButtonString
 			{
 				if (strArray[cssIndex] is not ConsoleStyledString { CanDivide: true } oldcss)
 				{
-					throw new ExeEE(trerror.StringSplitError.Text);
+					throw new ExeEE(TrError.StringSplitError.Text);
 				}
 
 				ConsoleStyledString? newCss = oldcss.DivideAt(divIndex - index, sm);

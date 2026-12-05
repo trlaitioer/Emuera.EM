@@ -1,7 +1,7 @@
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script;
 
@@ -49,20 +49,20 @@ internal static class ErrorReport
 	internal static Lang.TranslatableString Header(ErrorReportKind kind) =>
 		kind switch
 		{
-			ErrorReportKind.Code => trerror.HasError,
-			ErrorReportKind.Emuera => trerror.HasEmueraError,
-			ErrorReportKind.SaveData => trerror.HasSaveDataError,
-			_ => trerror.HasUnexpectedError
+			ErrorReportKind.Code => TrError.HasError,
+			ErrorReportKind.Emuera => TrError.HasEmueraError,
+			ErrorReportKind.SaveData => TrError.HasSaveDataError,
+			_ => TrError.HasUnexpectedError
 		};
 
 	/// <summary>Header of an error that ends a system flow (the function-termination path).</summary>
 	internal static Lang.TranslatableString SystemProcHeader(ErrorReportKind kind) =>
 		kind switch
 		{
-			ErrorReportKind.Code => trerror.FuncEndError,
-			ErrorReportKind.Emuera => trerror.FuncEndEmueraError,
-			ErrorReportKind.SaveData => trerror.FuncEndSaveDataError,
-			_ => trerror.FuncEndUnexpectedError
+			ErrorReportKind.Code => TrError.FuncEndError,
+			ErrorReportKind.Emuera => TrError.FuncEndEmueraError,
+			ErrorReportKind.SaveData => TrError.FuncEndSaveDataError,
+			_ => TrError.FuncEndUnexpectedError
 		};
 
 	/// <summary>

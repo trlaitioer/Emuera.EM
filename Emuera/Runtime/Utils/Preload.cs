@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -46,13 +46,13 @@ internal static class Preload
 			}
 			catch
 			{
-				ParserMediator.Warn(trerror.AbnormalEncode.Text, new ScriptPosition(path, 0), 0, "");
+				ParserMediator.Warn(TrError.AbnormalEncode.Text, new ScriptPosition(path, 0), 0, "");
 				return null;
 			}
 		}
 		catch (IOException)
 		{
-			ParserMediator.Warn(string.Format(trerror.FileUsingOtherProcess.Text, path), new ScriptPosition(path, 0), 0, "");
+			ParserMediator.Warn(string.Format(TrError.FileUsingOtherProcess.Text, path), new ScriptPosition(path, 0), 0, "");
 			return File.ReadAllLines(path, EncodingHandler.UTF8BOMEncoding);
 		}
 	}

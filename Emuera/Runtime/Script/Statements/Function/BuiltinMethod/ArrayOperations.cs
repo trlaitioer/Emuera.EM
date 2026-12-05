@@ -10,7 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -102,7 +102,7 @@ internal sealed class SumArrayMethod : FunctionMethod
 			if (index1 >= charaNum || index1 < 0 || index2 > charaNum || index2 < 0)
 			// throw new CodeEE("SUMCARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + index1.ToString() + "～" + index2.ToString() + ")");
 			{
-				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, index1, index2));
+				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, Name, index1, index2));
 			}
 
 			return VariableEvaluator.GetArraySumChara(p, index1, index2);
@@ -211,7 +211,7 @@ internal sealed class MatchMethod : FunctionMethod
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
 			// throw new CodeEE("CMATCH関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
 			{
-				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, start, end));
+				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, Name, start, end));
 			}
 
 			if (slots.IsInteger(0))
@@ -575,7 +575,7 @@ internal sealed class MaxArrayMethod : FunctionMethod
 			long charaNum = exm.VEvaluator.CHARANUM;
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
 			{
-				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, funcName, start, end));
+				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, funcName, start, end));
 			}
 
 			return VariableEvaluator.GetMaxArrayChara(p, start, end, isMax);
@@ -638,7 +638,7 @@ internal sealed class GetbitMethod : FunctionMethod
 		if (m is < 0 or > 63)
 		// throw new CodeEE("GETBIT関数の第２引数(" + m.ToString() + ")が範囲(０～６３)を超えています");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 2, m, 0, 63));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 2, m, 0, 63));
 		}
 
 		int mi = (int)m;
@@ -761,7 +761,7 @@ internal sealed class GetnumBMethod : FunctionMethod
 		VariableToken? var = GlobalStatic.IdentifierDictionary.GetVariableToken(slots.Str(exm, 0), null, true);
 		if (var == null)
 		{
-			throw new CodeEE(string.Format(trerror.NotVariableName.Text, Name, 1, slots.Str(exm, 0)));
+			throw new CodeEE(string.Format(TrError.NotVariableName.Text, Name, 1, slots.Str(exm, 0)));
 		}
 
 		string key = slots.Str(exm, 1);
@@ -951,7 +951,7 @@ internal sealed class FindElementMethod : FunctionMethod
 			catch (ArgumentException e)
 			{
 				// throw new CodeEE("第2引数が正規表現として不正です");
-				throw new CodeEE(string.Format(trerror.InvalidRegexArg.Text, Name, 2, e.Message));
+				throw new CodeEE(string.Format(TrError.InvalidRegexArg.Text, Name, 2, e.Message));
 			}
 
 			return VariableEvaluator.FindElement(p, targetString, start, end, isExact, isLast);
@@ -1129,7 +1129,7 @@ internal sealed class InRangeArrayMethod : FunctionMethod
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
 			// throw new CodeEE("INRANGECARRAY関数の範囲指定がキャラクタ配列の範囲を超えています(" + start.ToString() + "～" + end.ToString() + ")");
 			{
-				throw new CodeEE(string.Format(trerror.CharacterRangeInvalid.Text, Name, start, end));
+				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, Name, start, end));
 			}
 
 			return VariableEvaluator.GetInRangeArrayChara(p, min, max, start, end);
@@ -1366,7 +1366,7 @@ internal sealed class ArrayMultiSortMethod : FunctionMethod
 			// else { throw new ExeEE("異常な配列"); }
 			else
 			{
-				throw new ExeEE(trerror.AbnormalArray.Text);
+				throw new ExeEE(TrError.AbnormalArray.Text);
 			}
 		}
 

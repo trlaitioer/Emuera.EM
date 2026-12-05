@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements;
 
@@ -29,7 +29,7 @@ public class MemoryLineEntryTests
 	{
 		var e = Assert.Throws<CodeEE>(() => MemoryLineEntry.Build(null));
 
-		Assert.Equal(trerror.CanNotInterpretedLine.Text, e.Message);
+		Assert.Equal(TrError.CanNotInterpretedLine.Text, e.Message);
 	}
 
 	[Fact]
@@ -47,7 +47,7 @@ public class MemoryLineEntryTests
 
 		var e = Assert.Throws<CodeEE>(() => MemoryLineEntry.Build(line));
 
-		Assert.Equal(trerror.CanNotUseFlowInstruction.Text, e.Message);
+		Assert.Equal(TrError.CanNotUseFlowInstruction.Text, e.Message);
 	}
 
 	[Fact]

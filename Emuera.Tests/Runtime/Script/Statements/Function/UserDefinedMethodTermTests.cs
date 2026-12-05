@@ -4,7 +4,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Function;
 
@@ -28,7 +28,7 @@ public class UserDefinedMethodTermTests
 	{
 		var e = Assert.Throws<CodeEE>(() => UserDefinedMethodTerm.Create(Label("FOO"), [new SingleLongTerm(1)]));
 
-		Assert.Equal(string.Format(trerror.TooManyFuncArgs.Text, "FOO"), e.Message);
+		Assert.Equal(string.Format(TrError.TooManyFuncArgs.Text, "FOO"), e.Message);
 	}
 
 	[Fact]

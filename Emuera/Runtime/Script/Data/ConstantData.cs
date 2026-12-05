@@ -11,8 +11,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 
 namespace MinorShift.Emuera.Runtime.Script.Data;
@@ -284,14 +284,14 @@ internal sealed class ConstantData
 		using EraStreamReader eReader = new();
 		if (!eReader.Open(csvPath))
 		{
-			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(TrError.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
 		ScriptPosition? position = null;
 		if (disp)
 		{
-			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -309,11 +309,11 @@ internal sealed class ConstantData
 			System.Media.SystemSounds.Hand.Play();
 			if (position != null)
 			{
-				ParserMediator.Warn(trerror.UnexpectedError.Text, position, 3);
+				ParserMediator.Warn(TrError.UnexpectedError.Text, position, 3);
 			}
 			else
 			{
-				output?.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(TrError.UnexpectedError.Text);
 			}
 
 			return;
@@ -332,7 +332,7 @@ internal sealed class ConstantData
 		string[] tokens = line.Split(',');
 		if (tokens.Length < 2)
 		{
-			ParserMediator.Warn(trerror.MissingComma.Text, position, 1);
+			ParserMediator.Warn(TrError.MissingComma.Text, position, 1);
 			return;
 		}
 
@@ -341,14 +341,14 @@ internal sealed class ConstantData
 		switch (id)
 		{
 			case null:
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpretVarName.Text, "1"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpretVarName.Text, "1"), position, 1);
 				return;
 			case { IsArray1D: false, IsArray2D: false, IsArray3D: false }:
-				ParserMediator.Warn(string.Format(trerror.CanNotChange0DVarSize.Text, id), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotChange0DVarSize.Text, id), position, 1);
 				return;
 			case { IsCalc: true }:
 			case { Code: VariableCode.RANDDATA }:
-				ParserMediator.Warn(string.Format(trerror.CanNotChangeVarSize.Text, id), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotChangeVarSize.Text, id), position, 1);
 				return;
 		}
 
@@ -356,7 +356,7 @@ internal sealed class ConstantData
 		int length3 = 0;
 		if (!int.TryParse(tokens[1], out int length))
 		{
-			ParserMediator.Warn(string.Format(trerror.CanNotInterpretVarName.Text, "2"), position, 1);
+			ParserMediator.Warn(string.Format(TrError.CanNotInterpretVarName.Text, "2"), position, 1);
 			return;
 		}
 
@@ -365,19 +365,19 @@ internal sealed class ConstantData
 		{
 			if (length == 0)
 			{
-				ParserMediator.Warn(trerror.ArrayLengthIs0.Text, position, 2);
+				ParserMediator.Warn(TrError.ArrayLengthIs0.Text, position, 2);
 				return;
 			}
 
 			if (!id.CanForbid)
 			{
-				ParserMediator.Warn(trerror.CanNotDisableVarArrayLengthIsNegative.Text, position, 2);
+				ParserMediator.Warn(TrError.CanNotDisableVarArrayLengthIsNegative.Text, position, 2);
 				return;
 			}
 
 			if (tokens.Length > 2 && tokens[2].Length > 0 && tokens[2].Trim().Length > 0 && char.IsDigit(tokens[2].Trim()[0]))
 			{
-				ParserMediator.Warn(string.Format(trerror.IgnoreNDData.Text, "1"), position, 0);
+				ParserMediator.Warn(string.Format(TrError.IgnoreNDData.Text, "1"), position, 0);
 			}
 
 			length = 0;
@@ -388,18 +388,18 @@ internal sealed class ConstantData
 		{
 			if (tokens.Length > 2 && tokens[2].Length > 0 && tokens[2].Trim().Length > 0 && char.IsDigit(tokens[2].Trim()[0]))
 			{
-				ParserMediator.Warn(string.Format(trerror.IgnoreNDData.Text, "1"), position, 0);
+				ParserMediator.Warn(string.Format(TrError.IgnoreNDData.Text, "1"), position, 0);
 			}
 
 			if (!id.IsLocal && length < 100)
 			{
-				ParserMediator.Warn(trerror.InternalVarSizeCanNotLessThan100.Text, position, 1);
+				ParserMediator.Warn(TrError.InternalVarSizeCanNotLessThan100.Text, position, 1);
 				return;
 			}
 
 			if (length > 1000000)
 			{
-				ParserMediator.Warn(trerror.OneDVarSizeCanNotGreaterThan1M.Text, position, 1);
+				ParserMediator.Warn(TrError.OneDVarSizeCanNotGreaterThan1M.Text, position, 1);
 				return;
 			}
 		}
@@ -407,36 +407,36 @@ internal sealed class ConstantData
 		{
 			if (tokens.Length < 3)
 			{
-				ParserMediator.Warn(string.Format(trerror.MissingVarSizeArg.Text, "2"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.MissingVarSizeArg.Text, "2"), position, 1);
 				return;
 			}
 
 			if (tokens.Length > 3 && tokens[3].Length > 0 && tokens[3].Trim().Length > 0 && char.IsDigit(tokens[3].Trim()[0]))
 			{
-				ParserMediator.Warn(string.Format(trerror.IgnoreNDData.Text, "2"), position, 0);
+				ParserMediator.Warn(string.Format(TrError.IgnoreNDData.Text, "2"), position, 0);
 			}
 
 			if (!int.TryParse(tokens[2], out length2))
 			{
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpretVarName.Text, "3"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpretVarName.Text, "3"), position, 1);
 				return;
 			}
 
 			if (length2 < 1)
 			{
-				ParserMediator.Warn(trerror.VarSizeCanNotLessThan1.Text, position, 1);
+				ParserMediator.Warn(TrError.VarSizeCanNotLessThan1.Text, position, 1);
 				return;
 			}
 
 			if (length > 1000000 || length2 > 1000000)
 			{
-				ParserMediator.Warn(trerror.VarSizeCanNotGreaterThan1M.Text, position, 1);
+				ParserMediator.Warn(TrError.VarSizeCanNotGreaterThan1M.Text, position, 1);
 				return;
 			}
 
 			if (length * length2 > 1000000)
 			{
-				ParserMediator.Warn(string.Format(trerror.VarSizeLimitIs1M.Text, "2"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.VarSizeLimitIs1M.Text, "2"), position, 1);
 				return;
 			}
 		}
@@ -444,43 +444,43 @@ internal sealed class ConstantData
 		{
 			if (tokens.Length < 4)
 			{
-				ParserMediator.Warn(string.Format(trerror.MissingVarSizeArg.Text, "3"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.MissingVarSizeArg.Text, "3"), position, 1);
 				return;
 			}
 
 			if (tokens.Length > 4 && tokens[4].Length > 0 && tokens[4].Trim().Length > 0 && char.IsDigit(tokens[4].Trim()[0]))
 			{
-				ParserMediator.Warn(string.Format(trerror.IgnoreNDData.Text, "3"), position, 0);
+				ParserMediator.Warn(string.Format(TrError.IgnoreNDData.Text, "3"), position, 0);
 			}
 
 			if (!int.TryParse(tokens[2], out length2))
 			{
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpretVarName.Text, "3"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpretVarName.Text, "3"), position, 1);
 				return;
 			}
 
 			if (!int.TryParse(tokens[3], out length3))
 			{
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpretVarName.Text, "4"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpretVarName.Text, "4"), position, 1);
 				return;
 			}
 
 			if (length2 < 1 || length3 < 1)
 			{
-				ParserMediator.Warn(trerror.VarSizeCanNotLessThan1.Text, position, 1);
+				ParserMediator.Warn(TrError.VarSizeCanNotLessThan1.Text, position, 1);
 				return;
 			}
 
 			//1802 サイズ保存の都合上、2^20超えるとバグる
 			if (length > 1000000 || length2 > 1000000 || length3 > 1000000)
 			{
-				ParserMediator.Warn(trerror.VarSizeCanNotGreaterThan1M.Text, position, 1);
+				ParserMediator.Warn(TrError.VarSizeCanNotGreaterThan1M.Text, position, 1);
 				return;
 			}
 
 			if (length * length2 * length3 > 10000000)
 			{
-				ParserMediator.Warn(string.Format(trerror.VarSizeLimitIs1M.Text, "3"), position, 1);
+				ParserMediator.Warn(string.Format(TrError.VarSizeLimitIs1M.Text, "3"), position, 1);
 				return;
 			}
 		}
@@ -605,7 +605,7 @@ internal sealed class ConstantData
 		//1803beta004 二重定義を警告対象に
 		if (!changedCode.Add(id.Code))
 		{
-			ParserMediator.Warn(string.Format(trerror.VarSizeAlreadyDefined.Text, id.Code.ToString()), position, 1);
+			ParserMediator.Warn(string.Format(TrError.VarSizeAlreadyDefined.Text, id.Code.ToString()), position, 1);
 		}
 	}
 
@@ -624,11 +624,11 @@ internal sealed class ConstantData
 			//1803beta004 不適切な指定として警告Lv1の対象にする
 			if (MaxDataList[nameIndex] == 0 || arraylength[mainLengthIndex] == 0)
 			{
-				ParserMediator.Warn(string.Format(trerror.DifferentVarProhibitSetting.Text, mainCode.ToString(), nameCode.ToString()), position, 1);
+				ParserMediator.Warn(string.Format(TrError.DifferentVarProhibitSetting.Text, mainCode.ToString(), nameCode.ToString()), position, 1);
 			}
 			else
 			{
-				ParserMediator.Warn(string.Format(trerror.DifferentVarSize.Text, mainCode.ToString(), nameCode.ToString()), position, 1);
+				ParserMediator.Warn(string.Format(TrError.DifferentVarSize.Text, mainCode.ToString(), nameCode.ToString()), position, 1);
 			}
 		}
 		else if (changedCode.Contains(nameCode) && !changedCode.Contains(mainCode))
@@ -697,7 +697,7 @@ internal sealed class ConstantData
 					}
 
 					//1803beta004 不適切な指定として警告Lv1の対象にする
-					ParserMediator.Warn(trerror.InappropriatePalamJuelPalamname.Text, position, 1);
+					ParserMediator.Warn(TrError.InappropriatePalamJuelPalamname.Text, position, 1);
 				}
 			}
 			else //PALAMNAMEの指定がないなら大きい方にPALAMNAMEをあわせる
@@ -713,7 +713,7 @@ internal sealed class ConstantData
 			//指定のPALAMNAMEがJUELより小さければ警告出してJUELにあわせる
 			if (MaxDataList[paramIndex] < CharacterIntArrayLength[(int)(VariableCode.__LOWERCASE__ & VariableCode.JUEL)])
 			{
-				ParserMediator.Warn(trerror.PalamnameSizeLessThanJuelSize.Text, position, 1);
+				ParserMediator.Warn(TrError.PalamnameSizeLessThanJuelSize.Text, position, 1);
 				MaxDataList[paramIndex] = CharacterIntArrayLength[(int)(VariableCode.__LOWERCASE__ & VariableCode.JUEL)];
 			}
 		}
@@ -733,7 +733,7 @@ internal sealed class ConstantData
 				//調整が面倒なので投げる
 				if (length1 != MaxDataList[cdflag1Index] || length2 != MaxDataList[cdflag2Index])
 				{
-					throw new CodeEE(trerror.DoesNotMatchCdflagElements.Text, position);
+					throw new CodeEE(TrError.DoesNotMatchCdflagElements.Text, position);
 				}
 			}
 			else
@@ -743,7 +743,7 @@ internal sealed class ConstantData
 				if (length1 * length2 > 1000000)
 				{
 					//調整が面倒なので投げる
-					throw new CodeEE(trerror.TooManyCdflagElements.Text, position);
+					throw new CodeEE(TrError.TooManyCdflagElements.Text, position);
 				}
 
 				CharacterIntArray2DLength[mainLengthIndex] = ((long)length1 << 32) + length2;
@@ -921,7 +921,7 @@ internal sealed class ConstantData
 				}
 				else
 				{
-					throw new CodeEE(string.Format(trerror.DuplicateErdKey.Text, varname, nameArray[j], value.path, filepath));
+					throw new CodeEE(string.Format(TrError.DuplicateErdKey.Text, varname, nameArray[j], value.path, filepath));
 				}
 			}
 		}
@@ -929,7 +929,7 @@ internal sealed class ConstantData
 		// ここで発生しないと思うが一応書いておく
 		if (erdNameToIntDics.ContainsKey(varname))
 		{
-			throw new CodeEE(string.Format(trerror.DuplicateVariableDefine.Text, varname), sc);
+			throw new CodeEE(string.Format(TrError.DuplicateVariableDefine.Text, varname), sc);
 		}
 
 		Dictionary<string, int> dict = preDict.ToDictionary(pair => pair.Key, pair => pair.Value.num);
@@ -948,7 +948,7 @@ internal sealed class ConstantData
 			{
 				if (erdname == varname)
 				{
-					ParserMediator.Warn(string.Format(trerror.IsDefinedErdVariable.Text, varname, erdvarname), sc, 1);
+					ParserMediator.Warn(string.Format(TrError.IsDefinedErdVariable.Text, varname, erdvarname), sc, 1);
 				}
 			}
 		}
@@ -999,7 +999,7 @@ internal sealed class ConstantData
 			//CDFLAGの判定も割とガバガバなのでこれで良い（暴論）
 			case 2 when !Contains(varname + "@1", str) && !Contains(varname + "@2", str):
 			case 3 when !Contains(varname + "@1", str) && !Contains(varname + "@2", str) && !Contains(varname + "@3", str):
-				throw new CodeEE(string.Format(trerror.NotDefinedErdKey.Text, varname, str));
+				throw new CodeEE(string.Format(TrError.NotDefinedErdKey.Text, varname, str));
 		}
 
 		return true;
@@ -1077,7 +1077,7 @@ internal sealed class ConstantData
 	{
 		if (string.IsNullOrEmpty(key))
 		{
-			throw new CodeEE(trerror.KeywordsCannotBeEmpty.Text);
+			throw new CodeEE(TrError.KeywordsCannotBeEmpty.Text);
 		}
 
 		#region EE_ERD
@@ -1091,7 +1091,7 @@ internal sealed class ConstantData
 			return ret;
 		}
 
-		throw new CodeEE(string.Format(trerror.NotDefinedKey.Text, errPos, key));
+		throw new CodeEE(string.Format(TrError.NotDefinedKey.Text, errPos, key));
 	}
 
 	#region EE_ERD
@@ -1248,9 +1248,9 @@ internal sealed class ConstantData
 						errPos = "cdflag2.csv";
 						break;
 					case >= 0:
-						throw new CodeEE(string.Format(trerror.CannotIndexSpecifiedByString.Text, code.ToString(), (index + 1).ToString()));
+						throw new CodeEE(string.Format(TrError.CannotIndexSpecifiedByString.Text, code.ToString(), (index + 1).ToString()));
 					default:
-						throw new CodeEE(trerror.UseCdflagname.Text);
+						throw new CodeEE(TrError.UseCdflagname.Text);
 				}
 
 				return true;
@@ -1416,7 +1416,7 @@ internal sealed class ConstantData
 		string variableName = varname ?? code.ToString();
 		if (dic == null)
 		{
-			throw new CodeEE(string.Format(trerror.CanNotSpecifiedByString.Text, variableName));
+			throw new CodeEE(string.Format(TrError.CanNotSpecifiedByString.Text, variableName));
 		}
 
 		if (index <= allowIndex)
@@ -1426,10 +1426,10 @@ internal sealed class ConstantData
 
 		if (allowIndex < 0) //GETNUM専用
 		{
-			throw new CodeEE(string.Format(trerror.CanNotSpecifiedByString.Text, variableName));
+			throw new CodeEE(string.Format(TrError.CanNotSpecifiedByString.Text, variableName));
 		}
 
-		throw new CodeEE(string.Format(trerror.CannotIndexSpecifiedByString.Text, variableName, (index + 1).ToString()));
+		throw new CodeEE(string.Format(TrError.CannotIndexSpecifiedByString.Text, variableName, (index + 1).ToString()));
 	}
 
 	/// <summary>
@@ -1441,7 +1441,7 @@ internal sealed class ConstantData
 	{
 		if (!TryGetKeywordDictionary(out Dictionary<string, int>? dic, out errPos, code, index, varname))
 		{
-			throw new CodeEE(string.Format(trerror.CanNotSpecifiedByString.Text, varname ?? code.ToString()));
+			throw new CodeEE(string.Format(TrError.CanNotSpecifiedByString.Text, varname ?? code.ToString()));
 		}
 
 		return dic;
@@ -1533,7 +1533,7 @@ internal sealed class ConstantData
 				int count = group.Count();
 				if (count > 1)
 				{
-					ParserMediator.Warn(string.Format(trerror.DuplicateCharaDefine2.Text, group.Key.No.ToString(), count.ToString()), null, 1);
+					ParserMediator.Warn(string.Format(TrError.DuplicateCharaDefine2.Text, group.Key.No.ToString(), count.ToString()), null, 1);
 				}
 			}
 		}
@@ -1549,7 +1549,7 @@ internal sealed class ConstantData
 
 				bool spMixed = group.Any(tmpl => tmpl.IsSpchara) && group.Any(tmpl => !tmpl.IsSpchara);
 				ParserMediator.Warn(string.Format(
-					spMixed ? trerror.DuplicateCharaDefine1.Text : trerror.DuplicateCharaDefine2.Text,
+					spMixed ? TrError.DuplicateCharaDefine1.Text : TrError.DuplicateCharaDefine2.Text,
 					group.Key.ToString(), count.ToString()), null, 1);
 			}
 		}
@@ -1570,14 +1570,14 @@ internal sealed class ConstantData
 			using EraStreamReader eReader = new();
 			if (!eReader.Open(path))
 			{
-				output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+				output?.PrintError(string.Format(TrError.FailedOpenFile.Text, eReader.Filename));
 				return;
 			}
 
 			ScriptPosition? position = null;
 			if (disp)
 			{
-				output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+				output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, eReader.Filename));
 			}
 
 			try
@@ -1588,13 +1588,13 @@ internal sealed class ConstantData
 					string[] tokens = st.Substring().Split(',');
 					if (tokens.Length < 2)
 					{
-						ParserMediator.Warn(trerror.MissingComma.Text, position, 1);
+						ParserMediator.Warn(TrError.MissingComma.Text, position, 1);
 						continue;
 					}
 
 					if (tokens[0].Length == 0)
 					{
-						ParserMediator.Warn(trerror.StartedComma.Text, position, 1);
+						ParserMediator.Warn(TrError.StartedComma.Text, position, 1);
 						continue;
 					}
 
@@ -1692,11 +1692,11 @@ internal sealed class ConstantData
 				System.Media.SystemSounds.Hand.Play();
 				if (position != null)
 				{
-					ParserMediator.Warn(trerror.UnexpectedError.Text, position, 3);
+					ParserMediator.Warn(TrError.UnexpectedError.Text, position, 3);
 				}
 				else
 				{
-					output?.PrintError(trerror.UnexpectedError.Text);
+					output?.PrintError(TrError.UnexpectedError.Text);
 				}
 
 				return;
@@ -1710,7 +1710,7 @@ internal sealed class ConstantData
 	{
 		if (!Preload.TryGetFileLines(csvPath, out string[]? lines))
 		{
-			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, csvName));
+			output?.PrintError(string.Format(TrError.FailedOpenFile.Text, csvName));
 			return;
 		}
 
@@ -1721,7 +1721,7 @@ internal sealed class ConstantData
 		ScriptPosition? position = null;
 		if (disp)
 		{
-			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -1732,13 +1732,13 @@ internal sealed class ConstantData
 				string[] tokens = st.Substring().Split(',');
 				if (tokens.Length < 2)
 				{
-					ParserMediator.Warn(trerror.MissingComma.Text, position, 1);
+					ParserMediator.Warn(TrError.MissingComma.Text, position, 1);
 					continue;
 				}
 
 				if (tokens[0].Length == 0)
 				{
-					ParserMediator.Warn(trerror.StartedComma.Text, position, 1);
+					ParserMediator.Warn(TrError.StartedComma.Text, position, 1);
 					continue;
 				}
 
@@ -1746,13 +1746,13 @@ internal sealed class ConstantData
 				{
 					if (tmpl != null)
 					{
-						ParserMediator.Warn(trerror.CharaNoDefinedTwice.Text, position, 1);
+						ParserMediator.Warn(TrError.CharaNoDefinedTwice.Text, position, 1);
 						continue;
 					}
 
 					if (!long.TryParse(tokens[1].TrimEnd(), out long index))
 					{
-						ParserMediator.Warn(string.Format(trerror.CanNotConvertToInt.Text, tokens[1]), position, 1);
+						ParserMediator.Warn(string.Format(TrError.CanNotConvertToInt.Text, tokens[1]), position, 1);
 						continue;
 					}
 
@@ -1783,7 +1783,7 @@ internal sealed class ConstantData
 
 				if (tmpl == null)
 				{
-					ParserMediator.Warn(trerror.StartedDataBeforeCharaNo.Text, position, 1);
+					ParserMediator.Warn(TrError.StartedDataBeforeCharaNo.Text, position, 1);
 					continue;
 				}
 
@@ -1797,11 +1797,11 @@ internal sealed class ConstantData
 			System.Media.SystemSounds.Hand.Play();
 			if (position != null)
 			{
-				ParserMediator.Warn(trerror.UnexpectedError.Text, position, 3);
+				ParserMediator.Warn(TrError.UnexpectedError.Text, position, 3);
 			}
 			else
 			{
-				output?.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(TrError.UnexpectedError.Text);
 			}
 		}
 	}
@@ -1965,24 +1965,24 @@ internal sealed class ConstantData
 			case "助手":
 				return;
 			default:
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpreted.Text, tokens[0]), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpreted.Text, tokens[0]), position, 1);
 				return;
 		}
 
 		switch (length)
 		{
 			case < 0:
-				ParserMediator.Warn(trerror.ProgramError.Text, position, 3);
+				ParserMediator.Warn(TrError.ProgramError.Text, position, 3);
 				return;
 			case 0:
-				ParserMediator.Warn(string.Format(trerror.IsProhibitedVar.Text, varname), position, 2);
+				ParserMediator.Warn(string.Format(TrError.IsProhibitedVar.Text, varname), position, 2);
 				return;
 		}
 
 		bool p1isNumeric = tryToInt64(tokens[1].TrimEnd(), out long p1);
 		if (p1isNumeric && (p1 < 0 || p1 >= length))
 		{
-			ParserMediator.Warn(string.Format(trerror.OoRArray.Text, p1.ToString()), position, 1);
+			ParserMediator.Warn(string.Format(TrError.OoRArray.Text, p1.ToString()), position, 1);
 			return;
 		}
 
@@ -1991,14 +1991,14 @@ internal sealed class ConstantData
 		{
 			if (!namearray.TryGetValue(tokens[1], out index))
 			{
-				ParserMediator.Warn(string.Format(trerror.NotDefinedKey.Text, errPos, tokens[1]), position, 1);
+				ParserMediator.Warn(string.Format(TrError.NotDefinedKey.Text, errPos, tokens[1]), position, 1);
 				//ParserMediator.Warn("\"" + tokens[1] + "\"は解釈できない識別子です", position, 1);
 				return;
 			}
 
 			if (index >= length)
 			{
-				ParserMediator.Warn(string.Format(trerror.OoRArray.Text, tokens[1]), position, 1);
+				ParserMediator.Warn(string.Format(TrError.OoRArray.Text, tokens[1]), position, 1);
 				return;
 			}
 		}
@@ -2007,15 +2007,15 @@ internal sealed class ConstantData
 		{
 			if (p1isNumeric)
 			{
-				ParserMediator.Warn(string.Format(trerror.OoRArray.Text, index.ToString()), position, 1);
+				ParserMediator.Warn(string.Format(TrError.OoRArray.Text, index.ToString()), position, 1);
 			}
 			else if (tokens[1].Length == 0)
 			{
-				ParserMediator.Warn(trerror.MissingSecondIdentifier.Text, position, 1);
+				ParserMediator.Warn(TrError.MissingSecondIdentifier.Text, position, 1);
 			}
 			else
 			{
-				ParserMediator.Warn(string.Format(trerror.CanNotInterpreted.Text, tokens[1]), position, 1);
+				ParserMediator.Warn(string.Format(TrError.CanNotInterpreted.Text, tokens[1]), position, 1);
 			}
 
 			return;
@@ -2025,12 +2025,12 @@ internal sealed class ConstantData
 		{
 			if (tokens.Length < 3)
 			{
-				ParserMediator.Warn(trerror.MissingThirdIdentifier.Text, position, 1);
+				ParserMediator.Warn(TrError.MissingThirdIdentifier.Text, position, 1);
 			}
 
 			if (strArray.ContainsKey(index))
 			{
-				ParserMediator.Warn(string.Format(trerror.VarKeyAreadyDefined.Text, varname, index.ToString()), position, 1);
+				ParserMediator.Warn(string.Format(TrError.VarKeyAreadyDefined.Text, varname, index.ToString()), position, 1);
 			}
 
 			strArray[index] = tokens[2];
@@ -2045,7 +2045,7 @@ internal sealed class ConstantData
 			// The switch above assigns intArray exactly when it leaves strArray unset
 			if (intArray!.ContainsKey(index))
 			{
-				ParserMediator.Warn(string.Format(trerror.VarKeyAreadyDefined.Text, varname, index.ToString()), position, 1);
+				ParserMediator.Warn(string.Format(TrError.VarKeyAreadyDefined.Text, varname, index.ToString()), position, 1);
 			}
 
 			intArray[index] = p2;
@@ -2066,7 +2066,7 @@ internal sealed class ConstantData
 
 		if (!eReader.Open(csvPath))
 		{
-			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(TrError.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
@@ -2074,7 +2074,7 @@ internal sealed class ConstantData
 
 		if (disp || Program.AnalysisMode)
 		{
-			output?.PrintSystemLine(string.Format(trsl.LoadingFile.Text, eReader.Filename));
+			output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, eReader.Filename));
 		}
 
 		try
@@ -2087,31 +2087,31 @@ internal sealed class ConstantData
 				int length = ros.Split(dest, [',']);
 				if (length < 2)
 				{
-					ParserMediator.Warn(trerror.MissingComma.Text, position, 1);
+					ParserMediator.Warn(TrError.MissingComma.Text, position, 1);
 					continue;
 				}
 
 				if (!int.TryParse(ros[dest[0]], out int index))
 				{
-					ParserMediator.Warn(trerror.FirstValueCanNotConvertToInt.Text, position, 1);
+					ParserMediator.Warn(TrError.FirstValueCanNotConvertToInt.Text, position, 1);
 					continue;
 				}
 
 				if (target.Length == 0)
 				{
-					ParserMediator.Warn(trerror.ProhibitedArrayName.Text, position, 2);
+					ParserMediator.Warn(TrError.ProhibitedArrayName.Text, position, 2);
 					break;
 				}
 
 				if (index < 0 || target.Length <= index)
 				{
-					ParserMediator.Warn(string.Format(trerror.OoRArray.Text, index.ToString()), position, 1);
+					ParserMediator.Warn(string.Format(TrError.OoRArray.Text, index.ToString()), position, 1);
 					continue;
 				}
 
 				if (!defined.Add(index))
 				{
-					ParserMediator.Warn(string.Format(trerror.VarKeyAreadyDefined.Text, index.ToString()), position, 1);
+					ParserMediator.Warn(string.Format(TrError.VarKeyAreadyDefined.Text, index.ToString()), position, 1);
 				}
 
 				target[index] = ros[dest[1]].ToString();
@@ -2122,7 +2122,7 @@ internal sealed class ConstantData
 
 				if (!long.TryParse(ros[dest[2]].TrimEnd(), out long price))
 				{
-					ParserMediator.Warn(trerror.CanNotReadAmountOfMoney.Text, position, 1);
+					ParserMediator.Warn(TrError.CanNotReadAmountOfMoney.Text, position, 1);
 					continue;
 				}
 
@@ -2134,11 +2134,11 @@ internal sealed class ConstantData
 			System.Media.SystemSounds.Hand.Play();
 			if (position != null)
 			{
-				ParserMediator.Warn(trerror.UnexpectedError.Text, position, 3);
+				ParserMediator.Warn(TrError.UnexpectedError.Text, position, 3);
 			}
 			else
 			{
-				output?.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(TrError.UnexpectedError.Text);
 			}
 
 			return;
@@ -2169,7 +2169,7 @@ internal sealed class ConstantData
 		using EraStreamReader eReader = new();
 		if (!eReader.Open(aliasPath))
 		{
-			output?.PrintError(string.Format(trerror.FailedOpenFile.Text, eReader.Filename));
+			output?.PrintError(string.Format(TrError.FailedOpenFile.Text, eReader.Filename));
 			return;
 		}
 
@@ -2182,19 +2182,19 @@ internal sealed class ConstantData
 				string[] tokens = st.Substring().Split(',');
 				if (tokens.Length < 2)
 				{
-					ParserMediator.Warn(trerror.MissingComma.Text, position, 1);
+					ParserMediator.Warn(TrError.MissingComma.Text, position, 1);
 					continue;
 				}
 
 				if (!int.TryParse(tokens[0], out int index))
 				{
-					ParserMediator.Warn(trerror.FirstValueCanNotConvertToInt.Text, position, 1);
+					ParserMediator.Warn(TrError.FirstValueCanNotConvertToInt.Text, position, 1);
 					continue;
 				}
 
 				if (!defined.Add(index))
 				{
-					ParserMediator.Warn(string.Format(trerror.VarKeyAreadyDefined.Text, index.ToString()), position, 1);
+					ParserMediator.Warn(string.Format(TrError.VarKeyAreadyDefined.Text, index.ToString()), position, 1);
 				}
 
 				target.TryAdd(tokens[1], index);
@@ -2205,11 +2205,11 @@ internal sealed class ConstantData
 			System.Media.SystemSounds.Hand.Play();
 			if (position != null)
 			{
-				ParserMediator.Warn(trerror.UnexpectedError.Text, position, 3);
+				ParserMediator.Warn(TrError.UnexpectedError.Text, position, 3);
 			}
 			else
 			{
-				output?.PrintError(trerror.UnexpectedError.Text);
+				output?.PrintError(TrError.UnexpectedError.Text);
 			}
 		}
 		finally
@@ -2248,7 +2248,7 @@ internal sealed class CharacterTemplate(long index, ConstantData constant)
 		return type switch
 		{
 			CharacterStrData.CSTR => cstrSize,
-			_ => throw new CodeEE(trerror.NotExistKey.Text)
+			_ => throw new CodeEE(TrError.NotExistKey.Text)
 		};
 	}
 
@@ -2266,7 +2266,7 @@ internal sealed class CharacterTemplate(long index, ConstantData constant)
 			CharacterIntData.CFLAG => arraySize[(int)(VariableCode.__LOWERCASE__ & VariableCode.CFLAG)],
 			CharacterIntData.EQUIP => arraySize[(int)(VariableCode.__LOWERCASE__ & VariableCode.EQUIP)],
 			CharacterIntData.JUEL => arraySize[(int)(VariableCode.__LOWERCASE__ & VariableCode.JUEL)],
-			_ => throw new CodeEE(trerror.NotExistKey.Text)
+			_ => throw new CodeEE(TrError.NotExistKey.Text)
 		};
 	}
 

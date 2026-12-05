@@ -2,7 +2,7 @@ using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Variable;
 
@@ -93,6 +93,6 @@ public class SaveDataWriteTests
 		FileEE error = Assert.Throws<FileEE>(() => GlobalStatic.VEvaluator.SaveGlobal());
 
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(error));
-		Assert.Contains(trerror.ErrorSavingGlobalData.Text, error.Message);
+		Assert.Contains(TrError.ErrorSavingGlobalData.Text, error.Message);
 	}
 }

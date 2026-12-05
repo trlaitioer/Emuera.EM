@@ -1,5 +1,5 @@
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -68,11 +68,11 @@ internal sealed class IdentifierNotFoundCodeEE : CodeEE
 internal sealed class NotImplCodeEE : CodeEE
 {
 	public NotImplCodeEE(ScriptPosition? position)
-		: base(trerror.CanNotUseFuncCurrentVer.Text, position)
+		: base(TrError.CanNotUseFuncCurrentVer.Text, position)
 	{ }
 
 	public NotImplCodeEE()
-		: base(trerror.CanNotUseFuncCurrentVer.Text)
+		: base(TrError.CanNotUseFuncCurrentVer.Text)
 	{ }
 }
 

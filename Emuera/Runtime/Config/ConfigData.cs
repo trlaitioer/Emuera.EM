@@ -9,7 +9,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Config;
 
@@ -431,7 +431,7 @@ internal sealed class ConfigData
 		if (item == null)
 		{
 			value = null;
-			errMes = string.Format(trerror.InvalidConfigName.Text, text);
+			errMes = string.Format(TrError.InvalidConfigName.Text, text);
 			return false;
 		}
 
@@ -496,7 +496,7 @@ internal sealed class ConfigData
 				if (!Enum.IsDefined(item.Code))
 				{
 					value = null;
-					errMes = string.Format(trerror.NotAllowGetConfigValue.Text, text);
+					errMes = string.Format(TrError.NotAllowGetConfigValue.Text, text);
 					return false;
 				}
 
@@ -542,7 +542,7 @@ internal sealed class ConfigData
 						}
 						catch
 						{
-							errMes = string.Format(trerror.NotAllowGetConfigValue.Text, text);
+							errMes = string.Format(TrError.NotAllowGetConfigValue.Text, text);
 							return null;
 						}
 					}
@@ -772,7 +772,7 @@ internal sealed class ConfigData
 				}
 				else if (!parsed && item.Code == ConfigCode.useLanguage && !item.Fixed)
 				{
-					ParserMediator.ConfigWarn(string.Format(trerror.InvalidScriptLanguage.Text, tokens[1].Trim()), pos, 1, null);
+					ParserMediator.ConfigWarn(string.Format(TrError.InvalidScriptLanguage.Text, tokens[1].Trim()), pos, 1, null);
 				}
 			}
 		}

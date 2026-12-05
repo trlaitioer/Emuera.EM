@@ -1,7 +1,7 @@
 using System;
 using MinorShift.Emuera.GameData.Variable;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 using MinorShift.Emuera.GameView;
 using System.Collections.Generic;
 using MinorShift.Emuera.Runtime.Script.Statements;
@@ -203,7 +203,7 @@ internal sealed class ProcessState
 				return;
 		}
 
-		throw new CodeEE(string.Format(trerror.InvalidBeginArg.Text, keyword));
+		throw new CodeEE(string.Format(TrError.InvalidBeginArg.Text, keyword));
 	}
 
 	//public void SetBegin(BeginType type)
@@ -243,7 +243,7 @@ internal sealed class ProcessState
 	err:
 		CalledFunction func = functionList[0];
 		string funcName = func.FunctionName;
-		throw new CodeEE(string.Format(trerror.CanNotUseInstruction.Text, funcName, errmes));
+		throw new CodeEE(string.Format(TrError.CanNotUseInstruction.Text, funcName, errmes));
 	}
 
 	#endregion
@@ -514,7 +514,7 @@ internal sealed class ProcessState
 		{
 			FunctionLabelLine label = called.CurrentLabel!;
 			long line = currentLine.Position!.Value.LineNo;
-			console.DebugAddTraceLog(string.Format(trsl.DebugTraceCall.Text, label.LabelName, label.Position!.Value.Filename,
+			console.DebugAddTraceLog(string.Format(TrSystemLine.DebugTraceCall.Text, label.LabelName, label.Position!.Value.Filename,
 				label.Position.Value.LineNo, line));
 		}
 
@@ -530,7 +530,7 @@ internal sealed class ProcessState
 			{
 				if (called.IsEvent)
 				{
-					throw new CodeEE(trerror.CalleventBeforeFinishEvent.Text);
+					throw new CodeEE(TrError.CalleventBeforeFinishEvent.Text);
 				}
 			}
 		}
@@ -544,12 +544,12 @@ internal sealed class ProcessState
 				long line = exm.Process.getCurrentLine!.Position!.Value.LineNo;
 				if (call.IsJump)
 				{
-					console.DebugAddTraceLog(string.Format(trsl.DebugTraceJump2.Text, label.LabelName, label.Position!.Value.Filename,
+					console.DebugAddTraceLog(string.Format(TrSystemLine.DebugTraceJump2.Text, label.LabelName, label.Position!.Value.Filename,
 						label.Position.Value.LineNo, line));
 				}
 				else
 				{
-					console.DebugAddTraceLog(string.Format(trsl.DebugTraceCall2.Text, label.LabelName, label.Position!.Value.Filename,
+					console.DebugAddTraceLog(string.Format(TrSystemLine.DebugTraceCall2.Text, label.LabelName, label.Position!.Value.Filename,
 						label.Position.Value.LineNo, line));
 				}
 			}
@@ -557,7 +557,7 @@ internal sealed class ProcessState
 			{
 				if (call.IsJump)
 				{
-					console.DebugAddTraceLog(string.Format(trsl.DebugTraceJump.Text, label.LabelName, label.Position!.Value.Filename,
+					console.DebugAddTraceLog(string.Format(TrSystemLine.DebugTraceJump.Text, label.LabelName, label.Position!.Value.Filename,
 						label.Position.Value.LineNo));
 				}
 				else

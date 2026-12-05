@@ -14,7 +14,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -170,12 +170,12 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (!p.Identifier.IsInteger)
 		{
-			throw new CodeEE(string.Format(trerror.SetIntToStr.Text, p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.SetIntToStr.Text, p.Identifier.Name));
 		}
 
 		if (p.Identifier.IsConst)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, p.Identifier.Name));
 		}
 
 		if (p.Identifier.IsCalc)
@@ -206,7 +206,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 			if (indexNum < 0 || indexNum >= ((long[])p.Identifier.GetArrayChara(0)).Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRCharaVar.Text, p.Identifier.Name, "2", indexNum.ToString()));
+				throw new CodeEE(string.Format(TrError.OoRCharaVar.Text, p.Identifier.Name, "2", indexNum.ToString()));
 			}
 		}
 
@@ -223,12 +223,12 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (!p.Identifier.IsString)
 		{
-			throw new CodeEE(string.Format(trerror.SetStrToInt.Text, p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.SetStrToInt.Text, p.Identifier.Name));
 		}
 
 		if (p.Identifier.IsConst)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, p.Identifier.Name));
 		}
 
 		if (p.Identifier.IsCalc)
@@ -263,7 +263,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 			if (indexNum < 0 || indexNum >= ((string[])p.Identifier.GetArrayChara(0)).Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRCharaVar.Text, p.Identifier.Name, "2", indexNum.ToString()));
+				throw new CodeEE(string.Format(TrError.OoRCharaVar.Text, p.Identifier.Name, "2", indexNum.ToString()));
 			}
 		}
 
@@ -836,7 +836,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 		if (start >= array.Length)
 		{
-			throw new CodeEE(string.Format(trerror.OoRArrayShift.Text, start.ToString(), p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.OoRArrayShift.Text, start.ToString(), p.Identifier.Name));
 		}
 
 		if (num == -1)
@@ -940,7 +940,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 		if (start >= arrays.Length)
 		{
-			throw new CodeEE(string.Format(trerror.OoRArrayShift.Text, start.ToString(), p.Identifier.Name));
+			throw new CodeEE(string.Format(TrError.OoRArrayShift.Text, start.ToString(), p.Identifier.Name));
 		}
 
 		//for (int i = 0; i < arrays.Length; i++)
@@ -1045,7 +1045,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 			if (start >= array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRArrayRemove.Text, start.ToString(), p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.OoRArrayRemove.Text, start.ToString(), p.Identifier.Name));
 			}
 
 			if (num <= 0)
@@ -1129,7 +1129,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 			if (start >= array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRArraySort.Text, start.ToString(), p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.OoRArraySort.Text, start.ToString(), p.Identifier.Name));
 			}
 
 			if (count <= 0)
@@ -1140,7 +1140,7 @@ internal sealed class VariableEvaluator : IDisposable
 			int end = start + count;
 			if (end > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRSumArray.Text, start.ToString(), count.ToString(), p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.OoRSumArray.Text, start.ToString(), count.ToString(), p.Identifier.Name));
 			}
 
 			Span<long> reqestSpan = array.AsSpan()[start..end];
@@ -1165,7 +1165,7 @@ internal sealed class VariableEvaluator : IDisposable
 
 			if (start >= array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRArraySort.Text, start.ToString(), p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.OoRArraySort.Text, start.ToString(), p.Identifier.Name));
 			}
 
 			if (count <= 0)
@@ -1176,7 +1176,7 @@ internal sealed class VariableEvaluator : IDisposable
 			int end = start + count;
 			if (end > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRSumArray.Text, start.ToString(), count.ToString(), p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.OoRSumArray.Text, start.ToString(), count.ToString(), p.Identifier.Name));
 			}
 
 			Span<string> reqestSpan = array.AsSpan()[start..end];
@@ -1341,7 +1341,7 @@ internal sealed class VariableEvaluator : IDisposable
 		StringBuilder builder = new(100);
 		if (target < 0 || target >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.OoRCharaNum.Text);
+			throw new CodeEE(TrError.OoRCharaNum.Text);
 		}
 
 		CharacterData chara = varData.CharacterList[(int)target];
@@ -1468,7 +1468,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (target < 0 || target >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.OoRCharaNum.Text);
+			throw new CodeEE(TrError.OoRCharaNum.Text);
 		}
 
 		//そもそも呼び出し元がint i = 0; i < 100; i++)でこの条件が満たされる可能性0
@@ -1538,7 +1538,7 @@ internal sealed class VariableEvaluator : IDisposable
 		CharacterTemplate? tmpl = constant.GetCharacterTemplate(charaTmplNo);
 		if (tmpl == null)
 		{
-			throw new CodeEE(trerror.AddedUndefinedChara.Text);
+			throw new CodeEE(TrError.AddedUndefinedChara.Text);
 		}
 
 		CharacterData chara = new(constant, tmpl, varData);
@@ -1550,7 +1550,7 @@ internal sealed class VariableEvaluator : IDisposable
 		CharacterTemplate? tmpl = constant.GetCharacterTemplate_UseSp(charaTmplNo, isSp);
 		if (tmpl == null)
 		{
-			throw new CodeEE(trerror.AddedUndefinedChara.Text);
+			throw new CodeEE(TrError.AddedUndefinedChara.Text);
 		}
 
 		CharacterData chara = new(constant, tmpl, varData);
@@ -1581,7 +1581,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (charaNo < 0 || charaNo >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(string.Format(trerror.OoRDelChara.Text, charaNo.ToString()));
+			throw new CodeEE(string.Format(TrError.OoRDelChara.Text, charaNo.ToString()));
 		}
 
 		varData.CharacterList[(int)charaNo].Dispose();
@@ -1595,13 +1595,13 @@ internal sealed class VariableEvaluator : IDisposable
 		{
 			if (charaNo < 0 || charaNo >= varData.CharacterList.Count)
 			{
-				throw new CodeEE(string.Format(trerror.OoRDelChara.Text, charaNoList));
+				throw new CodeEE(string.Format(TrError.OoRDelChara.Text, charaNoList));
 			}
 
 			CharacterData chara = varData.CharacterList[(int)charaNo];
 			if (!DelSet.Add(chara))
 			{
-				throw new CodeEE(string.Format(trerror.DuplicateDelChara.Text, charaNo.ToString()));
+				throw new CodeEE(string.Format(TrError.DuplicateDelChara.Text, charaNo.ToString()));
 			}
 
 			chara.Dispose();
@@ -1727,12 +1727,12 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (x < 0 || x >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.NotExistFromCopyChara.Text);
+			throw new CodeEE(TrError.NotExistFromCopyChara.Text);
 		}
 
 		if (y < 0 || y >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.NotExistToCopyChara.Text);
+			throw new CodeEE(TrError.NotExistToCopyChara.Text);
 		}
 
 		varData.CharacterList[(int)x].CopyTo(varData.CharacterList[(int)y], varData);
@@ -1742,7 +1742,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (x < 0 || x >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.NotExistFromCopyChara.Text);
+			throw new CodeEE(TrError.NotExistFromCopyChara.Text);
 		}
 
 		AddPseudoCharacter();
@@ -1753,7 +1753,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (x < 0 || x >= varData.CharacterList.Count || y < 0 || y >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.OoRSwapChara.Text);
+			throw new CodeEE(TrError.OoRSwapChara.Text);
 		}
 
 		if (x == y)
@@ -2000,7 +2000,7 @@ internal sealed class VariableEvaluator : IDisposable
 		CharacterTemplate? tmpl = constant.GetCharacterTemplate_UseSp(charaTmplNo, isSp);
 		if (tmpl == null)
 		{
-			throw new CodeEE(trerror.RefUndefinedChara.Text);
+			throw new CodeEE(TrError.RefUndefinedChara.Text);
 		}
 
 		int arg2 = (int)arg2Long;
@@ -2047,7 +2047,7 @@ internal sealed class VariableEvaluator : IDisposable
 				{
 					if (arg2 >= tmpl.ArrayStrLength(CharacterStrData.CSTR) || arg2 < 0)
 					{
-						throw new CodeEE(trerror.OoRCstr.Text);
+						throw new CodeEE(TrError.OoRCstr.Text);
 					}
 
 					return tmpl.CStr.GetValueOrDefault(arg2, "");
@@ -2057,7 +2057,7 @@ internal sealed class VariableEvaluator : IDisposable
 					return "";
 				}
 			default:
-				throw new CodeEE(trerror.RefDoesNotExistData.Text);
+				throw new CodeEE(TrError.RefDoesNotExistData.Text);
 		}
 	}
 
@@ -2067,12 +2067,12 @@ internal sealed class VariableEvaluator : IDisposable
 		CharacterTemplate? tmpl = constant.GetCharacterTemplate_UseSp(charaTmplNo, isSp);
 		if (tmpl == null)
 		{
-			throw new CodeEE(trerror.RefUndefinedChara.Text);
+			throw new CodeEE(TrError.RefUndefinedChara.Text);
 		}
 
 		if (arg2Long >= tmpl.ArrayLength(type) || arg2Long < 0)
 		{
-			throw new CodeEE(trerror.RefOoR.Text);
+			throw new CodeEE(TrError.RefOoR.Text);
 		}
 
 		int arg2 = (int)arg2Long;
@@ -2098,7 +2098,7 @@ internal sealed class VariableEvaluator : IDisposable
 			case CharacterIntData.JUEL:
 				intDic = tmpl.Juel; break;
 			default:
-				throw new CodeEE(trerror.RefDoesNotExistData.Text);
+				throw new CodeEE(TrError.RefDoesNotExistData.Text);
 		}
 
 		return intDic.GetValueOrDefault(arg2, 0L);
@@ -2425,7 +2425,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (no < 0 || no >= varData.CharacterList.Count)
 		{
-			throw new CodeEE(trerror.RefUndefinedChara.Text);
+			throw new CodeEE(TrError.RefUndefinedChara.Text);
 		}
 
 		CharacterData chara = varData.CharacterList[(int)no];
@@ -2573,8 +2573,8 @@ internal sealed class VariableEvaluator : IDisposable
 		}
 		catch
 		{
-			MessageBox.Show(trerror.FailedCreateDataFolder.Text);
-			throw new CodeEE(trerror.FailedCreateDataFolder.Text);
+			MessageBox.Show(TrError.FailedCreateDataFolder.Text);
+			throw new CodeEE(TrError.FailedCreateDataFolder.Text);
 		}
 	}
 
@@ -2718,7 +2718,7 @@ internal sealed class VariableEvaluator : IDisposable
 				if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
 				{
 					result.State = EraDataState.GAME_ERROR;
-					result.DataMes = trerror.DifferentGame.Text;
+					result.DataMes = TrError.DifferentGame.Text;
 					return result;
 				}
 
@@ -2726,7 +2726,7 @@ internal sealed class VariableEvaluator : IDisposable
 				if (!gamebase.CheckVersion(version))
 				{
 					result.State = EraDataState.VIRSION_ERROR;
-					result.DataMes = trerror.DifferentVersion.Text;
+					result.DataMes = TrError.DifferentVersion.Text;
 					result.Version = version;
 					return result;
 				}
@@ -2744,14 +2744,14 @@ internal sealed class VariableEvaluator : IDisposable
 			if (type != fileType)
 			{
 				result.State = EraDataState.ETC_ERROR;
-				result.DataMes = trerror.CorruptedSaveData.Text;
+				result.DataMes = TrError.CorruptedSaveData.Text;
 				return result;
 			}
 
 			if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
 			{
 				result.State = EraDataState.GAME_ERROR;
-				result.DataMes = trerror.DifferentGame.Text;
+				result.DataMes = TrError.DifferentGame.Text;
 				return result;
 			}
 
@@ -2759,7 +2759,7 @@ internal sealed class VariableEvaluator : IDisposable
 			if (!gamebase.CheckVersion(version))
 			{
 				result.State = EraDataState.VIRSION_ERROR;
-				result.DataMes = trerror.DifferentVersion.Text;
+				result.DataMes = TrError.DifferentVersion.Text;
 				result.Version = version;
 				return result;
 			}
@@ -2777,7 +2777,7 @@ internal sealed class VariableEvaluator : IDisposable
 		catch (Exception)
 		{
 			result.State = EraDataState.ETC_ERROR;
-			result.DataMes = trerror.LoadError.Text;
+			result.DataMes = TrError.LoadError.Text;
 		}
 		finally
 		{
@@ -2921,23 +2921,23 @@ internal sealed class VariableEvaluator : IDisposable
 			// so a file the reader does not recognise is a file this command cannot use.
 			if (bReader == null)
 			{
-				return trerror.CorruptedSaveData.Text;
+				return TrError.CorruptedSaveData.Text;
 			}
 
 			if (bReader.ReadFileType() != EraSaveFileType.CharVar)
 			{
-				return trerror.CorruptedSaveData.Text;
+				return TrError.CorruptedSaveData.Text;
 			}
 
 			if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
 			{
-				return trerror.DifferentGame.Text;
+				return TrError.DifferentGame.Text;
 			}
 
 			long version = bReader.ReadInt64();
 			if (!gamebase.CheckVersion(version))
 			{
-				return trerror.DifferentVersion.Text;
+				return TrError.DifferentVersion.Text;
 			}
 
 			bReader.ReadString(); //saveMes
@@ -3104,13 +3104,13 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
 		{
-			throw new FileEE(trerror.DifferentGame.Text);
+			throw new FileEE(TrError.DifferentGame.Text);
 		}
 
 		long version = reader.ReadInt64();
 		if (!gamebase.CheckVersion(version))
 		{
-			throw new FileEE(trerror.DifferentVersion.Text);
+			throw new FileEE(TrError.DifferentVersion.Text);
 		}
 
 		load.Text = reader.ReadString();
@@ -3193,7 +3193,7 @@ internal sealed class VariableEvaluator : IDisposable
 			// put a disk fault (an IOException is a SystemException) in the Code grading, whose handler prints
 			// the script-side call stack. The reason rides in the message because this one is reported through
 			// the handler, which prints no stack.
-			throw new FileEE($"{trerror.ErrorSavingGlobalData.Text} ({ErrorReport.Reason(e)})");
+			throw new FileEE($"{TrError.ErrorSavingGlobalData.Text} ({ErrorReport.Reason(e)})");
 		}
 
 		//finally
@@ -3276,20 +3276,20 @@ internal sealed class VariableEvaluator : IDisposable
 			EraSaveFileType fileType = bReader.ReadFileType();
 			if (fileType != EraSaveFileType.Global)
 			{
-				errorReason = trerror.CorruptedSaveData.Text;
+				errorReason = TrError.CorruptedSaveData.Text;
 				return false;
 			}
 
 			if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
 			{
-				errorReason = trerror.DifferentGame.Text;
+				errorReason = TrError.DifferentGame.Text;
 				return false;
 			}
 
 			long version = bReader.ReadInt64();
 			if (!gamebase.CheckVersion(version))
 			{
-				errorReason = trerror.DifferentVersion.Text;
+				errorReason = TrError.DifferentVersion.Text;
 				return false;
 			}
 
@@ -3311,14 +3311,14 @@ internal sealed class VariableEvaluator : IDisposable
 			using EraDataReader reader = new(fs);
 			if (!gamebase.UniqueCodeEqualTo(reader.ReadInt64()))
 			{
-				errorReason = trerror.DifferentGame.Text;
+				errorReason = TrError.DifferentGame.Text;
 				return false;
 			}
 
 			long version = reader.ReadInt64();
 			if (!gamebase.CheckVersion(version))
 			{
-				errorReason = trerror.DifferentVersion.Text;
+				errorReason = TrError.DifferentVersion.Text;
 				return false;
 			}
 
@@ -3361,18 +3361,18 @@ internal sealed class VariableEvaluator : IDisposable
 		EraSaveFileType fileType = bReader.ReadFileType();
 		if (fileType != EraSaveFileType.Normal)
 		{
-			throw new FileEE(trerror.CorruptedSaveData.Text);
+			throw new FileEE(TrError.CorruptedSaveData.Text);
 		}
 
 		if (!gamebase.UniqueCodeEqualTo(bReader.ReadInt64()))
 		{
-			throw new FileEE(trerror.DifferentGame.Text);
+			throw new FileEE(TrError.DifferentGame.Text);
 		}
 
 		long version = bReader.ReadInt64();
 		if (!gamebase.CheckVersion(version))
 		{
-			throw new FileEE(trerror.DifferentVersion.Text);
+			throw new FileEE(TrError.DifferentVersion.Text);
 		}
 
 		load.Text = bReader.ReadString();
@@ -3493,7 +3493,7 @@ internal sealed class VariableEvaluator : IDisposable
 	{
 		if (!File.Exists(filepath))
 		{
-			throw new ExeEE(trerror.NotExistPath.Text);
+			throw new ExeEE(TrError.NotExistPath.Text);
 		}
 
 		using EMDataLoadScope emData = varData.BeginEMSaveDataLoad();
@@ -3529,7 +3529,7 @@ internal sealed class VariableEvaluator : IDisposable
 		FileAttributes att = File.GetAttributes(filepath);
 		if ((att & FileAttributes.ReadOnly) == FileAttributes.ReadOnly)
 		{
-			throw new CodeEE(string.Format(trerror.DelReadOnlyFile.Text, filepath));
+			throw new CodeEE(string.Format(TrError.DelReadOnlyFile.Text, filepath));
 		}
 		//{
 

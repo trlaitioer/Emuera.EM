@@ -13,7 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using treer = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera;
 
@@ -150,7 +150,7 @@ internal partial class IdentifierDictionary
 		}
 		catch
 		{
-			throw new CodeEE(treer.DoNotInstallWMP.Text);
+			throw new CodeEE(TrError.DoNotInstallWMP.Text);
 		}
 
 
@@ -194,7 +194,7 @@ internal partial class IdentifierDictionary
 		errMes = "";
 		if (labelName.Length == 0)
 		{
-			errMes = treer.LabelNameMissing.Text;
+			errMes = TrError.LabelNameMissing.Text;
 			warnLevel = 2;
 			return;
 		}
@@ -202,14 +202,14 @@ internal partial class IdentifierDictionary
 		//1.721 記号をサポートしない方向に変更
 		if (labelName.AsSpan().ContainsAny(badSymbolAsIdentifier))
 		{
-			errMes = string.Format(treer.LabelContainsOtherThanUnderline.Text, labelName);
+			errMes = string.Format(TrError.LabelContainsOtherThanUnderline.Text, labelName);
 			warnLevel = 1;
 			return;
 		}
 
 		if (char.IsDigit(labelName[0]) && labelName[0].ToString().Length == LangManager.GetStrlenLang(labelName[0].ToString()))
 		{
-			errMes = string.Format(treer.LabelStartedHalfDigit.Text, labelName);
+			errMes = string.Format(TrError.LabelStartedHalfDigit.Text, labelName);
 			warnLevel = 0;
 			return;
 		}
@@ -229,12 +229,12 @@ internal partial class IdentifierDictionary
 			case DefinedNameType.Reserved:
 				if (Config.AllowFunctionOverloading)
 				{
-					errMes = string.Format(treer.LabelConflictReservedWord1.Text, labelName);
+					errMes = string.Format(TrError.LabelConflictReservedWord1.Text, labelName);
 					warnLevel = 1;
 				}
 				else
 				{
-					errMes = string.Format(treer.LabelConflictReservedWord2.Text, labelName);
+					errMes = string.Format(TrError.LabelConflictReservedWord2.Text, labelName);
 					warnLevel = 2;
 				}
 
@@ -242,31 +242,31 @@ internal partial class IdentifierDictionary
 			case DefinedNameType.SystemMethod:
 				if (Config.AllowFunctionOverloading)
 				{
-					errMes = string.Format(treer.LabelOverwriteInternalExpression.Text, labelName);
+					errMes = string.Format(TrError.LabelOverwriteInternalExpression.Text, labelName);
 					warnLevel = 1;
 				}
 				else
 				{
-					errMes = string.Format(treer.LabelNameAlreadyUsedInternalExpression.Text, labelName);
+					errMes = string.Format(TrError.LabelNameAlreadyUsedInternalExpression.Text, labelName);
 					warnLevel = 2;
 				}
 
 				break;
 			case DefinedNameType.SystemVariable:
-				errMes = string.Format(treer.LabelNameAlreadyUsedInternalVariable.Text, labelName);
+				errMes = string.Format(TrError.LabelNameAlreadyUsedInternalVariable.Text, labelName);
 				warnLevel = 1;
 				break;
 			case DefinedNameType.SystemInstrument:
-				errMes = string.Format(treer.LabelNameAlreadyUsedInternalInstruction.Text, labelName);
+				errMes = string.Format(TrError.LabelNameAlreadyUsedInternalInstruction.Text, labelName);
 				warnLevel = 1;
 				break;
 			case DefinedNameType.UserMacro:
 				//字句解析がうまくいっていれば本来あり得ないはず
-				errMes = string.Format(treer.LabelNameAlreadyUsedMacro.Text, labelName);
+				errMes = string.Format(TrError.LabelNameAlreadyUsedMacro.Text, labelName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserRefMethod:
-				errMes = string.Format(treer.LabelNameAlreadyUsedRefFunction.Text, labelName);
+				errMes = string.Format(TrError.LabelNameAlreadyUsedRefFunction.Text, labelName);
 				warnLevel = 2;
 				break;
 		}
@@ -283,7 +283,7 @@ internal partial class IdentifierDictionary
 		//1.721 記号をサポートしない方向に変更
 		if (varName.AsSpan().IndexOfAny(badSymbolAsIdentifier) != -1)
 		{
-			errMes = string.Format(treer.VarContainsOtherThanUnderline.Text, varName);
+			errMes = string.Format(TrError.VarContainsOtherThanUnderline.Text, varName);
 			warnLevel = 2;
 			return;
 		}
@@ -302,29 +302,29 @@ internal partial class IdentifierDictionary
 		switch (value)
 		{
 			case DefinedNameType.Reserved:
-				errMes = string.Format(treer.VarConflictReservedWord.Text, varName);
+				errMes = string.Format(TrError.VarConflictReservedWord.Text, varName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.SystemInstrument:
 			case DefinedNameType.SystemMethod:
 				//代入文が使えなくなるために命令名との衝突は致命的。
-				errMes = string.Format(treer.VarNameAlreadyUsedInternalInstruction.Text, varName);
+				errMes = string.Format(TrError.VarNameAlreadyUsedInternalInstruction.Text, varName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.SystemVariable:
-				errMes = string.Format(treer.VarNameAlreadyUsedInternalVariable.Text, varName);
+				errMes = string.Format(TrError.VarNameAlreadyUsedInternalVariable.Text, varName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserMacro:
-				errMes = string.Format(treer.VarNameAlreadyUsedMacro.Text, varName);
+				errMes = string.Format(TrError.VarNameAlreadyUsedMacro.Text, varName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserGlobalVariable:
-				errMes = string.Format(treer.VarNameAlreadyUsedGlobalVariable.Text, varName);
+				errMes = string.Format(TrError.VarNameAlreadyUsedGlobalVariable.Text, varName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserRefMethod:
-				errMes = string.Format(treer.VarNameAlreadyUsedRefFunction.Text, varName);
+				errMes = string.Format(TrError.VarNameAlreadyUsedRefFunction.Text, varName);
 				warnLevel = 2;
 				break;
 		}
@@ -334,7 +334,7 @@ internal partial class IdentifierDictionary
 	{
 		if (macroName.AsSpan().IndexOfAny(badSymbolAsIdentifier) != -1)
 		{
-			errMes = string.Format(treer.MacroContainsOtherThanUnderline.Text, macroName);
+			errMes = string.Format(TrError.MacroContainsOtherThanUnderline.Text, macroName);
 			warnLevel = 2;
 			return;
 		}
@@ -347,30 +347,30 @@ internal partial class IdentifierDictionary
 		switch (value)
 		{
 			case DefinedNameType.Reserved:
-				errMes = string.Format(treer.MacroConflictReservedWord.Text, macroName);
+				errMes = string.Format(TrError.MacroConflictReservedWord.Text, macroName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.SystemInstrument:
 			case DefinedNameType.SystemMethod:
 				//命令名を上書きした時が面倒なのでとりあえず許可しない
-				errMes = string.Format(treer.MacroNameAlreadyUsedInternalInstruction.Text, macroName);
+				errMes = string.Format(TrError.MacroNameAlreadyUsedInternalInstruction.Text, macroName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.SystemVariable:
 				//別に上書きしてもいいがとりあえず許可しないでおく。いずれ解放するかもしれない
-				errMes = string.Format(treer.MacroNameAlreadyUsedInternalVariable.Text, macroName);
+				errMes = string.Format(TrError.MacroNameAlreadyUsedInternalVariable.Text, macroName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserMacro:
-				errMes = string.Format(treer.MacroNameAlreadyUsedMacro.Text, macroName);
+				errMes = string.Format(TrError.MacroNameAlreadyUsedMacro.Text, macroName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserGlobalVariable:
-				errMes = string.Format(treer.MacroNameAlreadyUsedGlobalVariable.Text, macroName);
+				errMes = string.Format(TrError.MacroNameAlreadyUsedGlobalVariable.Text, macroName);
 				warnLevel = 2;
 				break;
 			case DefinedNameType.UserRefMethod:
-				errMes = string.Format(treer.MacroNameAlreadyUsedRefFunction.Text, macroName);
+				errMes = string.Format(TrError.MacroNameAlreadyUsedRefFunction.Text, macroName);
 				warnLevel = 2;
 				break;
 		}
@@ -380,7 +380,7 @@ internal partial class IdentifierDictionary
 	{
 		if (varName.Length == 0)
 		{
-			errMes = treer.LabelNameMissing.Text;
+			errMes = TrError.LabelNameMissing.Text;
 			warnLevel = 2;
 			return;
 		}
@@ -388,14 +388,14 @@ internal partial class IdentifierDictionary
 		//1.721 記号をサポートしない方向に変更
 		if (varName.AsSpan().IndexOfAny(badSymbolAsIdentifier) != -1)
 		{
-			errMes = string.Format(treer.VarContainsOtherThanUnderline.Text, varName);
+			errMes = string.Format(TrError.VarContainsOtherThanUnderline.Text, varName);
 			warnLevel = 2;
 			return;
 		}
 
 		if (char.IsDigit(varName[0]))
 		{
-			errMes = string.Format(treer.VarStartedHalfDigit.Text, varName);
+			errMes = string.Format(TrError.VarStartedHalfDigit.Text, varName);
 			warnLevel = 2;
 			return;
 		}
@@ -405,32 +405,32 @@ internal partial class IdentifierDictionary
 			switch (value)
 			{
 				case DefinedNameType.Reserved:
-					errMes = string.Format(treer.VarConflictReservedWord.Text, varName);
+					errMes = string.Format(TrError.VarConflictReservedWord.Text, varName);
 					warnLevel = 2;
 					return;
 				case DefinedNameType.SystemInstrument:
 				case DefinedNameType.SystemMethod:
 					//代入文が使えなくなるために命令名との衝突は致命的。
-					errMes = string.Format(treer.VarNameAlreadyUsedInternalInstruction.Text, varName);
+					errMes = string.Format(TrError.VarNameAlreadyUsedInternalInstruction.Text, varName);
 					warnLevel = 2;
 					return;
 				case DefinedNameType.SystemVariable:
 					//システム変数の上書きは不可
-					errMes = string.Format(treer.VarNameAlreadyUsedInternalVariable.Text, varName);
+					errMes = string.Format(TrError.VarNameAlreadyUsedInternalVariable.Text, varName);
 					warnLevel = 2;
 					break;
 				case DefinedNameType.UserMacro:
 					//字句解析がうまくいっていれば本来あり得ないはず
-					errMes = string.Format(treer.VarNameAlreadyUsedMacro.Text, varName);
+					errMes = string.Format(TrError.VarNameAlreadyUsedMacro.Text, varName);
 					warnLevel = 2;
 					break;
 				case DefinedNameType.UserGlobalVariable:
 					//広域変数の上書きは禁止しておく
-					errMes = string.Format(treer.VarNameAlreadyUsedGlobalVariable.Text, varName);
+					errMes = string.Format(TrError.VarNameAlreadyUsedGlobalVariable.Text, varName);
 					warnLevel = 2;
 					break;
 				case DefinedNameType.UserRefMethod:
-					errMes = string.Format(treer.VarNameAlreadyUsedRefFunction.Text, varName);
+					errMes = string.Format(TrError.VarNameAlreadyUsedRefFunction.Text, varName);
 					warnLevel = 2;
 					break;
 			}
@@ -491,7 +491,7 @@ internal partial class IdentifierDictionary
 				ret = line.ParentLabelLine.GetPrivateVariable(key);
 				if (ret != null)
 				{
-					return subKey != null ? throw new CodeEE(string.Format(treer.UsedAtForPrivVar.Text, key)) : ret;
+					return subKey != null ? throw new CodeEE(string.Format(TrError.UsedAtForPrivVar.Text, key)) : ret;
 				}
 			}
 		}
@@ -500,7 +500,7 @@ internal partial class IdentifierDictionary
 		{
 			if (value.IsForbid)
 			{
-				throw new CodeEE(string.Format(treer.UsedProhibitedVar.Text, key));
+				throw new CodeEE(string.Format(TrError.UsedProhibitedVar.Text, key));
 			}
 
 			LogicalLine? line = GlobalStatic.Process.GetScaningLine();
@@ -512,7 +512,7 @@ internal partial class IdentifierDictionary
 			FunctionLabelLine? parentLabel = line?.ParentLabelLine;
 			if (parentLabel == null)
 			{
-				throw new CodeEE(string.Format(treer.CannotGetKeyNotExistRunningFunction.Text, key));
+				throw new CodeEE(string.Format(TrError.CannotGetKeyNotExistRunningFunction.Text, key));
 			}
 
 			if (string.IsNullOrEmpty(subKey))
@@ -522,7 +522,7 @@ internal partial class IdentifierDictionary
 			else
 			{
 				// parentLabel is derived from line, so line is non-null here
-				ParserMediator.Warn(treer.CannotRecommendCallLocalVar.Text, line!, 1, false, false);
+				ParserMediator.Warn(TrError.CannotRecommendCallLocalVar.Text, line!, 1, false, false);
 			}
 
 			LocalVariableToken retLocal = value.GetNewVariableTokenIfAbsent(subKey, parentLabel);
@@ -531,7 +531,7 @@ internal partial class IdentifierDictionary
 
 		if (!varTokenDic.TryGetValue(key, out ret))
 		{
-			return subKey != null ? throw new CodeEE(treer.InvalidAt.Text) : null;
+			return subKey != null ? throw new CodeEE(TrError.InvalidAt.Text) : null;
 		}
 
 		//一文字変数の禁止オプションを考えた名残
@@ -539,15 +539,15 @@ internal partial class IdentifierDictionary
 		//    throw new CodeEE("設定によりシステム一文字数値変数の使用が禁止されています(呼び出された変数：" + ret.Name +")");
 		if (!ret.IsForbid)
 		{
-			return subKey != null ? throw new CodeEE(string.Format(treer.UsedAtForGlobalVar.Text, key)) : ret;
+			return subKey != null ? throw new CodeEE(string.Format(TrError.UsedAtForGlobalVar.Text, key)) : ret;
 		}
 
 		if (!ret.CanForbid)
 		{
-			throw new ExeEE(string.Format(treer.InvalidProhibitedVar.Text, ret.Name));
+			throw new ExeEE(string.Format(TrError.InvalidProhibitedVar.Text, ret.Name));
 		}
 
-		throw new CodeEE(string.Format(treer.UsedProhibitedVar.Text, ret.Name));
+		throw new CodeEE(string.Format(TrError.UsedProhibitedVar.Text, ret.Name));
 	}
 
 	public FunctionIdentifier? GetFunctionIdentifier(string str)
@@ -597,7 +597,7 @@ internal partial class IdentifierDictionary
 			{
 				if (userDefinedOnly && !func.IsMethod)
 				{
-					throw new CodeEE(string.Format(treer.CallfNonMethodFunc.Text, func.LabelName));
+					throw new CodeEE(string.Format(TrError.CallfNonMethodFunc.Text, func.LabelName));
 				}
 
 				if (func.IsMethod)
@@ -609,7 +609,7 @@ internal partial class IdentifierDictionary
 				if (!methodDic.ContainsKey(codeStr))
 				{
 					// FunctionLabelLine is built by LogicalLineParser.ParseLabelLine with a position
-					throw new CodeEE(string.Format(treer.UsedNonMethodFunc.Text, func.Position!.Value.Filename, func.Position!.Value.LineNo));
+					throw new CodeEE(string.Format(TrError.UsedNonMethodFunc.Text, func.Position!.Value.Filename, func.Position!.Value.LineNo));
 				}
 			}
 		}
@@ -644,7 +644,7 @@ internal partial class IdentifierDictionary
 		//	idStr = idStr.ToUpper();
 		if (!isFunc && privateDimList.Contains(idStr))
 		{
-			throw new IdentifierNotFoundCodeEE(string.Format(treer.VarNotDefinedThisFunc.Text, idStr));
+			throw new IdentifierNotFoundCodeEE(string.Format(TrError.VarNotDefinedThisFunc.Text, idStr));
 		}
 
 		if (nameDic.TryGetValue(idStr, out DefinedNameType value))
@@ -652,12 +652,12 @@ internal partial class IdentifierDictionary
 			switch (value)
 			{
 				case DefinedNameType.Reserved:
-					throw new CodeEE(string.Format(treer.IllegalUseReservedWord.Text, idStr));
+					throw new CodeEE(string.Format(TrError.IllegalUseReservedWord.Text, idStr));
 				case DefinedNameType.SystemVariable:
 				case DefinedNameType.UserGlobalVariable:
 					if (isFunc)
 					{
-						throw new CodeEE(string.Format(treer.UseVarLikeFunc.Text, idStr));
+						throw new CodeEE(string.Format(TrError.UseVarLikeFunc.Text, idStr));
 					}
 
 					break;
@@ -665,28 +665,28 @@ internal partial class IdentifierDictionary
 				case DefinedNameType.UserRefMethod:
 					if (!isFunc)
 					{
-						throw new CodeEE(string.Format(treer.UseFuncLikeVar.Text, idStr));
+						throw new CodeEE(string.Format(TrError.UseFuncLikeVar.Text, idStr));
 					}
 
 					break;
 				case DefinedNameType.UserMacro:
-					throw new CodeEE(string.Format(treer.UnexpectedMacro.Text, idStr));
+					throw new CodeEE(string.Format(TrError.UnexpectedMacro.Text, idStr));
 				case DefinedNameType.SystemInstrument:
 					if (isFunc)
 					{
-						throw new CodeEE(string.Format(treer.UseInstructionLikeFunc.Text, idStr));
+						throw new CodeEE(string.Format(TrError.UseInstructionLikeFunc.Text, idStr));
 					}
 
-					throw new CodeEE(string.Format(treer.UseInstructionLikeVar.Text, idStr));
+					throw new CodeEE(string.Format(TrError.UseInstructionLikeVar.Text, idStr));
 			}
 		}
 
 		if (!JSONConfig.Data.UseScopedVariableInstruction && idStr is "VARS" or "VARI")
 		{
-			throw new CodeEE(string.Format(treer.CanNotUseVAR.Text, idStr));
+			throw new CodeEE(string.Format(TrError.CanNotUseVAR.Text, idStr));
 		}
 
-		throw new IdentifierNotFoundCodeEE(string.Format(treer.CanNotInterpreted.Text, idStr));
+		throw new IdentifierNotFoundCodeEE(string.Format(TrError.CanNotInterpreted.Text, idStr));
 	}
 
 	[GeneratedRegex("^COM[0-9]+$")]

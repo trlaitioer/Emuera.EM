@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -35,7 +35,7 @@ internal static class DebugWatchExpression
 			AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 			if (term == null)
 			{
-				throw new CodeEE(trerror.CanNotInterpretedExpression.Text);
+				throw new CodeEE(TrError.CanNotInterpretedExpression.Text);
 			}
 
 			SingleTerm value = term.GetValue(em);

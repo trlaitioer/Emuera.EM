@@ -2,7 +2,7 @@ using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.Sub;
 using System;
 using System.IO;
-using trmk = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.KeyMacro;
+using TrKeyMacro = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.KeyMacro;
 
 namespace MinorShift.Emuera.Runtime.Script;
 
@@ -43,11 +43,11 @@ internal static class KeyMacro
 				macro[i] = "";
 				if (g == 0)
 				{
-					macroName[i] = string.Format(trmk.MacroKeyF.Text, (f + 1).ToString());
+					macroName[i] = string.Format(TrKeyMacro.MacroKeyF.Text, (f + 1).ToString());
 				}
 				else
 				{
-					macroName[i] = string.Format(trmk.GMacroKeyF.Text, g.ToString(), (f + 1).ToString());
+					macroName[i] = string.Format(TrKeyMacro.GMacroKeyF.Text, g.ToString(), (f + 1).ToString());
 				}
 			}
 		}
@@ -159,6 +159,6 @@ internal static class KeyMacro
 
 	public static string GetGroupName(int groupNum)
 	{
-		return groupName[groupNum] ?? string.Format(trmk.SetMacroGroup.Text, groupNum);
+		return groupName[groupNum] ?? string.Format(TrKeyMacro.SetMacroGroup.Text, groupNum);
 	}
 }

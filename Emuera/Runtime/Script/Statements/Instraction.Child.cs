@@ -25,8 +25,8 @@ using System.Net.Http;
 using System.Text;
 using System.Windows.Forms;
 using static MinorShift.Emuera.Runtime.Utils.EvilMask.Utils;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 
 namespace MinorShift.Emuera.GameProc.Function;
 
@@ -184,7 +184,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (ArgBuilder == null || !st.EOS)
 			{
-				throw new ExeEE(trerror.AbnormalPrint.Text);
+				throw new ExeEE(TrError.AbnormalPrint.Text);
 			}
 		}
 
@@ -301,7 +301,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (ArgBuilder == null || !st.EOS)
 			{
-				throw new ExeEE(trerror.AbnormalPrintdata.Text);
+				throw new ExeEE(TrError.AbnormalPrintdata.Text);
 			}
 		}
 
@@ -512,7 +512,7 @@ internal sealed partial class FunctionIdentifier
 			SpPrintImgArgument? arg = (SpPrintImgArgument)func.BuiltArgument;
 			if (arg == null)
 			{
-				throw new CodeEE(trerror.InvalidArg.Text);
+				throw new CodeEE(TrError.InvalidArg.Text);
 			}
 
 			string? strb = arg.Nameb?.GetStrValue(exm);
@@ -572,7 +572,7 @@ internal sealed partial class FunctionIdentifier
 			SpPrintShapeArgument? arg = (SpPrintShapeArgument)func.BuiltArgument;
 			if (arg == null)
 			{
-				throw new CodeEE(trerror.InvalidArg.Text);
+				throw new CodeEE(TrError.InvalidArg.Text);
 			}
 
 			MixedNum[] param = new MixedNum[arg.Param.Length];
@@ -620,7 +620,7 @@ internal sealed partial class FunctionIdentifier
 			SpPrintShapeArgument? arg = (SpPrintShapeArgument)func.BuiltArgument;
 			if (arg == null)
 			{
-				throw new CodeEE(trerror.InvalidArg.Text);
+				throw new CodeEE(TrError.InvalidArg.Text);
 			}
 
 			MixedNum[] param = new MixedNum[arg.Param.Length];
@@ -649,7 +649,7 @@ internal sealed partial class FunctionIdentifier
 			string rowStr;
 			if (st.EOS)
 			{
-				throw new CodeEE(trerror.MissingArg.Text);
+				throw new CodeEE(TrError.MissingArg.Text);
 			}
 			else
 			{
@@ -932,7 +932,7 @@ internal sealed partial class FunctionIdentifier
 				long x = terms.Required(i).GetIntValue(exm);
 				if (x is < 0 or > 63)
 				{
-					throw new CodeEE(string.Format(trerror.ArgIsOoRBit.Text, "2"));
+					throw new CodeEE(string.Format(TrError.ArgIsOoRBit.Text, "2"));
 				}
 
 				long baseValue = varTerm.GetIntValue(exm);
@@ -1469,7 +1469,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (!Program.AnalysisMode)
 				{
-					ParserMediator.Warn(string.Format(trerror.NotDefinedFunc.Text, callfArg.ConstStr), func, 2, true, false);
+					ParserMediator.Warn(string.Format(TrError.NotDefinedFunc.Text, callfArg.ConstStr), func, 2, true, false);
 				}
 				else
 				{
@@ -1495,7 +1495,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (mToken == null)
 			{
-				throw new CodeEE(string.Format(trerror.NotDefinedUserFunc.Text, labelName));
+				throw new CodeEE(string.Format(TrError.NotDefinedUserFunc.Text, labelName));
 			}
 
 			mToken.GetValue(exm);
@@ -1519,7 +1519,7 @@ internal sealed partial class FunctionIdentifier
 			string rowStr;
 			if (st.EOS)
 			{
-				throw new CodeEE(trerror.MissingArg.Text);
+				throw new CodeEE(TrError.MissingArg.Text);
 			}
 			else
 			{
@@ -1542,7 +1542,7 @@ internal sealed partial class FunctionIdentifier
 			PluginManager manager = PluginManager.GetInstance();
 			if (!manager.HasMethod(arg.ConstStr))
 			{
-				ParserMediator.Warn(string.Format(trerror.MethodNotFound.Text, arg.ConstStr), func, 2, true, false);
+				ParserMediator.Warn(string.Format(TrError.MethodNotFound.Text, arg.ConstStr), func, 2, true, false);
 				return;
 			}
 
@@ -1724,7 +1724,7 @@ internal sealed partial class FunctionIdentifier
 		{
 			if (!Config.CompatiSPChara && isSp)
 			{
-				throw new CodeEE(trerror.SPCharaConfigIsOff.Text);
+				throw new CodeEE(TrError.SPCharaConfigIsOff.Text);
 			}
 
 			ExpressionArrayArgument intExpArg = (ExpressionArrayArgument)func.BuiltArgument;
@@ -2054,7 +2054,7 @@ internal sealed partial class FunctionIdentifier
 				start = (int)spvarsetarg.Start.GetIntValue(exm);
 				if (start < 0 || start >= charaNum)
 				{
-					throw new CodeEE(string.Format(trerror.OoRCvarsetArg.Text, "4", start.ToString()));
+					throw new CodeEE(string.Format(TrError.OoRCvarsetArg.Text, "4", start.ToString()));
 				}
 			}
 
@@ -2064,7 +2064,7 @@ internal sealed partial class FunctionIdentifier
 				end = (int)spvarsetarg.End.GetIntValue(exm);
 				if (end < 0 || end > charaNum)
 				{
-					throw new CodeEE(string.Format(trerror.OoRCvarsetArg.Text, "5", start.ToString()));
+					throw new CodeEE(string.Format(TrError.OoRCvarsetArg.Text, "5", start.ToString()));
 				}
 			}
 			else
@@ -2079,14 +2079,14 @@ internal sealed partial class FunctionIdentifier
 
 			if (!p.Identifier.IsCharacterData)
 			{
-				throw new CodeEE(string.Format(trerror.CvarsetArgIsNotCharaVar.Text, p.Identifier.Name));
+				throw new CodeEE(string.Format(TrError.CvarsetArgIsNotCharaVar.Text, p.Identifier.Name));
 			}
 
 			if (index is SingleStrTerm singleStrTerm && p.Identifier.IsArray1D)
 			{
 				if (!GlobalStatic.ConstantData.isDefined(p.Identifier.Code, singleStrTerm.Str))
 				{
-					throw new CodeEE(string.Format(trerror.NotDefinedKey.Text, p.Identifier.Name, singleStrTerm.Str));
+					throw new CodeEE(string.Format(TrError.NotDefinedKey.Text, p.Identifier.Name, singleStrTerm.Str));
 				}
 			}
 
@@ -2127,7 +2127,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (JSONConfig.Data.UseNewRandom)
 			{
-				ParserMediator.Warn(trerror.IgnoreRandomize.Text, null, 0);
+				ParserMediator.Warn(TrError.IgnoreRandomize.Text, null, 0);
 				ParserMediator.FlushWarningList();
 			}
 			else
@@ -2149,7 +2149,7 @@ internal sealed partial class FunctionIdentifier
 		{
 			if (JSONConfig.Data.UseNewRandom)
 			{
-				ParserMediator.Warn(trerror.CanNotUseInitrand.Text, null, 0);
+				ParserMediator.Warn(TrError.CanNotUseInitrand.Text, null, 0);
 				ParserMediator.FlushWarningList();
 			}
 			else
@@ -2171,7 +2171,7 @@ internal sealed partial class FunctionIdentifier
 		{
 			if (JSONConfig.Data.UseNewRandom)
 			{
-				ParserMediator.Warn(trerror.CanNotUseDumprand.Text, null, 0);
+				ParserMediator.Warn(TrError.CanNotUseDumprand.Text, null, 0);
 				ParserMediator.FlushWarningList();
 			}
 			else
@@ -2250,11 +2250,11 @@ internal sealed partial class FunctionIdentifier
 	{
 		if (value < 0)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, funcName, argnum.ToString(), value.ToString()));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, funcName, argnum.ToString(), value.ToString()));
 		}
 		else if (value > int.MaxValue)
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsTooLarge.Text, funcName, argnum.ToString(), value.ToString()));
+			throw new CodeEE(string.Format(TrError.ArgIsTooLarge.Text, funcName, argnum.ToString(), value.ToString()));
 		}
 
 		return (int)value;
@@ -2282,14 +2282,14 @@ internal sealed partial class FunctionIdentifier
 				savCharaList[i] = toUInt32inArg(v, "SAVECHARA", i + 3);
 				if (savCharaList[i] >= charanum)
 				{
-					throw new CodeEE(string.Format(trerror.OoRSavecharaArg.Text, (i + 3).ToString()));
+					throw new CodeEE(string.Format(TrError.OoRSavecharaArg.Text, (i + 3).ToString()));
 				}
 
 				for (int j = 0; j < i; j++)
 				{
 					if (savCharaList[i] == savCharaList[j])
 					{
-						throw new CodeEE(string.Format(trerror.DuplicateCharaNo.Text, savCharaList[i].ToString()));
+						throw new CodeEE(string.Format(TrError.DuplicateCharaNo.Text, savCharaList[i].ToString()));
 					}
 				}
 			}
@@ -2523,12 +2523,12 @@ internal sealed partial class FunctionIdentifier
 			long backColor = arg.Y.GetIntValue(exm);
 			if (foreColor is < 0 or > 0xFFFFFF)
 			{
-				throw new CodeEE(string.Format(trerror.ArgIsOoRColorCode.Text, "1"));
+				throw new CodeEE(string.Format(TrError.ArgIsOoRColorCode.Text, "1"));
 			}
 
 			if (backColor is < 0 or > 0xFFFFFF)
 			{
-				throw new CodeEE(string.Format(trerror.ArgIsOoRColorCode.Text, "2"));
+				throw new CodeEE(string.Format(TrError.ArgIsOoRColorCode.Text, "2"));
 			}
 
 			Color fc = Color.FromArgb((int)foreColor >> 16, ((int)foreColor >> 8) & 0xFF, (int)foreColor & 0xFF);
@@ -2561,7 +2561,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (delay is < 0 or > int.MaxValue)
 			{
-				throw new CodeEE(trerror.ArgIsOoR.Text);
+				throw new CodeEE(TrError.ArgIsOoR.Text);
 			}
 
 			exm.Console.SetToolTipDelay((int)delay);
@@ -2592,7 +2592,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (duration is < 0 or > int.MaxValue)
 			{
-				throw new CodeEE(trerror.ArgIsOoR.Text);
+				throw new CodeEE(TrError.ArgIsOoR.Text);
 			}
 
 			if (duration > short.MaxValue)
@@ -2747,7 +2747,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (arg.Def == null)
 				{
-					throw new CodeEE(string.Format(trerror.NothingButtonBinput.Text, "BINPUT"));
+					throw new CodeEE(string.Format(TrError.NothingButtonBinput.Text, "BINPUT"));
 				}
 				else
 				{
@@ -2864,7 +2864,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (arg.Def == null)
 				{
-					throw new CodeEE(string.Format(trerror.NothingButtonBinput.Text, "BINPUTS"));
+					throw new CodeEE(string.Format(TrError.NothingButtonBinput.Text, "BINPUTS"));
 				}
 				else
 				{
@@ -2972,7 +2972,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (arg.Def == null)
 				{
-					throw new CodeEE(string.Format(trerror.NothingButtonBinput.Text, "ONEBINPUT"));
+					throw new CodeEE(string.Format(TrError.NothingButtonBinput.Text, "ONEBINPUT"));
 				}
 				else
 				{
@@ -3089,7 +3089,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (arg.Def == null)
 				{
-					throw new CodeEE(string.Format(trerror.NothingButtonBinput.Text, "ONEBINPUTS"));
+					throw new CodeEE(string.Format(TrError.NothingButtonBinput.Text, "ONEBINPUTS"));
 				}
 				else
 				{
@@ -3147,7 +3147,7 @@ internal sealed partial class FunctionIdentifier
 					{
 						case true when !v.IsString:
 						case false when !v.IsInteger:
-							throw new CodeEE(string.Format(trerror.DTInvalidDataType.Text, "DT_COLUMN_OPTIONS", key, cName));
+							throw new CodeEE(string.Format(TrError.DTInvalidDataType.Text, "DT_COLUMN_OPTIONS", key, cName));
 						case true:
 							column.DefaultValue = v.GetStrValue(exm);
 							break;
@@ -3182,12 +3182,12 @@ internal sealed partial class FunctionIdentifier
 				waittime = arg.Term.GetIntValue(exm);
 				if (waittime < 0)
 				{
-					throw new CodeEE(string.Format(trerror.AwaitArgIsNegative.Text, waittime.ToString()));
+					throw new CodeEE(string.Format(TrError.AwaitArgIsNegative.Text, waittime.ToString()));
 				}
 
 				if (waittime > 10000)
 				{
-					throw new CodeEE(string.Format(trerror.AwaitArgIsOver10Seconds.Text, waittime.ToString()));
+					throw new CodeEE(string.Format(TrError.AwaitArgIsOver10Seconds.Text, waittime.ToString()));
 				}
 			}
 
@@ -3260,7 +3260,7 @@ internal sealed partial class FunctionIdentifier
 			}
 			catch
 			{
-				throw new CodeEE(trerror.ImcompatibleSoundFile.Text);
+				throw new CodeEE(TrError.ImcompatibleSoundFile.Text);
 			}
 		}
 	}
@@ -3328,7 +3328,7 @@ internal sealed partial class FunctionIdentifier
 			}
 			catch
 			{
-				throw new CodeEE(trerror.ImcompatibleSoundFile.Text);
+				throw new CodeEE(TrError.ImcompatibleSoundFile.Text);
 			}
 		}
 	}
@@ -3444,8 +3444,8 @@ internal sealed partial class FunctionIdentifier
 
 				if (version != GlobalStatic.GameBaseData.VersionName)
 				{
-					DialogResult result = MessageBox.Show(string.Format(trmb.NewVersionAvailable.Text, version, link),
-						trmb.UpdateCheck.Text,
+					DialogResult result = MessageBox.Show(string.Format(TrMessageBox.NewVersionAvailable.Text, version, link),
+						TrMessageBox.UpdateCheck.Text,
 						MessageBoxButtons.YesNo,
 						MessageBoxIcon.None,
 						MessageBoxDefaultButton.Button2
@@ -3663,7 +3663,7 @@ internal sealed partial class FunctionIdentifier
 					funcName = "";
 				}
 
-				throw new CodeEE(string.Format(trerror.CanNotUseInstruction.Text, funcName, "SAVEGAME/LOADGAME"));
+				throw new CodeEE(string.Format(TrError.CanNotUseInstruction.Text, funcName, "SAVEGAME/LOADGAME"));
 			}
 
 			GlobalStatic.Process.saveCurrentState(true);
@@ -3758,14 +3758,14 @@ internal sealed partial class FunctionIdentifier
 			if (jumpto == null || jumpto.NextLine == null ||
 				jumpto is FunctionLabelLine || jumpto is NullLine)
 			{
-				ParserMediator.Warn(trerror.NothingAfterSif.Text, func, 2, true, false);
+				ParserMediator.Warn(TrError.NothingAfterSif.Text, func, 2, true, false);
 				return;
 			}
 			else if (jumpto is InstructionLine sifFunc)
 			{
 				if (sifFunc.Function.IsPartial())
 				{
-					ParserMediator.Warn(string.Format(trerror.FuncCanNotAfterSif.Text, sifFunc.Function.Name), func, 2, true, false);
+					ParserMediator.Warn(string.Format(TrError.FuncCanNotAfterSif.Text, sifFunc.Function.Name), func, 2, true, false);
 				}
 				else
 				{
@@ -3774,7 +3774,7 @@ internal sealed partial class FunctionIdentifier
 			}
 			else if (jumpto is GotoLabelLine)
 			{
-				ParserMediator.Warn(trerror.LabelCanNotAfterSif.Text, func, 2, true, false);
+				ParserMediator.Warn(TrError.LabelCanNotAfterSif.Text, func, 2, true, false);
 			}
 			else
 			{
@@ -3783,7 +3783,7 @@ internal sealed partial class FunctionIdentifier
 
 			if (func.JumpTo != null && func.Position!.Value.LineNo + 1 != func.NextLine.Position!.Value.LineNo)
 			{
-				ParserMediator.Warn(trerror.EmptyAfterSif.Text, func, 0, false, true);
+				ParserMediator.Warn(TrError.EmptyAfterSif.Text, func, 0, false, true);
 			}
 		}
 
@@ -4208,7 +4208,7 @@ internal sealed partial class FunctionIdentifier
 				return;
 			}
 
-			throw new ExeEE(trerror.AbnormalContinue.Text);
+			throw new ExeEE(TrError.AbnormalContinue.Text);
 		}
 	}
 
@@ -4305,7 +4305,7 @@ internal sealed partial class FunctionIdentifier
 			FunctionLabelLine label = func.ParentLabelLine!;
 			if (!label.IsMethod)
 			{
-				ParserMediator.Warn(trerror.CanNotUseReturnf.Text, func, 2, true, false);
+				ParserMediator.Warn(TrError.CanNotUseReturnf.Text, func, 2, true, false);
 			}
 
 			if (func.Argument != null)
@@ -4317,11 +4317,11 @@ internal sealed partial class FunctionIdentifier
 					{
 						if (label.MethodType == typeof(long))
 						{
-							ParserMediator.Warn(trerror.ReturnfStrInIntFunc.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.ReturnfStrInIntFunc.Text, func, 2, true, false);
 						}
 						else if (label.MethodType == typeof(string))
 						{
-							ParserMediator.Warn(trerror.ReturnfIntInStrFunc.Text, func, 2, true, false);
+							ParserMediator.Warn(TrError.ReturnfIntInStrFunc.Text, func, 2, true, false);
 						}
 					}
 				}
@@ -4446,7 +4446,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (!isTry)
 				{
-					throw new CodeEE(string.Format(trerror.NotDefinedFunc.Text, labelName));
+					throw new CodeEE(string.Format(TrError.NotDefinedFunc.Text, labelName));
 				}
 
 				if (func.JumpToEndCatch != null)
@@ -4481,7 +4481,7 @@ internal sealed partial class FunctionIdentifier
 			FunctionLabelLine label = func.ParentLabelLine!;
 			if (label.IsEvent)
 			{
-				ParserMediator.Warn(trerror.CanNotUseCallevent.Text, func, 2, true, false);
+				ParserMediator.Warn(TrError.CanNotUseCallevent.Text, func, 2, true, false);
 			}
 		}
 
@@ -4538,12 +4538,12 @@ internal sealed partial class FunctionIdentifier
 				{
 					if (!func.Function.IsTry())
 					{
-						ParserMediator.Warn(string.Format(trerror.NotDefinedLabelName.Text, labelName), func, 2, true, false);
+						ParserMediator.Warn(string.Format(TrError.NotDefinedLabelName.Text, labelName), func, 2, true, false);
 					}
 				}
 				else if (jumpto.IsError)
 				{
-					ParserMediator.Warn(string.Format(trerror.InvalidLabelName.Text, labelName), func, 2, true, false);
+					ParserMediator.Warn(string.Format(TrError.InvalidLabelName.Text, labelName), func, 2, true, false);
 				}
 				else if (jumpto != null)
 				{
@@ -4577,7 +4577,7 @@ internal sealed partial class FunctionIdentifier
 			{
 				if (!func.Function.IsTry())
 				{
-					throw new CodeEE(string.Format(trerror.NotDefinedLabelName.Text, label));
+					throw new CodeEE(string.Format(TrError.NotDefinedLabelName.Text, label));
 				}
 
 				if (func.JumpToEndCatch != null)
@@ -4589,7 +4589,7 @@ internal sealed partial class FunctionIdentifier
 			}
 			else if (jumpto.IsError)
 			{
-				throw new CodeEE(string.Format(trerror.InvalidLabelName.Text, label));
+				throw new CodeEE(string.Format(TrError.InvalidLabelName.Text, label));
 			}
 
 			state.JumpTo(jumpto);

@@ -12,7 +12,7 @@ using MinorShift.Emuera.UI.Game;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -68,7 +68,7 @@ internal sealed class VarsizeMethod : FunctionMethod
 		if (var == null)
 		// throw new CodeEE("VARSIZEの1番目の引数(\"" + arguments[0].GetStrValue(exm) + "\")が変数名ではありません");
 		{
-			throw new CodeEE(string.Format(trerror.NotVariableName.Text, Name, 1, slots.Str(exm, 0)));
+			throw new CodeEE(string.Format(TrError.NotVariableName.Text, Name, 1, slots.Str(exm, 0)));
 		}
 
 		int dim = 0;
@@ -178,12 +178,12 @@ internal sealed class CheckdataMethod : FunctionMethod
 		if (target < 0)
 		// throw new CodeEE(Name + "の引数に負の値(" + target.ToString() + ")が指定されました");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsNegative.Text, Name, 1, target));
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 1, target));
 		}
 		else if (target > int.MaxValue)
 		// throw new CodeEE(Name + "の引数(" + target.ToString() + ")が大きすぎます");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsTooLarge.Text, Name, 1, target));
+			throw new CodeEE(string.Format(TrError.ArgIsTooLarge.Text, Name, 1, target));
 		}
 
 		EraDataResult result = exm.VEvaluator.CheckData((int)target, type);
@@ -334,7 +334,7 @@ internal sealed class MesSkipMethod : FunctionMethod
 		if (arguments.Count > 0)
 		// return name + "関数の引数が多すぎます";
 		{
-			return string.Format(trerror.TooManyFuncArgs.Text, name);
+			return string.Format(TrError.TooManyFuncArgs.Text, name);
 		}
 
 		if (warn)
@@ -342,7 +342,7 @@ internal sealed class MesSkipMethod : FunctionMethod
 		{
 			// The checker runs from the parser (ArgumentBuilder/IdentifierDictionary), where the loader has
 			// registered the line being scanned, so GetScaningLine names the line the warning belongs to.
-			ParserMediator.Warn(string.Format(trerror.FuncDeprecated.Text, name, "MESSKIP"), GlobalStatic.Process.GetScaningLine()!, 1, false,
+			ParserMediator.Warn(string.Format(TrError.FuncDeprecated.Text, name, "MESSKIP"), GlobalStatic.Process.GetScaningLine()!, 1, false,
 				false, null);
 		}
 
@@ -608,7 +608,7 @@ internal sealed class ColorFromNameMethod : FunctionMethod
 			if (colorName.Equals("transparent", StringComparison.OrdinalIgnoreCase))
 			// throw new CodeEE("無色透明(Transparent)は色として指定できません");
 			{
-				throw new CodeEE(trerror.TransparentUnsupported.Text);
+				throw new CodeEE(TrError.TransparentUnsupported.Text);
 			}
 
 			//throw new CodeEE("指定された色名\"" + colorName + "\"は無効な色名です");
@@ -640,21 +640,21 @@ internal sealed class ColorFromRGBMethod : FunctionMethod
 		if (r is < 0 or > 255)
 		// throw new CodeEE("第１引数が0から255の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 1, r, 0, 255));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 1, r, 0, 255));
 		}
 
 		long g = slots.Int(exm, 1);
 		if (g is < 0 or > 255)
 		// throw new CodeEE("第２引数が0から255の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 2, g, 0, 255));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 2, g, 0, 255));
 		}
 
 		long b = slots.Int(exm, 2);
 		if (b is < 0 or > 255)
 		// throw new CodeEE("第３引数が0から255の範囲外です");
 		{
-			throw new CodeEE(string.Format(trerror.ArgIsOutOfRange.Text, Name, 3, b, 0, 255));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 3, b, 0, 255));
 		}
 
 		return (r << 16) + (g << 8) + b;

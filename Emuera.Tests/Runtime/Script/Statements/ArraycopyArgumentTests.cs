@@ -7,7 +7,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements;
 
@@ -51,7 +51,7 @@ public class ArraycopyArgumentTests
 	[InlineData("\"NOPE\", \"DAY\"", "1")]
 	[InlineData("\"DAY\", \"NOPE\"", "2")]
 	public void UndefinedName_IsRejected(string argText, string slot)
-		=> AssertRejectedWith(argText, trerror.ArraycopyArgIsNotDefined, slot, "NOPE");
+		=> AssertRejectedWith(argText, TrError.ArraycopyArgIsNotDefined, slot, "NOPE");
 
 	// ── 实参名不是数组 ──────────────────────────────────────────────────────
 
@@ -60,7 +60,7 @@ public class ArraycopyArgumentTests
 	[InlineData("\"SAVEDATA_TEXT\", \"DAY\"", "1")]
 	[InlineData("\"DAY\", \"SAVEDATA_TEXT\"", "2")]
 	public void ScalarVariable_IsRejectedAsNotArray(string argText, string slot)
-		=> AssertRejectedWith(argText, trerror.ArraycopyArgIsNotArray, slot, "SAVEDATA_TEXT");
+		=> AssertRejectedWith(argText, TrError.ArraycopyArgIsNotArray, slot, "SAVEDATA_TEXT");
 
 	// ── 实参名是角色数据变量 ────────────────────────────────────────────────
 
@@ -69,7 +69,7 @@ public class ArraycopyArgumentTests
 	[InlineData("\"CFLAG\", \"DAY\"", "1", "CFLAG")]
 	[InlineData("\"DAY\", \"TALENT\"", "2", "TALENT")]
 	public void CharacterVariable_IsRejected(string argText, string slot, string name)
-		=> AssertRejectedWith(argText, trerror.ArraycopyArgIsCharaVar, slot, name);
+		=> AssertRejectedWith(argText, TrError.ArraycopyArgIsCharaVar, slot, name);
 
 	// ── 常量数组:两实参的差异(本票重点) ──────────────────────────────────
 
@@ -81,7 +81,7 @@ public class ArraycopyArgumentTests
 	[InlineData("\"DAY\", \"RAND\"", "RAND")]
 	[InlineData("\"DAY\", \"ITEMPRICE\"", "ITEMPRICE")]
 	public void ConstArrayInSecondArgument_IsRejected(string argText, string name)
-		=> AssertRejectedWith(argText, trerror.ArraycopyArgIsConst, "2", name);
+		=> AssertRejectedWith(argText, TrError.ArraycopyArgIsConst, "2", name);
 
 	/// <summary>
 	/// 第 1 实参是常量数组必须放行:同一个常量一维整型数组放到第 1 实参不报 ArraycopyArgIsConst,
@@ -117,14 +117,14 @@ public class ArraycopyArgumentTests
 	[InlineData("\"DA\", \"TA\"")] // 二维 ← 三维
 	[InlineData("\"TA\", \"DA\"")] // 三维 ← 二维
 	public void DifferentDimensions_AreRejected(string argText)
-		=> AssertRejectedWith(argText, trerror.DifferentArraycopyArgsDim);
+		=> AssertRejectedWith(argText, TrError.DifferentArraycopyArgsDim);
 
 	/// <summary>元素类型不一致(整型 vs 字符串):告警 DifferentArraycopyArgsType,两个方向都钉。</summary>
 	[Theory]
 	[InlineData("\"DAY\", \"SAVESTR\"")] // 一维整型 ← 一维字符串
 	[InlineData("\"SAVESTR\", \"DAY\"")] // 一维字符串 ← 一维整型
 	public void DifferentElementTypes_AreRejected(string argText)
-		=> AssertRejectedWith(argText, trerror.DifferentArraycopyArgsType);
+		=> AssertRejectedWith(argText, TrError.DifferentArraycopyArgsType);
 
 	/// <summary>同形状的正控制:一维/二维/三维与字符串一维都必须继续放行(收紧不得误伤)。</summary>
 	[Theory]
@@ -230,7 +230,7 @@ public class ArraycopyArgumentTests
 	[InlineData("DAY, \"MONEY\"", "1")]
 	[InlineData("\"DAY\", MONEY", "2")]
 	public void BareVariableName_IsRejectedByOperandType(string argText, string slot)
-		=> AssertRejectedWith(argText, trerror.IncorrectArg, slot);
+		=> AssertRejectedWith(argText, TrError.IncorrectArg, slot);
 
 	// ── 夹具 ────────────────────────────────────────────────────────────────
 

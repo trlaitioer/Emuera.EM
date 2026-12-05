@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Parser;
 
@@ -44,7 +44,7 @@ public class LogicalLineParserTests
 		foreach (string text in new[] { "VARI X", "VARI ARR, 3", "VARS X", "VARS ARR, 2" })
 		{
 			var line = Assert.IsType<InvalidLine>(LogicalLineParser.ParseLine(new CharStream(text), Pos));
-			Assert.Equal(trerror.LineBeforeFunc.Text, line.ErrMes);
+			Assert.Equal(TrError.LineBeforeFunc.Text, line.ErrMes);
 		}
 	}
 

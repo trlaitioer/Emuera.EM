@@ -7,7 +7,7 @@ using System.Drawing;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 
 namespace MinorShift.Emuera.Runtime.Config;
 
@@ -206,37 +206,37 @@ internal static class Config
 
 		if (FontSize < 8)
 		{
-			Dialog.Show(trmb.ConfigError.Text, trmb.TooSmallFontSize.Text);
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.TooSmallFontSize.Text);
 			FontSize = 8;
 		}
 
 		if (LineHeight < FontSize)
 		{
-			Dialog.Show(trmb.ConfigError.Text, trmb.LineHeightLessThanFontSize.Text);
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.LineHeightLessThanFontSize.Text);
 			LineHeight = FontSize;
 		}
 
 		if (SaveDataNos < 20)
 		{
-			Dialog.Show(trmb.ConfigError.Text, trmb.TooSmallDisplaySaveData.Text);
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.TooSmallDisplaySaveData.Text);
 			SaveDataNos = 20;
 		}
 
 		if (SaveDataNos > 80)
 		{
-			Dialog.Show(trmb.ConfigError.Text, trmb.TooLargeDisplaySaveData.Text);
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.TooLargeDisplaySaveData.Text);
 			SaveDataNos = 80;
 		}
 
 		if (MaxLog < 500)
 		{
-			Dialog.Show(trmb.ConfigError.Text, trmb.TooSmallLogSize.Text);
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.TooSmallLogSize.Text);
 			MaxLog = 500;
 		}
 
 		if (TextDrawingMode == TextDrawingMode.WINAPI)
 		{
-			MessageBox.Show(trmb.DoNotSupportWINAPI.Text);
+			MessageBox.Show(TrMessageBox.DoNotSupportWINAPI.Text);
 			TextDrawingMode = TextDrawingMode.TEXTRENDERER;
 		}
 
@@ -387,7 +387,7 @@ internal static class Config
 		}
 		catch
 		{
-			Dialog.Show(trmb.FolderCreationFailure.Text, trmb.FailedCreateSavFolder.Text);
+			Dialog.Show(TrMessageBox.FolderCreationFailure.Text, TrMessageBox.FailedCreateSavFolder.Text);
 			return;
 		}
 
@@ -404,7 +404,7 @@ internal static class Config
 			return;
 		}
 
-		bool result = Dialog.ShowPrompt(trmb.SavFolderCreated.Text, trmb.DataTransfer.Text);
+		bool result = Dialog.ShowPrompt(TrMessageBox.SavFolderCreated.Text, TrMessageBox.DataTransfer.Text);
 		if (!result)
 		{
 			return;
@@ -413,7 +413,7 @@ internal static class Config
 		//ダイアログが開いている間にフォルダを消してしまうような邪悪なユーザーがいるかもしれない
 		if (!Directory.Exists(SavDir.FullName))
 		{
-			Dialog.Show(trmb.DataTransferFailure.Text, trmb.MissingSavFolder.Text);
+			Dialog.Show(TrMessageBox.DataTransferFailure.Text, TrMessageBox.MissingSavFolder.Text);
 			return;
 		}
 
@@ -438,7 +438,7 @@ internal static class Config
 		}
 		catch
 		{
-			Dialog.Show(trmb.DataTransferFailure.Text, trmb.FailedMoveSavFiles.Text);
+			Dialog.Show(TrMessageBox.DataTransferFailure.Text, TrMessageBox.FailedMoveSavFiles.Text);
 		}
 	}
 

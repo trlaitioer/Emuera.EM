@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -471,7 +471,7 @@ internal sealed class GetMethMethod : FunctionMethod
 		{
 			if (!slots.Has(1))
 			{
-				throw new CodeEE(string.Format(trerror.NotDefinedUserFunc.Text, name));
+				throw new CodeEE(string.Format(TrError.NotDefinedUserFunc.Text, name));
 			}
 			else
 			{
@@ -480,7 +480,7 @@ internal sealed class GetMethMethod : FunctionMethod
 		}
 		else if (!term.IsInteger)
 		{
-			throw new CodeEE(string.Format(trerror.IsNotInt.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotInt.Text, name));
 		}
 		else
 		{
@@ -522,7 +522,7 @@ internal sealed class GetMethsMethod : FunctionMethod
 		{
 			if (!slots.Has(1))
 			{
-				throw new CodeEE(string.Format(trerror.NotDefinedUserFunc.Text, name));
+				throw new CodeEE(string.Format(TrError.NotDefinedUserFunc.Text, name));
 			}
 			else
 			{
@@ -531,7 +531,7 @@ internal sealed class GetMethsMethod : FunctionMethod
 		}
 		else if (!term.IsString)
 		{
-			throw new CodeEE(string.Format(trerror.IsNotStr.Text, name));
+			throw new CodeEE(string.Format(TrError.IsNotStr.Text, name));
 		}
 		else
 		{

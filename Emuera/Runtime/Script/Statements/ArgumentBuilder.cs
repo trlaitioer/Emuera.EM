@@ -10,7 +10,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 
 namespace MinorShift.Emuera.GameProc.Function;
@@ -31,7 +31,7 @@ internal abstract class ArgumentBuilder
 
 	protected static void warn(string mes, InstructionLine line, int level, bool isBackComp)
 	{
-		mes = line.Function.Name + trerror.Instruction.Text + mes;
+		mes = line.Function.Name + TrError.Instruction.Text + mes;
 		bool isError = level >= 2;
 		if (isError)
 		{
@@ -61,7 +61,7 @@ internal abstract class ArgumentBuilder
 	{
 		if (arguments == null)
 		{
-			warn(trerror.MissingArg.Text, line, 2, false);
+			warn(TrError.MissingArg.Text, line, 2, false);
 			return false;
 		}
 
@@ -70,14 +70,14 @@ internal abstract class ArgumentBuilder
 			(arguments.Count < argumentTypeArray.Length && minArg < 0)
 		)
 		{
-			warn(trerror.NotEnoughArguments.Text, line, 2, false);
+			warn(TrError.NotEnoughArguments.Text, line, 2, false);
 			return false;
 		}
 
 		int length = arguments.Count;
 		if (arguments.Count > argumentTypeArray.Length && !argAny)
 		{
-			warn(trerror.TooManyArg.Text, line, 1, false);
+			warn(TrError.TooManyArg.Text, line, 1, false);
 			length = argumentTypeArray.Length;
 		}
 
@@ -104,13 +104,13 @@ internal abstract class ArgumentBuilder
 					continue;
 				}
 
-				warn(string.Format(trerror.CanNotRecognizeArg.Text, (i + 1).ToString()), line, 2, false);
+				warn(string.Format(TrError.CanNotRecognizeArg.Text, (i + 1).ToString()), line, 2, false);
 				return false;
 			}
 
 			if (allowType != typeof(void) && allowType != arguments.Required(i).GetOperandType())
 			{
-				warn(string.Format(trerror.IncorrectArg.Text, (i + 1).ToString()), line, 2, false);
+				warn(string.Format(TrError.IncorrectArg.Text, (i + 1).ToString()), line, 2, false);
 				return false;
 			}
 		}
@@ -149,12 +149,12 @@ internal abstract class ArgumentBuilder
 	{
 		if (!(terms[i - 1] is VariableTerm varTerm))
 		{
-			warn(string.Format(trerror.ArgIsNotVariable.Text, i), line, 2, false);
+			warn(string.Format(TrError.ArgIsNotVariable.Text, i), line, 2, false);
 			return null;
 		}
 		else if (varTerm.Identifier.IsConst)
 		{
-			warn(string.Format(trerror.ArgIsConst.Text, i), line, 2, false);
+			warn(string.Format(TrError.ArgIsConst.Text, i), line, 2, false);
 			return null;
 		}
 
@@ -225,7 +225,7 @@ internal static partial class ArgumentParser
 			}
 			else
 			{
-				throw new ExeEE(trerror.AbnormalSpecification.Text);
+				throw new ExeEE(TrError.AbnormalSpecification.Text);
 			}
 		}
 
@@ -333,7 +333,7 @@ internal static partial class ArgumentParser
 				name = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 				if (name == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 					return null;
 				}
 
@@ -346,7 +346,7 @@ internal static partial class ArgumentParser
 			}
 			else
 			{
-				warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -355,7 +355,7 @@ internal static partial class ArgumentParser
 			{
 				if (param.Count == 3)
 				{
-					warn(trerror.TooManyArg.Text, line, 2, false);
+					warn(TrError.TooManyArg.Text, line, 2, false);
 					return null;
 				}
 
@@ -371,7 +371,7 @@ internal static partial class ArgumentParser
 				{
 					if (argCount > 3 || param.Count > 0)
 					{
-						warn(string.Format(trerror.CanNotOmitArg.Text, argCount), line, 2, false);
+						warn(string.Format(TrError.CanNotOmitArg.Text, argCount), line, 2, false);
 						return null;
 					}
 				}
@@ -379,7 +379,7 @@ internal static partial class ArgumentParser
 				{
 					if (param.Count > 0 || argCount > 3)
 					{
-						warn(string.Format(trerror.IncorrectArg.Text, argCount), line, 2, false);
+						warn(string.Format(TrError.IncorrectArg.Text, argCount), line, 2, false);
 						return null;
 					}
 
@@ -428,7 +428,7 @@ internal static partial class ArgumentParser
 				AExpression? arg = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma | TermEndWith.KeyWordPx);
 				if (arg == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, param.Count + 1), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, param.Count + 1), line, 2, false);
 					return null;
 				}
 
@@ -447,13 +447,13 @@ internal static partial class ArgumentParser
 
 				if (param.Count > maxArg)
 				{
-					warn(trerror.TooManyArg.Text, line, 1, false);
+					warn(TrError.TooManyArg.Text, line, 1, false);
 				}
 			}
 
 			if (param.Count != 1 && param.Count != 4)
 			{
-				warn(trerror.DifferentArgsCount.Text, line, 2, false);
+				warn(TrError.DifferentArgsCount.Text, line, 2, false);
 				return null;
 			}
 
@@ -486,13 +486,13 @@ internal static partial class ArgumentParser
 			List<AExpression?> args = ExpressionParser.ReduceArguments(wc, ArgsEndWith.EoL, false);
 			if (args.Count < 1)
 			{
-				warn(trerror.NotEnoughArguments.Text, line, 2, false);
+				warn(TrError.NotEnoughArguments.Text, line, 2, false);
 				return null;
 			}
 
 			if (args.Count > 2)
 			{
-				warn(trerror.TooManyArg.Text, line, 2, false);
+				warn(TrError.TooManyArg.Text, line, 2, false);
 				return null;
 			}
 
@@ -501,7 +501,7 @@ internal static partial class ArgumentParser
 			{
 				if (i == 0 && args[i] == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 
@@ -513,13 +513,13 @@ internal static partial class ArgumentParser
 
 				if (i == 0 && !args.Required(i).IsString)
 				{
-					warn(string.Format(trerror.IncorrectArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.IncorrectArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 
 				if (i == 1 && !args.Required(i).IsInteger)
 				{
-					warn(string.Format(trerror.IncorrectArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.IncorrectArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 
@@ -567,7 +567,7 @@ internal static partial class ArgumentParser
 				dt = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 				if (dt == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 					return null;
 				}
 
@@ -580,7 +580,7 @@ internal static partial class ArgumentParser
 			}
 			else
 			{
-				warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -589,7 +589,7 @@ internal static partial class ArgumentParser
 				colum = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 				if (colum == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 					return null;
 				}
 
@@ -602,7 +602,7 @@ internal static partial class ArgumentParser
 			}
 			else
 			{
-				warn(string.Format(trerror.CanNotOmitArg.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.CanNotOmitArg.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -619,7 +619,7 @@ internal static partial class ArgumentParser
 				wc.ShiftNext(); // ,
 				if (wc.EOL)
 				{
-					warn(string.Format(trerror.NotEnoughArguments.Text), line, 2, false);
+					warn(string.Format(TrError.NotEnoughArguments.Text), line, 2, false);
 					return null;
 				}
 
@@ -632,13 +632,13 @@ internal static partial class ArgumentParser
 						wc.ShiftNext();
 						break;
 					default:
-						warn(string.Format(trerror.CanNotInterpreted.Text), line, 2, false);
+						warn(string.Format(TrError.CanNotInterpreted.Text), line, 2, false);
 						return null;
 				}
 
 				if (v == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, argCount), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, argCount), line, 2, false);
 					return null;
 				}
 
@@ -649,7 +649,7 @@ internal static partial class ArgumentParser
 				//}
 				if (type != null && type != v.GetOperandType())
 				{
-					warn(string.Format(trerror.IncorrectArg.Text, argCount), line, 2, false);
+					warn(string.Format(TrError.IncorrectArg.Text, argCount), line, 2, false);
 					continue;
 				}
 
@@ -664,7 +664,7 @@ internal static partial class ArgumentParser
 
 			if (opts.Count == 0)
 			{
-				warn(string.Format(trerror.NotEnoughArguments.Text), line, 2, false);
+				warn(string.Format(TrError.NotEnoughArguments.Text), line, 2, false);
 				return null;
 			}
 
@@ -685,7 +685,7 @@ internal static partial class ArgumentParser
 			{
 				if (args[i] == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 				else
@@ -707,7 +707,7 @@ internal static partial class ArgumentParser
 			st.ShiftNext();
 			if (st.EOS)
 			{
-				warn(trerror.NotEnoughArguments.Text, line, 2, false);
+				warn(TrError.NotEnoughArguments.Text, line, 2, false);
 				return null;
 			}
 
@@ -719,35 +719,35 @@ internal static partial class ArgumentParser
 				LexicalAnalyzer.SkipWhiteSpace(st);
 				if (!st.EOS)
 				{
-					warn(trerror.TooManyArg.Text, line, 1, false);
+					warn(TrError.TooManyArg.Text, line, 1, false);
 				}
 			}
 			catch
 			{
-				warn(string.Format(trerror.ArgIsNotRealNumber.Text, "2"), line, 1, false);
+				warn(string.Format(TrError.ArgIsNotRealNumber.Text, "2"), line, 1, false);
 				d = 0.0;
 			}
 
 			AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 			if (term == null)
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 
 			if (!(term.Restructure(exm) is VariableTerm varTerm))
 			{
-				warn(string.Format(trerror.ArgIsNotVariable.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNotVariable.Text, "1"), line, 2, false);
 				return null;
 			}
 			else if (varTerm.IsString)
 			{
-				warn(string.Format(trerror.ArgIsStrVar.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsStrVar.Text, "1"), line, 2, false);
 				return null;
 			}
 			else if (varTerm.Identifier.IsConst)
 			{
-				warn(string.Format(trerror.ArgIsConst.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsConst.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -768,7 +768,7 @@ internal static partial class ArgumentParser
 				// No RETURNFORM case here: its registration uses FORM_STR (the FORM_STR_ANY line in
 				// RETURNFORM_Instruction is commented out), so the branch that answered a bare RETURNFORM with
 				// "0" was unreachable (nullable-migration-32 §5).
-				warn(trerror.MissingArg.Text, line, 2, false);
+				warn(TrError.MissingArg.Text, line, 2, false);
 				return null;
 			}
 
@@ -787,7 +787,7 @@ internal static partial class ArgumentParser
 				LexicalAnalyzer.SkipHalfSpace(st);
 				if (st.EOS)
 				{
-					warn(trerror.MissingArgAfterComma.Text, line, 1, false);
+					warn(TrError.MissingArgAfterComma.Text, line, 1, false);
 					break;
 				}
 			}
@@ -804,7 +804,7 @@ internal static partial class ArgumentParser
 			LexicalAnalyzer.SkipWhiteSpace(st);
 			if (!st.EOS)
 			{
-				warn(trerror.ArgIsNotRequired.Text, line, 1, false);
+				warn(TrError.ArgIsNotRequired.Text, line, 1, false);
 			}
 
 			return new VoidArgument();
@@ -828,7 +828,7 @@ internal static partial class ArgumentParser
 			{
 				if (!nullable)
 				{
-					warn(trerror.MissingArg.Text, line, 2, false);
+					warn(TrError.MissingArg.Text, line, 2, false);
 					return null;
 				}
 
@@ -849,10 +849,10 @@ internal static partial class ArgumentParser
 				{
 					if (rowStr.Equals("transparent", StringComparison.OrdinalIgnoreCase))
 					{
-						throw new CodeEE(trerror.TransparentUnsupported.Text);
+						throw new CodeEE(TrError.TransparentUnsupported.Text);
 					}
 
-					throw new CodeEE(string.Format(trerror.InvalidColorName.Text, rowStr));
+					throw new CodeEE(string.Format(TrError.InvalidColorName.Text, rowStr));
 				}
 			}
 
@@ -878,7 +878,7 @@ internal static partial class ArgumentParser
 			{
 				if (!nullable)
 				{
-					warn(trerror.MissingArg.Text, line, 2, false);
+					warn(TrError.MissingArg.Text, line, 2, false);
 					return null;
 				}
 
@@ -910,7 +910,7 @@ internal static partial class ArgumentParser
 			IdentifierWord? iw = LexicalAnalyzer.ReadSingleIdentifierWord(st);
 			if (iw == null)
 			{
-				warn(string.Format(trerror.CanNotRecognizeArg.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.CanNotRecognizeArg.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -918,19 +918,19 @@ internal static partial class ArgumentParser
 			VariableToken? id = GlobalStatic.IdentifierDictionary.GetVariableToken(idStr, null, true);
 			if (id == null)
 			{
-				warn(string.Format(trerror.ArgIsNotVariable.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNotVariable.Text, "1"), line, 2, false);
 				return null;
 			}
 			else if (id is { IsArray1D: false, IsArray2D: false, IsArray3D: false } || id.Code == VariableCode.RAND)
 			{
-				warn(string.Format(trerror.ArgIsNotArrayVar.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNotArrayVar.Text, "1"), line, 2, false);
 				return null;
 			}
 
 			LexicalAnalyzer.SkipWhiteSpace(st);
 			if (!st.EOS)
 			{
-				warn(trerror.ExtraCharacterAfterArg.Text, line, 1, false);
+				warn(TrError.ExtraCharacterAfterArg.Text, line, 1, false);
 			}
 
 			return new SpVarsizeArgument(id);
@@ -960,7 +960,7 @@ internal static partial class ArgumentParser
 				wc.ShiftNext();
 				if (!wc.EOL)
 				{
-					warn(trerror.TooManyArg.Text, line, 1, false);
+					warn(TrError.TooManyArg.Text, line, 1, false);
 				}
 			}
 			else
@@ -968,19 +968,19 @@ internal static partial class ArgumentParser
 				AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 				if (term == null)
 				{
-					warn(trerror.WrongFormat.Text, line, 2, false);
+					warn(TrError.WrongFormat.Text, line, 2, false);
 					return null;
 				}
 
 				varTerm = term.Restructure(exm) as VariableTerm;
 				if (varTerm == null)
 				{
-					warn(string.Format(trerror.ArgIsNotVariable.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.ArgIsNotVariable.Text, "1"), line, 2, false);
 					return null;
 				}
 				else if (!varTerm.Identifier.IsCharacterData)
 				{
-					warn(string.Format(trerror.ArgIsNotCharaVar.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.ArgIsNotCharaVar.Text, "1"), line, 2, false);
 					return null;
 				}
 
@@ -998,12 +998,12 @@ internal static partial class ArgumentParser
 						wc.ShiftNext();
 						if (!wc.EOL)
 						{
-							warn(trerror.TooManyArg.Text, line, 1, false);
+							warn(TrError.TooManyArg.Text, line, 1, false);
 						}
 					}
 					else
 					{
-						warn(trerror.WrongFormat.Text, line, 2, false);
+						warn(TrError.WrongFormat.Text, line, 2, false);
 						return null;
 					}
 				}
@@ -1024,31 +1024,31 @@ internal static partial class ArgumentParser
 
 			if (wc.EOL)
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 
 			AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 			if (term == null)
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 
 			if (term.Restructure(exm) is not VariableTerm varTerm)
 			{
-				warn(string.Format(trerror.ArgIsNotVariable.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNotVariable.Text, "1"), line, 2, false);
 				return null;
 			}
 			else if (varTerm.Identifier.IsConst)
 			{
-				warn(string.Format(trerror.ArgIsConst.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsConst.Text, "1"), line, 2, false);
 				return null;
 			}
 
 			if (!varTerm.Identifier.IsArray1D)
 			{
-				warn(string.Format(trerror.ArgIsNot1DVar.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNot1DVar.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -1066,7 +1066,7 @@ internal static partial class ArgumentParser
 			}
 			else if (id != null)
 			{
-				warn(string.Format(trerror.IsNotForwardBack.Text, "2"), line, 2, false);
+				warn(string.Format(TrError.IsNotForwardBack.Text, "2"), line, 2, false);
 				return null;
 			}
 
@@ -1078,13 +1078,13 @@ internal static partial class ArgumentParser
 					term3 = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 					if (term3 == null)
 					{
-						warn(string.Format(trerror.CanNotRecognizeArg.Text, "3"), line, 2, false);
+						warn(string.Format(TrError.CanNotRecognizeArg.Text, "3"), line, 2, false);
 						return null;
 					}
 
 					if (!term3.IsInteger)
 					{
-						warn(string.Format(trerror.ArgIsNotNumber.Text, "3"), line, 2, false);
+						warn(string.Format(TrError.ArgIsNotNumber.Text, "3"), line, 2, false);
 						return null;
 					}
 
@@ -1094,20 +1094,20 @@ internal static partial class ArgumentParser
 						term4 = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.Comma);
 						if (term4 == null)
 						{
-							warn(string.Format(trerror.CanNotRecognizeArg.Text, "4"), line, 2, false);
+							warn(string.Format(TrError.CanNotRecognizeArg.Text, "4"), line, 2, false);
 							return null;
 						}
 
 						if (!term4.IsInteger)
 						{
-							warn(string.Format(trerror.ArgIsNotNumber.Text, "4"), line, 2, false);
+							warn(string.Format(TrError.ArgIsNotNumber.Text, "4"), line, 2, false);
 							return null;
 						}
 
 						wc.ShiftNext();
 						if (!wc.EOL)
 						{
-							warn(trerror.TooManyArg.Text, line, 1, false);
+							warn(TrError.TooManyArg.Text, line, 1, false);
 						}
 					}
 				}
@@ -1178,7 +1178,7 @@ internal static partial class ArgumentParser
 
 				if (!wc.EOL)
 				{
-					warn(trerror.WrongFormat.Text, line, 2, false);
+					warn(TrError.WrongFormat.Text, line, 2, false);
 					return null;
 				}
 			}
@@ -1224,7 +1224,7 @@ internal static partial class ArgumentParser
 				ret.ConstStr = funcname.GetStrValue();
 				if (string.IsNullOrEmpty(ret.ConstStr))
 				{
-					warn(trerror.NotSpecifiedFuncName.Text, line, 2, false);
+					warn(TrError.NotSpecifiedFuncName.Text, line, 2, false);
 					return null;
 				}
 			}
@@ -1274,7 +1274,7 @@ internal static partial class ArgumentParser
 
 				if (!wc.EOL)
 				{
-					warn(trerror.WrongFormat.Text, line, 2, false);
+					warn(TrError.WrongFormat.Text, line, 2, false);
 					return null;
 				}
 			}
@@ -1302,7 +1302,7 @@ internal static partial class ArgumentParser
 				if (term == null)
 				{
 					// A plugin method receives positional values only, so an omitted argument has none to pass.
-					warn(string.Format(trerror.CanNotOmitArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 
@@ -1316,7 +1316,7 @@ internal static partial class ArgumentParser
 				ret.ConstStr = funcname.GetStrValue();
 				if (ret.ConstStr == "")
 				{
-					warn(trerror.NotSpecifiedFuncName.Text, line, 2, false);
+					warn(TrError.NotSpecifiedFuncName.Text, line, 2, false);
 					return null;
 				}
 			}
@@ -1333,7 +1333,7 @@ internal static partial class ArgumentParser
 			CaseExpression[] args = ExpressionParser.ReduceCaseExpressions(wc);
 			if (!wc.EOL || args.Length == 0)
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 
@@ -1355,24 +1355,24 @@ internal static partial class ArgumentParser
 			SpSetArgument ret;
 			if (destTerms.Count == 0 || destTerms[0] == null)
 			{
-				assignwarn(trerror.CanNotReadLeft.Text, line, 2, false);
+				assignwarn(TrError.CanNotReadLeft.Text, line, 2, false);
 				return null;
 			}
 
 			if (destTerms.Count != 1)
 			{
-				assignwarn(trerror.LeftHasExtraComma.Text, line, 2, false);
+				assignwarn(TrError.LeftHasExtraComma.Text, line, 2, false);
 				return null;
 			}
 
 			if (!(destTerms[0] is VariableTerm varTerm))
 			{
-				assignwarn(trerror.LeftIsNotVar.Text, line, 2, false);
+				assignwarn(TrError.LeftIsNotVar.Text, line, 2, false);
 				return null;
 			}
 			else if (varTerm.Identifier.IsConst)
 			{
-				assignwarn(trerror.LeftIsConst.Text, line, 2, false);
+				assignwarn(TrError.LeftIsConst.Text, line, 2, false);
 				return null;
 			}
 
@@ -1389,7 +1389,7 @@ internal static partial class ArgumentParser
 			{
 				if (op == OperatorCode.AssignmentStr)
 				{
-					assignwarn(string.Format(trerror.InvalidOpWithInt.Text, OperatorManager.ToOperatorString(op)), line, 2, false);
+					assignwarn(string.Format(TrError.InvalidOpWithInt.Text, OperatorManager.ToOperatorString(op)), line, 2, false);
 					return null;
 				}
 
@@ -1400,12 +1400,12 @@ internal static partial class ArgumentParser
 					{
 						if (op == OperatorCode.Increment)
 						{
-							assignwarn(trerror.InvalidOpWithIncrement.Text, line, 2, false);
+							assignwarn(TrError.InvalidOpWithIncrement.Text, line, 2, false);
 							return null;
 						}
 						else
 						{
-							assignwarn(trerror.InvalidOpWithDecrement.Text, line, 2, false);
+							assignwarn(TrError.InvalidOpWithDecrement.Text, line, 2, false);
 							return null;
 						}
 					}
@@ -1419,7 +1419,7 @@ internal static partial class ArgumentParser
 
 				if (srcTerms.Count == 0 || srcTerms[0] == null)
 				{
-					assignwarn(trerror.CanNotReadRight.Text, line, 2, false);
+					assignwarn(TrError.CanNotReadRight.Text, line, 2, false);
 					return null;
 				}
 
@@ -1427,7 +1427,7 @@ internal static partial class ArgumentParser
 				{
 					if (op != OperatorCode.Assignment)
 					{
-						assignwarn(trerror.CanNotContainMultipleValue.Text, line, 2, false);
+						assignwarn(TrError.CanNotContainMultipleValue.Text, line, 2, false);
 						return null;
 					}
 
@@ -1437,13 +1437,13 @@ internal static partial class ArgumentParser
 					{
 						if (srcTerms[i] == null)
 						{
-							assignwarn(trerror.CanNotOmitRight.Text, line, 2, false);
+							assignwarn(TrError.CanNotOmitRight.Text, line, 2, false);
 							return null;
 						}
 
 						if (!srcTerms.Required(i).IsInteger)
 						{
-							assignwarn(trerror.CanNotAssignStrToInt.Text, line, 2, false);
+							assignwarn(TrError.CanNotAssignStrToInt.Text, line, 2, false);
 							return null;
 						}
 
@@ -1464,7 +1464,7 @@ internal static partial class ArgumentParser
 
 				if (!srcTerms.Required(0).IsInteger)
 				{
-					assignwarn(trerror.CanNotAssignStrToInt.Text, line, 2, false);
+					assignwarn(TrError.CanNotAssignStrToInt.Text, line, 2, false);
 					return null;
 				}
 
@@ -1505,7 +1505,7 @@ internal static partial class ArgumentParser
 				{
 					if (Config.SystemIgnoreStringSet)
 					{
-						assignwarn(trerror.StrAssignIsPrihibited.Text, line, 2, false);
+						assignwarn(TrError.StrAssignIsPrihibited.Text, line, 2, false);
 						return null;
 					}
 
@@ -1532,7 +1532,7 @@ internal static partial class ArgumentParser
 
 					if (srcTerms.Count == 0 || srcTerms[0] == null)
 					{
-						assignwarn(trerror.CanNotReadRight.Text, line, 2, false);
+						assignwarn(TrError.CanNotReadRight.Text, line, 2, false);
 						return null;
 					}
 
@@ -1542,7 +1542,7 @@ internal static partial class ArgumentParser
 						{
 							if (srcTerms.Required(0).IsInteger)
 							{
-								assignwarn(trerror.CanNotAssignIntToStr.Text, line, 2, false);
+								assignwarn(TrError.CanNotAssignIntToStr.Text, line, 2, false);
 								return null;
 							}
 
@@ -1564,13 +1564,13 @@ internal static partial class ArgumentParser
 						{
 							if (srcTerms[i] == null)
 							{
-								assignwarn(trerror.CanNotOmitRight.Text, line, 2, false);
+								assignwarn(TrError.CanNotOmitRight.Text, line, 2, false);
 								return null;
 							}
 
 							if (srcTerms.Required(i).IsInteger)
 							{
-								assignwarn(trerror.CanNotAssignIntToStr.Text, line, 2, false);
+								assignwarn(TrError.CanNotAssignIntToStr.Text, line, 2, false);
 								return null;
 							}
 
@@ -1591,7 +1591,7 @@ internal static partial class ArgumentParser
 
 					if (srcTerms.Count != 1)
 					{
-						assignwarn(trerror.RightHasExtraComma.Text, line, 2, false);
+						assignwarn(TrError.RightHasExtraComma.Text, line, 2, false);
 						return null;
 					}
 
@@ -1600,7 +1600,7 @@ internal static partial class ArgumentParser
 					return new SpSetArgument(varTerm, src);
 				}
 
-				assignwarn(trerror.InvalidAssignmentOp.Text, line, 2, false);
+				assignwarn(TrError.InvalidAssignmentOp.Text, line, 2, false);
 				return null;
 			}
 		}
@@ -1694,14 +1694,14 @@ internal static partial class ArgumentParser
 			List<AExpression?> terms = ExpressionParser.ReduceArguments(wc, ArgsEndWith.EoL, false);
 			if (!st.EOS || terms.Count > 1)
 			{
-				warn(trerror.TooManyArg.Text, line, 1, false);
+				warn(TrError.TooManyArg.Text, line, 1, false);
 			}
 
 			if (terms.Count > 0)
 			{
 				if (terms[0] == null || !terms.Required(0).IsInteger)
 				{
-					warn(trerror.IgnoreArgBecauseNotInt.Text, line, 1, false);
+					warn(TrError.IgnoreArgBecauseNotInt.Text, line, 1, false);
 					ret = new SpInputsArgument(term, null, null);
 				}
 				else if (terms.Count == 1)
@@ -1750,11 +1750,11 @@ internal static partial class ArgumentParser
 				{
 					if (line.Function.IsExtended())
 					{
-						warn(trerror.OmittedArg1.Text, line, 1, false);
+						warn(TrError.OmittedArg1.Text, line, 1, false);
 					}
 					else
 					{
-						warn(trerror.OmittedArg2.Text, line, 1, false);
+						warn(TrError.OmittedArg2.Text, line, 1, false);
 					}
 				}
 			}
@@ -1767,12 +1767,12 @@ internal static partial class ArgumentParser
 			{
 				if (GlobalStatic.IdentifierDictionary.getVarTokenIsForbid("COUNT"))
 				{
-					throw new CodeEE(trerror.CanNotUseRepeat.Text);
+					throw new CodeEE(TrError.CanNotUseRepeat.Text);
 				}
 
 				if (term is SingleTerm && term.GetIntValue() <= 0L)
 				{
-					warn(trerror.RepeatCountLessthan0.Text, line, 0, true);
+					warn(TrError.RepeatCountLessthan0.Text, line, 0, true);
 				}
 
 				VariableToken count = GlobalStatic.VariableData.GetSystemVariableToken("COUNT");
@@ -1791,14 +1791,14 @@ internal static partial class ArgumentParser
 				{
 					if (i <= 0L)
 					{
-						warn(trerror.ArgLessThan0.Text, line, 1, false);
+						warn(TrError.ArgLessThan0.Text, line, 1, false);
 					}
 				}
 				else if (line.FunctionCode == FunctionCode.FONTSTYLE)
 				{
 					if (i < 0L)
 					{
-						warn(trerror.ArgIsNegativeValue.Text, line, 1, false);
+						warn(TrError.ArgIsNegativeValue.Text, line, 1, false);
 					}
 				}
 			}
@@ -1837,7 +1837,7 @@ internal static partial class ArgumentParser
 					return ret;
 				}
 
-				warn(trerror.MissingArg.Text, line, 2, false);
+				warn(TrError.MissingArg.Text, line, 2, false);
 				return null;
 			}
 			else if (terms.Count == 1)
@@ -1853,17 +1853,17 @@ internal static partial class ArgumentParser
 					//定数式は定数化してしまうので現行システムでは見つけられない
 					if (terms[0] is VariableTerm)
 					{
-						warn(trerror.ReturnArgIsVar.Text, line, 0, true);
+						warn(TrError.ReturnArgIsVar.Text, line, 0, true);
 					}
 					else
 					{
-						warn(trerror.ReturnArgIsFormula.Text, line, 0, true);
+						warn(TrError.ReturnArgIsFormula.Text, line, 0, true);
 					}
 				}
 			}
 			else
 			{
-				warn(string.Format(trerror.ArgIsFormula.Text, line.Function.Name), line, 0, true);
+				warn(string.Format(TrError.ArgIsFormula.Text, line.Function.Name), line, 0, true);
 			}
 
 			return ret;
@@ -2150,7 +2150,7 @@ internal static partial class ArgumentParser
 
 			if (varTerm.Identifier.IsCharacterData)
 			{
-				warn(string.Format(trerror.CharaVarCanNotSpecifiedArg.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.CharaVarCanNotSpecifiedArg.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -2173,7 +2173,7 @@ internal static partial class ArgumentParser
 
 			if (!start.IsInteger)
 			{
-				warn(string.Format(trerror.DifferentArgType.Text, "2"), line, 2, false);
+				warn(string.Format(TrError.DifferentArgType.Text, "2"), line, 2, false);
 				return null;
 			}
 
@@ -2237,7 +2237,7 @@ internal static partial class ArgumentParser
 
 			if (x.GetOperandType() != y.GetOperandType())
 			{
-				warn(trerror.NotMatchTwoArg.Text, line, 2, false);
+				warn(TrError.NotMatchTwoArg.Text, line, 2, false);
 				return null;
 			}
 
@@ -2343,7 +2343,7 @@ internal static partial class ArgumentParser
 					long bit = term.Int;
 					if (bit is < 0 or > 63)
 					{
-						warn(string.Format(trerror.ArgIsOoRBit.Text, i + 2, bit.ToString()), line, 2, false);
+						warn(string.Format(TrError.ArgIsOoRBit.Text, i + 2, bit.ToString()), line, 2, false);
 						return null;
 					}
 				}
@@ -2377,7 +2377,7 @@ internal static partial class ArgumentParser
 
 			if (varTerm.Identifier.IsConst)
 			{
-				warn(string.Format(trerror.SpecifiedConst.Text, varTerm.Identifier.Name), line, 2, false);
+				warn(string.Format(TrError.SpecifiedConst.Text, varTerm.Identifier.Name), line, 2, false);
 				return null;
 			}
 
@@ -2402,7 +2402,7 @@ internal static partial class ArgumentParser
 			{
 				if (terms.Count > 2)
 				{
-					warn(string.Format(trerror.CanNotSetthirdLaterArg.Text, varTerm.Identifier.Name), line, 2, false);
+					warn(string.Format(TrError.CanNotSetthirdLaterArg.Text, varTerm.Identifier.Name), line, 2, false);
 					return null;
 				}
 
@@ -2421,12 +2421,12 @@ internal static partial class ArgumentParser
 
 			if (terms.Count >= 3 && !varTerm.Identifier.IsArray1D)
 			{
-				warn(trerror.IgnoreThirdLaterArg.Text, line, 1, false);
+				warn(TrError.IgnoreThirdLaterArg.Text, line, 1, false);
 			}
 
 			if (term.GetOperandType() != varTerm.GetOperandType())
 			{
-				warn(trerror.NotMatchTwoArg.Text, line, 2, false);
+				warn(TrError.NotMatchTwoArg.Text, line, 2, false);
 				return null;
 			}
 
@@ -2458,14 +2458,14 @@ internal static partial class ArgumentParser
 
 			if (!varTerm.Identifier.IsCharacterData)
 			{
-				warn(trerror.ArgIsNotCharaVar.Text, line, 2, false);
+				warn(TrError.ArgIsNotCharaVar.Text, line, 2, false);
 				return null;
 			}
 
 			//1803beta004 暫定CDFLAGを弾く
 			if (varTerm.Identifier.IsArray2D)
 			{
-				warn(trerror.ArgIs2DVar.Text, line, 2, false);
+				warn(TrError.ArgIs2DVar.Text, line, 2, false);
 				return null;
 			}
 
@@ -2509,19 +2509,19 @@ internal static partial class ArgumentParser
 			{
 				if (!GlobalStatic.ConstantData.isDefined(varTerm.Identifier.Code, term1.Str))
 				{
-					warn(string.Format(trerror.NotDefinedKey.Text, varTerm.Identifier.Name, index.GetStrValue()), line, 2, false);
+					warn(string.Format(TrError.NotDefinedKey.Text, varTerm.Identifier.Name, index.GetStrValue()), line, 2, false);
 					return null;
 				}
 			}
 
 			if (terms.Count > 3 && !varTerm.Identifier.IsArray1D)
 			{
-				warn(trerror.IgnoreFourthLaterArg.Text, line, 1, false);
+				warn(TrError.IgnoreFourthLaterArg.Text, line, 1, false);
 			}
 
 			if (term.GetOperandType() != varTerm.GetOperandType())
 			{
-				warn(trerror.NotMatchTwoArg.Text, line, 2, false);
+				warn(TrError.NotMatchTwoArg.Text, line, 2, false);
 				return null;
 			}
 
@@ -2566,7 +2566,7 @@ internal static partial class ArgumentParser
 
 			if (terms.Count == 2)
 			{
-				warn(trerror.InvalidSetcolorArgCount.Text, line, 2, false);
+				warn(TrError.InvalidSetcolorArgCount.Text, line, 2, false);
 				return null;
 			}
 
@@ -2619,7 +2619,7 @@ internal static partial class ArgumentParser
 
 			if (x.Identifier is { IsArray1D: false, IsArray2D: false, IsArray3D: false })
 			{
-				warn(string.Format(trerror.ArgIsNotArrayVar.Text, "3"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNotArrayVar.Text, "3"), line, 2, false);
 				return null;
 			}
 
@@ -2670,7 +2670,7 @@ internal static partial class ArgumentParser
 
 			if (!destVar.IsArray1D || destVar.IsCharacterData)
 			{
-				warn(string.Format(trerror.ArgIsRequiredNonCharaArrayVar.Text, "2"), line, 2, false);
+				warn(string.Format(TrError.ArgIsRequiredNonCharaArrayVar.Text, "2"), line, 2, false);
 				return null;
 			}
 
@@ -2770,7 +2770,7 @@ internal static partial class ArgumentParser
 
 			if (!x.Identifier.IsArray1D)
 			{
-				warn(string.Format(trerror.ArgIsNot1DVar.Text, "1"), line, 2, false);
+				warn(string.Format(TrError.ArgIsNot1DVar.Text, "1"), line, 2, false);
 				return null;
 			}
 
@@ -2778,7 +2778,7 @@ internal static partial class ArgumentParser
 			{
 				if (terms.Required(0).GetOperandType() != terms.Required(2).GetOperandType())
 				{
-					warn(trerror.NotMatchFirstAndThirdVar.Text, line, 2, false);
+					warn(TrError.NotMatchFirstAndThirdVar.Text, line, 2, false);
 					return null;
 				}
 			}
@@ -2811,7 +2811,7 @@ internal static partial class ArgumentParser
 			{
 				if (terms[i] == null)
 				{
-					warn(string.Format(trerror.CanNotOmitArg.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.CanNotOmitArg.Text, i + 1), line, 2, false);
 					return null;
 				}
 
@@ -2824,37 +2824,37 @@ internal static partial class ArgumentParser
 				VariableToken vToken = vTerm.Identifier;
 				if (vToken.IsCharacterData)
 				{
-					warn(string.Format(trerror.CanNotSaveCharaVar.Text, vToken.Name), line, 2, false);
+					warn(string.Format(TrError.CanNotSaveCharaVar.Text, vToken.Name), line, 2, false);
 					return null;
 				}
 
 				if (vToken.IsPrivate)
 				{
-					warn(string.Format(trerror.CanNotSavePrivVar.Text, vToken.Name), line, 2, false);
+					warn(string.Format(TrError.CanNotSavePrivVar.Text, vToken.Name), line, 2, false);
 					return null;
 				}
 
 				if (vToken.IsLocal)
 				{
-					warn(string.Format(trerror.CanNotSaveLocalVar.Text, vToken.Name), line, 2, false);
+					warn(string.Format(TrError.CanNotSaveLocalVar.Text, vToken.Name), line, 2, false);
 					return null;
 				}
 
 				if (vToken.IsConst)
 				{
-					warn(trerror.CanNotSaveConstVar.Text, line, 2, false);
+					warn(TrError.CanNotSaveConstVar.Text, line, 2, false);
 					return null;
 				}
 
 				if (vToken.IsCalc)
 				{
-					warn(trerror.CanNotSavePseudoVar.Text, line, 2, false);
+					warn(TrError.CanNotSavePseudoVar.Text, line, 2, false);
 					return null;
 				}
 
 				if (vToken.IsReference)
 				{
-					warn(trerror.CanNotSaveRefVar.Text, line, 2, false);
+					warn(TrError.CanNotSaveRefVar.Text, line, 2, false);
 					return null;
 				}
 
@@ -2867,7 +2867,7 @@ internal static partial class ArgumentParser
 				{
 					if (varTokens[i] == varTokens[j])
 					{
-						warn(string.Format(trerror.DuplicateVarSave.Text, varTokens[i].Name), line, 1, false);
+						warn(string.Format(TrError.DuplicateVarSave.Text, varTokens[i].Name), line, 1, false);
 						return null;
 					}
 				}
@@ -2910,13 +2910,13 @@ internal static partial class ArgumentParser
 				long iValue = termList.Required(i).GetIntValue();
 				if (iValue < 0)
 				{
-					warn(trerror.NotPositiveCharaNo.Text, line, 2, false);
+					warn(TrError.NotPositiveCharaNo.Text, line, 2, false);
 					return null;
 				}
 
 				if (iValue > int.MaxValue)
 				{
-					warn(trerror.CharaNoOverInt32.Text, line, 2, false);
+					warn(TrError.CharaNoOverInt32.Text, line, 2, false);
 					return null;
 				}
 
@@ -2929,7 +2929,7 @@ internal static partial class ArgumentParser
 
 					if (iValue == termList.Required(j).GetIntValue())
 					{
-						warn(string.Format(trerror.DuplicateVarSave.Text, iValue.ToString()), line, 1, false);
+						warn(string.Format(TrError.DuplicateVarSave.Text, iValue.ToString()), line, 1, false);
 						return null;
 					}
 				}
@@ -2956,7 +2956,7 @@ internal static partial class ArgumentParser
 			wc.ShiftNext();
 			if (!(wc.Current is IdentifierWord id) || wc.Current.Type != ',')
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 
@@ -2968,7 +2968,7 @@ internal static partial class ArgumentParser
 				name = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 				if (name == null || name.IsInteger || !wc.EOL)
 				{
-					warn(trerror.WrongFormat.Text, line, 2, false);
+					warn(TrError.WrongFormat.Text, line, 2, false);
 					return null;
 				}
 
@@ -2983,7 +2983,7 @@ internal static partial class ArgumentParser
 				wc.ShiftNext();
 				if (!(wc.Current is IdentifierWord id2) || !wc.EOL)
 				{
-					warn(trerror.WrongFormat.Text, line, 2, false);
+					warn(TrError.WrongFormat.Text, line, 2, false);
 					return null;
 				}
 
@@ -2997,7 +2997,7 @@ internal static partial class ArgumentParser
 				VariableToken? token = GlobalStatic.IdentifierDictionary.GetVariableToken(id.Code, null, true);
 				if (token is not { IsReference: true })
 				{
-					warn(string.Format(trerror.ArgIsNotRef.Text, "1"), line, 2, false);
+					warn(string.Format(TrError.ArgIsNotRef.Text, "1"), line, 2, false);
 					return null;
 				}
 
@@ -3020,13 +3020,13 @@ internal static partial class ArgumentParser
 				FunctionLabelLine? label = GlobalStatic.LabelDictionary.GetNonEventLabel(srcCode);
 				if (label == null)
 				{
-					warn(string.Format(trerror.NotDefinedUserFunc.Text, srcCode), line, 2, false);
+					warn(string.Format(TrError.NotDefinedUserFunc.Text, srcCode), line, 2, false);
 					return null;
 				}
 
 				if (!label.IsMethod)
 				{
-					warn(string.Format(trerror.CanNotRefFunc.Text, srcCode), line, 2, false);
+					warn(string.Format(TrError.CanNotRefFunc.Text, srcCode), line, 2, false);
 					return null;
 				}
 
@@ -3043,7 +3043,7 @@ internal static partial class ArgumentParser
 				VariableToken? srcVar = GlobalStatic.IdentifierDictionary.GetVariableToken(srcCode, null, true);
 				if (srcVar == null)
 				{
-					warn(string.Format(trerror.NotDefinedVar.Text, srcCode), line, 2, false);
+					warn(string.Format(TrError.NotDefinedVar.Text, srcCode), line, 2, false);
 					return null;
 				}
 
@@ -3114,7 +3114,7 @@ internal static partial class ArgumentParser
 			{
 				if (terms[i] != null && !terms.Required(i).IsInteger)
 				{
-					warn(string.Format(trerror.DifferentArgType.Text, i + 1), line, 2, false);
+					warn(string.Format(TrError.DifferentArgType.Text, i + 1), line, 2, false);
 					return null;
 				}
 			}
@@ -3126,7 +3126,7 @@ internal static partial class ArgumentParser
 			// mouse flag, so both slots must be given: an omitted default has no value to fill in.
 			if (canSkip != null && (def == null || mouse == null))
 			{
-				warn(string.Format(trerror.CanNotOmitArg.Text, def == null ? 1 : 2), line, 2, false);
+				warn(string.Format(TrError.CanNotOmitArg.Text, def == null ? 1 : 2), line, 2, false);
 				return null;
 			}
 
@@ -3193,25 +3193,25 @@ internal static partial class ArgumentParser
 			VariableToken? var = GlobalStatic.IdentifierDictionary.GetVariableToken(name, null, true);
 			if (var == null)
 			{
-				warn(string.Format(trerror.ArraycopyArgIsNotDefined.Text, number.ToString(), name), line, 2, false);
+				warn(string.Format(TrError.ArraycopyArgIsNotDefined.Text, number.ToString(), name), line, 2, false);
 				return false;
 			}
 
 			if (!var.IsArray1D && !var.IsArray2D && !var.IsArray3D)
 			{
-				warn(string.Format(trerror.ArraycopyArgIsNotArray.Text, number.ToString(), name), line, 2, false);
+				warn(string.Format(TrError.ArraycopyArgIsNotArray.Text, number.ToString(), name), line, 2, false);
 				return false;
 			}
 
 			if (var.IsCharacterData)
 			{
-				warn(string.Format(trerror.ArraycopyArgIsCharaVar.Text, number.ToString(), name), line, 2, false);
+				warn(string.Format(TrError.ArraycopyArgIsCharaVar.Text, number.ToString(), name), line, 2, false);
 				return false;
 			}
 
 			if (rejectConst && var.IsConst)
 			{
-				warn(string.Format(trerror.ArraycopyArgIsConst.Text, number.ToString(), name), line, 2, false);
+				warn(string.Format(TrError.ArraycopyArgIsConst.Text, number.ToString(), name), line, 2, false);
 				return false;
 			}
 
@@ -3228,13 +3228,13 @@ internal static partial class ArgumentParser
 			if ((var1.IsArray1D && !var2.IsArray1D) || (var1.IsArray2D && !var2.IsArray2D) ||
 				(var1.IsArray3D && !var2.IsArray3D))
 			{
-				warn(trerror.DifferentArraycopyArgsDim.Text, line, 2, false);
+				warn(TrError.DifferentArraycopyArgsDim.Text, line, 2, false);
 				return false;
 			}
 
 			if ((var1.IsInteger && var2.IsString) || (var1.IsString && var2.IsInteger))
 			{
-				warn(trerror.DifferentArraycopyArgsType.Text, line, 2, false);
+				warn(TrError.DifferentArraycopyArgsType.Text, line, 2, false);
 				return false;
 			}
 
@@ -3294,7 +3294,7 @@ internal static partial class ArgumentParser
 					LexicalAnalyzer.SkipWhiteSpace(st);
 					if (!st.EOS)
 					{
-						warn(trerror.TooManyArg.Text, line, 1, false);
+						warn(TrError.TooManyArg.Text, line, 1, false);
 					}
 				}
 				catch
@@ -3306,7 +3306,7 @@ internal static partial class ArgumentParser
 			AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 			if (term == null)
 			{
-				warn(trerror.WrongFormat.Text, line, 2, false);
+				warn(TrError.WrongFormat.Text, line, 2, false);
 				return null;
 			}
 

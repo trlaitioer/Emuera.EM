@@ -5,7 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.UI.Game;
 
@@ -88,7 +88,7 @@ internal sealed class PrintStringBuffer
 
 			if (builder.Length + str.Length > 2000)
 			{
-				str = str[..(2000 - builder.Length)] + trerror.BufferOverFlow.Text;
+				str = str[..(2000 - builder.Length)] + TrError.BufferOverFlow.Text;
 			}
 
 			builder.Append(str);

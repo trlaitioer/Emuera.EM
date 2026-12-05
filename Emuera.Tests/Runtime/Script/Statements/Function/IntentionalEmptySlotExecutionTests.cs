@@ -6,7 +6,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Function;
 
@@ -206,7 +206,7 @@ public class IntentionalEmptySlotExecutionTests : IDisposable
 		FunctionMethod m = Method(name);
 		List<AExpression?> args = Args(inner);
 		CodeEE ex = Assert.Throws<CodeEE>(() => Invoke(m, args));
-		Assert.Contains(string.Format(trerror.NotDefinedUserFunc.Text, "NOPE"), ex.Message);
+		Assert.Contains(string.Format(TrError.NotDefinedUserFunc.Text, "NOPE"), ex.Message);
 	}
 
 	// ── 夹具 ────────────────────────────────────────────────────────────────

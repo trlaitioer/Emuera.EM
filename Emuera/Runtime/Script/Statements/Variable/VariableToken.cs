@@ -7,7 +7,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Variable;
 
@@ -134,77 +134,77 @@ internal abstract class VariableToken
 	//CodeEEにしているけど実際はExeEEかもしれない
 	public virtual long GetIntValue(ExpressionMediator exm, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallStrAsInt.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallStrAsInt.Text, varName));
 	}
 
 	public virtual string? GetStrValue(ExpressionMediator exm, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallIntAsStr.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallIntAsStr.Text, varName));
 	}
 
 	public virtual void SetValue(long value, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallStrAsInt.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallStrAsInt.Text, varName));
 	}
 
 	public virtual void SetValue(string value, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallIntAsStr.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallIntAsStr.Text, varName));
 	}
 
 	public virtual void SetValue(long[] values, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallNDStrAsInt.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallNDStrAsInt.Text, varName));
 	}
 
 	public virtual void SetValue(string[] values, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallNDIntAsStr.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallNDIntAsStr.Text, varName));
 	}
 
 	public virtual void SetValueAll(long value, int start, int end, int charaPos)
 	{
-		throw new CodeEE(string.Format(trerror.CallNDStrAsInt.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallNDStrAsInt.Text, varName));
 	}
 
 	public virtual void SetValueAll(string value, int start, int end, int charaPos)
 	{
-		throw new CodeEE(string.Format(trerror.CallNDIntAsStr.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallNDIntAsStr.Text, varName));
 	}
 
 	public virtual long PlusValue(long value, long[] arguments)
 	{
-		throw new CodeEE(string.Format(trerror.CallStrAsInt.Text, varName));
+		throw new CodeEE(string.Format(TrError.CallStrAsInt.Text, varName));
 	}
 
 	public virtual int GetLength()
 	{
-		throw new CodeEE(string.Format(trerror.GetSize0DVar.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSize0DVar.Text, varName));
 	}
 
 	public virtual int GetLength(int dimension)
 	{
-		throw new CodeEE(string.Format(trerror.GetSize0DVar.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSize0DVar.Text, varName));
 	}
 
 	public virtual object GetArray()
 	{
 		if (IsCharacterData)
 		{
-			throw new CodeEE(string.Format(trerror.CallCharaVarAsVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.CallCharaVarAsVar.Text, varName));
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSize0DVar.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSize0DVar.Text, varName));
 	}
 
 	public virtual object GetArrayChara(int charano)
 	{
 		if (!IsCharacterData)
 		{
-			throw new CodeEE(string.Format(trerror.CallVarAsCharaVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.CallVarAsCharaVar.Text, varName));
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSize0DVar.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSize0DVar.Text, varName));
 	}
 
 	public void throwOutOfRangeException(long[] arguments, Exception e)
@@ -298,10 +298,10 @@ internal abstract class CharaVariableToken : VariableToken
 
 		if (sizes.Length == 0)
 		{
-			throw new CodeEE(string.Format(trerror.GetSize0DCharaVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSize0DCharaVar.Text, varName));
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeCharaVarWithoutDim.Text, Dimension.ToString(), varName));
+		throw new CodeEE(string.Format(TrError.GetSizeCharaVarWithoutDim.Text, Dimension.ToString(), varName));
 	}
 
 	public override int GetLength(int dimension)
@@ -309,7 +309,7 @@ internal abstract class CharaVariableToken : VariableToken
 		int[] sizes = this.sizes!;
 		if (sizes.Length == 0)
 		{
-			throw new CodeEE(string.Format(trerror.GetSize0DCharaVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSize0DCharaVar.Text, varName));
 		}
 
 		if (dimension < sizes.Length)
@@ -317,7 +317,7 @@ internal abstract class CharaVariableToken : VariableToken
 			return sizes[dimension];
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeCharaVarNonExistDim.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSizeCharaVarNonExistDim.Text, varName));
 	}
 
 	public override void CheckElement(long[] arguments, bool[] doCheck)
@@ -325,17 +325,17 @@ internal abstract class CharaVariableToken : VariableToken
 		int[] sizes = this.sizes!;
 		if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= varData.CharacterList.Count))
 		{
-			throw new CodeEE(string.Format(trerror.OoRCharaVarArg.Text, varName, "1", arguments[0].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRCharaVarArg.Text, varName, "1", arguments[0].ToString()));
 		}
 
 		if (doCheck.Length > 1 && sizes.Length > 0 && doCheck[1] && (arguments[1] < 0 || arguments[1] >= sizes[0]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRCharaVarArg.Text, varName, "2", arguments[1].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRCharaVarArg.Text, varName, "2", arguments[1].ToString()));
 		}
 
 		if (doCheck.Length > 2 && sizes.Length > 1 && doCheck[2] && (arguments[2] < 0 || arguments[2] >= sizes[1]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRCharaVarArg.Text, varName, "3", arguments[2].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRCharaVarArg.Text, varName, "3", arguments[2].ToString()));
 		}
 	}
 
@@ -346,12 +346,12 @@ internal abstract class CharaVariableToken : VariableToken
 		//CharacterData chara = varData.CharacterList[(int)arguments[0]];
 		if (index1 < 0 || index1 > sizes[0])
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 		}
 
 		if (index2 < 0 || index2 > sizes[0])
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 		}
 	}
 }
@@ -395,7 +395,7 @@ internal abstract class UserDefinedVariableToken : VariableToken
 			return sizes[0];
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeDimError.Text, Dimension.ToString(), varName));
+		throw new CodeEE(string.Format(TrError.GetSizeDimError.Text, Dimension.ToString(), varName));
 	}
 
 	public override int GetLength(int dimension)
@@ -405,7 +405,7 @@ internal abstract class UserDefinedVariableToken : VariableToken
 			return sizes[dimension];
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 	}
 
 	public override void CheckElement(long[] arguments, bool[] doCheck)
@@ -415,17 +415,17 @@ internal abstract class UserDefinedVariableToken : VariableToken
 
 		if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= sizes[0]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 		}
 
 		if (sizes.Length >= 2 && (arguments[1] < 0 || arguments[1] >= sizes[1]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
 		}
 
 		if (sizes.Length >= 3 && (arguments[2] < 0 || arguments[2] >= sizes[2]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
 		}
 	}
 
@@ -436,17 +436,17 @@ internal abstract class UserDefinedVariableToken : VariableToken
 
 		if (i1 < 0 || i1 >= sizes[0])
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", i1.ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", i1.ToString()));
 		}
 
 		if (sizes.Length >= 2 && (i2 < 0 || i2 >= sizes[1]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "2", i2.ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "2", i2.ToString()));
 		}
 
 		if (sizes.Length >= 3 && (i3 < 0 || i3 >= sizes[2]))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "3", i3.ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "3", i3.ToString()));
 		}
 	}
 
@@ -455,12 +455,12 @@ internal abstract class UserDefinedVariableToken : VariableToken
 		CheckBounds(arguments[0], arguments[1], arguments[2]);
 		if (index1 < 0 || index1 > sizes[Dimension - 1])
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 		}
 
 		if (index2 < 0 || index2 > sizes[Dimension - 1])
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 		}
 	}
 
@@ -538,12 +538,12 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 	{
 		if (array == null)
 		{
-			throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 		}
 
 		if (Dimension != 1)
 		{
-			throw new CodeEE(string.Format(trerror.GetSizeDimError.Text, Dimension.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.GetSizeDimError.Text, Dimension.ToString(), varName));
 		}
 
 		return array.Length;
@@ -553,7 +553,7 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 	{
 		if (array == null)
 		{
-			throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 		}
 
 		if (dimension < Dimension)
@@ -561,29 +561,29 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 			return array.GetLength(dimension);
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 	}
 
 	public override void CheckElement(long[] arguments, bool[] doCheck)
 	{
 		if (array == null)
 		{
-			throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 		}
 
 		if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.GetLength(0)))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 		}
 
 		if (Dimension >= 2 && (arguments[1] < 0 || arguments[1] >= array.GetLength(1)))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
 		}
 
 		if (Dimension >= 3 && (arguments[2] < 0 || arguments[2] >= array.GetLength(2)))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
 		}
 	}
 
@@ -593,12 +593,12 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 		// CheckElement threw if the reference is unset
 		if (index1 < 0 || index1 > array!.GetLength(Dimension - 1))
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 		}
 
 		if (index2 < 0 || index2 > array.GetLength(Dimension - 1))
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 		}
 	}
 
@@ -635,7 +635,7 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 	{
 		if (array == null)
 		{
-			throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 		}
 
 		return array;
@@ -656,13 +656,13 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 		errMes = "";
 		if (rother == null)
 		{
-			errMes = trerror.CanNotOmitRefToVar.Text;
+			errMes = TrError.CanNotOmitRefToVar.Text;
 			return false;
 		}
 
 		if (rother.IsCalc)
 		{
-			errMes = trerror.CanNotRefPseudoVar.Text;
+			errMes = TrError.CanNotRefPseudoVar.Text;
 			return false;
 		}
 
@@ -670,7 +670,7 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 		//if (rother.IsConst != this.isConst)
 		if (rother.IsConst)
 		{
-			errMes = trerror.CanNotRefConstVar.Text;
+			errMes = TrError.CanNotRefConstVar.Text;
 			return false;
 		}
 
@@ -678,7 +678,7 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 		//ローカルかつDYNAMICなREFはローカル参照できる
 		if (!IsPrivate && (rother.IsPrivate || rother.IsLocal))
 		{
-			errMes = trerror.CanNotGlobalRefLocalVar.Text;
+			errMes = TrError.CanNotGlobalRefLocalVar.Text;
 			return false;
 		}
 
@@ -687,19 +687,19 @@ internal abstract class ReferenceToken : UserDefinedVariableToken
 		//{ errMes = "ローカル変数は参照できません"; return false; }
 		if (rother.IsCharacterData && !allowChara)
 		{
-			errMes = trerror.CanNotRefCharaVar.Text;
+			errMes = TrError.CanNotRefCharaVar.Text;
 			return false;
 		}
 
 		if (IsInteger != rother.IsInteger)
 		{
-			errMes = trerror.CanNotRefDifferentType.Text;
+			errMes = TrError.CanNotRefDifferentType.Text;
 			return false;
 		}
 
 		if (Dimension != rother.Dimension)
 		{
-			errMes = trerror.CanNotRefDifferentDim.Text;
+			errMes = TrError.CanNotRefDifferentDim.Text;
 			return false;
 		}
 
@@ -734,7 +734,7 @@ internal abstract class LocalVariableToken : VariableToken
 			return size;
 		}
 
-		throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+		throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 	}
 
 	public override void CheckElement(long[] arguments, bool[] doCheck)
@@ -743,7 +743,7 @@ internal abstract class LocalVariableToken : VariableToken
 		//	throw new ExeEE("プライベート変数" + varName + "の配列が用意されていない");
 		if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= size))
 		{
-			throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+			throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 		}
 	}
 
@@ -752,12 +752,12 @@ internal abstract class LocalVariableToken : VariableToken
 		CheckElement(arguments);
 		if (index1 < 0 || index1 > size)
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 		}
 
 		if (index2 < 0 || index2 > size)
 		{
-			throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+			throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 		}
 	}
 }
@@ -825,7 +825,7 @@ internal sealed partial class VariableData
 				return array.Length;
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeDimError.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeDimError.Text, varName));
 		}
 
 		public override object GetArray()
@@ -837,7 +837,7 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.Length))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 		}
 
@@ -846,12 +846,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -907,7 +907,7 @@ internal sealed partial class VariableData
 
 		public override int GetLength()
 		{
-			throw new CodeEE(string.Format(trerror.GetSizeDimError.Text, "2", varName));
+			throw new CodeEE(string.Format(TrError.GetSizeDimError.Text, "2", varName));
 		}
 
 		public override int GetLength(int dimension)
@@ -917,7 +917,7 @@ internal sealed partial class VariableData
 				return array.GetLength(dimension);
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 		}
 
 		public override object GetArray()
@@ -929,12 +929,12 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.GetLength(0)))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 
 			if (doCheck[1] && (arguments[1] < 0 || arguments[1] >= array.GetLength(1)))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
 			}
 		}
 
@@ -943,12 +943,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.GetLength(1))
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.GetLength(1))
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -1006,7 +1006,7 @@ internal sealed partial class VariableData
 
 		public override int GetLength()
 		{
-			throw new CodeEE(string.Format(trerror.GetSizeDimError.Text, "3", varName));
+			throw new CodeEE(string.Format(TrError.GetSizeDimError.Text, "3", varName));
 		}
 
 		public override int GetLength(int dimension)
@@ -1016,7 +1016,7 @@ internal sealed partial class VariableData
 				return array.GetLength(dimension);
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 		}
 
 		public override object GetArray()
@@ -1028,17 +1028,17 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.GetLength(0)))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 
 			if (doCheck[1] && (arguments[1] < 0 || arguments[1] >= array.GetLength(1)))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "2", arguments[1].ToString()));
 			}
 
 			if (doCheck[2] && (arguments[2] < 0 || arguments[2] >= array.GetLength(2)))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "3", arguments[2].ToString()));
 			}
 		}
 
@@ -1047,12 +1047,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.GetLength(2))
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.GetLength(2))
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -1137,7 +1137,7 @@ internal sealed partial class VariableData
 				return array.Length;
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 		}
 
 		public override object GetArray()
@@ -1149,7 +1149,7 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.Length))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 		}
 
@@ -1158,12 +1158,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -1409,27 +1409,27 @@ internal sealed partial class VariableData
 
 		public override void SetValue(long value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, varName));
 		}
 
 		public override void SetValue(string value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, varName));
 		}
 
 		public override void SetValue(long[] values, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, varName));
 		}
 
 		public override void SetValue(string[] values, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, varName));
 		}
 
 		public override long PlusValue(long value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToConst.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToConst.Text, varName));
 		}
 	}
 
@@ -1493,7 +1493,7 @@ internal sealed partial class VariableData
 				return array.Length;
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 		}
 
 		public override object GetArray()
@@ -1505,7 +1505,7 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.Length))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 		}
 
@@ -1514,12 +1514,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -1559,7 +1559,7 @@ internal sealed partial class VariableData
 				return array.Length;
 			}
 
-			throw new CodeEE(string.Format(trerror.GetSizeNonExistDim.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizeNonExistDim.Text, varName));
 		}
 
 		public override object GetArray()
@@ -1571,7 +1571,7 @@ internal sealed partial class VariableData
 		{
 			if (doCheck[0] && (arguments[0] < 0 || arguments[0] >= array.Length))
 			{
-				throw new CodeEE(string.Format(trerror.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
+				throw new CodeEE(string.Format(TrError.OoRVarArg.Text, varName, "1", arguments[0].ToString()));
 			}
 		}
 
@@ -1580,12 +1580,12 @@ internal sealed partial class VariableData
 			CheckElement(arguments);
 			if (index1 < 0 || index1 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i1.ToString(), index1.ToString(), varName));
 			}
 
 			if (index2 < 0 || index2 > array.Length)
 			{
-				throw new CodeEE(string.Format(trerror.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
+				throw new CodeEE(string.Format(TrError.OoRInstructionArg.Text, funcName, i2.ToString(), index2.ToString(), varName));
 			}
 		}
 	}
@@ -1604,42 +1604,42 @@ internal sealed partial class VariableData
 
 		public override void SetValue(long value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToPseudoVar.Text, varName));
 		}
 
 		public override void SetValue(string value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToPseudoVar.Text, varName));
 		}
 
 		public override void SetValue(long[] values, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToPseudoVar.Text, varName));
 		}
 
 		public override void SetValue(string[] values, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToPseudoVar.Text, varName));
 		}
 
 		public override long PlusValue(long value, long[] arguments)
 		{
-			throw new CodeEE(string.Format(trerror.AssignToPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.AssignToPseudoVar.Text, varName));
 		}
 
 		public override int GetLength()
 		{
-			throw new CodeEE(string.Format(trerror.GetSizePseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizePseudoVar.Text, varName));
 		}
 
 		public override int GetLength(int dimension)
 		{
-			throw new CodeEE(string.Format(trerror.GetSizePseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetSizePseudoVar.Text, varName));
 		}
 
 		public override object GetArray()
 		{
-			throw new CodeEE(string.Format(trerror.GetDimPseudoVar.Text, varName));
+			throw new CodeEE(string.Format(TrError.GetDimPseudoVar.Text, varName));
 		}
 	}
 
@@ -1655,7 +1655,7 @@ internal sealed partial class VariableData
 			long i = arguments[0];
 			if (i <= 0)
 			{
-				throw new CodeEE(string.Format(trerror.RandArgIsNegative.Text, i.ToString()));
+				throw new CodeEE(string.Format(TrError.RandArgIsNegative.Text, i.ToString()));
 			}
 
 			return exm.VEvaluator.GetNextRand(i);
@@ -3157,7 +3157,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((long[])array)[arguments[0]];
@@ -3167,7 +3167,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[])array)[arguments[0]] = value;
@@ -3177,7 +3177,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[0];
@@ -3192,7 +3192,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			for (int i = start; i < end; i++)
@@ -3205,7 +3205,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[])array)[arguments[0]] += value;
@@ -3226,7 +3226,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((long[,])array)[arguments[0], arguments[1]];
@@ -3236,7 +3236,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[,])array)[arguments[0], arguments[1]] = value;
@@ -3246,7 +3246,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[1];
@@ -3261,7 +3261,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int a1 = array.GetLength(0);
@@ -3278,7 +3278,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[,])array)[arguments[0], arguments[1]] += value;
@@ -3299,7 +3299,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((long[,,])array)[arguments[0], arguments[1], arguments[2]];
@@ -3309,7 +3309,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[,,])array)[arguments[0], arguments[1], arguments[2]] = value;
@@ -3319,7 +3319,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[2];
@@ -3334,7 +3334,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int a1 = array.GetLength(0);
@@ -3353,7 +3353,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((long[,,])array)[arguments[0], arguments[1], arguments[2]] += value;
@@ -3374,7 +3374,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((string[])array)[arguments[0]];
@@ -3384,7 +3384,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((string[])array)[arguments[0]] = value;
@@ -3394,7 +3394,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[0];
@@ -3409,7 +3409,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			for (int i = start; i < end; i++)
@@ -3432,7 +3432,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((string[,])array)[arguments[0], arguments[1]];
@@ -3442,7 +3442,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((string[,])array)[arguments[0], arguments[1]] = value;
@@ -3452,7 +3452,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[1];
@@ -3467,7 +3467,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int a1 = array.GetLength(0);
@@ -3493,7 +3493,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			return ((string[,,])array)[arguments[0], arguments[1], arguments[2]];
@@ -3503,7 +3503,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			((string[,,])array)[arguments[0], arguments[1], arguments[2]] = value;
@@ -3513,7 +3513,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int start = (int)arguments[2];
@@ -3528,7 +3528,7 @@ internal sealed partial class VariableData
 		{
 			if (array == null)
 			{
-				throw new CodeEE(string.Format(trerror.EmptyRefVar.Text, varName));
+				throw new CodeEE(string.Format(TrError.EmptyRefVar.Text, varName));
 			}
 
 			int a1 = array.GetLength(0);

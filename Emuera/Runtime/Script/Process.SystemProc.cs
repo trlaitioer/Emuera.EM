@@ -6,8 +6,8 @@ using MinorShift.Emuera.UI.Game;
 using MinorShift.Emuera.UI.Game.Image;
 using System;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.GameProc;
 
@@ -192,7 +192,7 @@ internal sealed partial class Process
 			}
 			else
 			{
-				throw new CodeEE(string.Format(trerror.FuncIsNotFound.Text, functionName));
+				throw new CodeEE(string.Format(TrError.FuncIsNotFound.Text, functionName));
 			}
 		}
 
@@ -220,7 +220,7 @@ internal sealed partial class Process
 		deleteAllPrevState();
 		if (Program.AnalysisMode)
 		{
-			console.PrintSystemLine(trsl.AnalysisCompleted.Text);
+			console.PrintSystemLine(TrSystemLine.AnalysisCompleted.Text);
 
 			#region EE_OUTPUTLOG
 
@@ -229,7 +229,7 @@ internal sealed partial class Process
 			#endregion
 
 			console.noOutputLog = true;
-			console.PrintSystemLine(trsl.PressEnterOrClick.Text);
+			console.PrintSystemLine(TrSystemLine.PressEnterOrClick.Text);
 			System.Media.SystemSounds.Asterisk.Play();
 			console.ThrowTitleError(false);
 			return;
@@ -237,9 +237,9 @@ internal sealed partial class Process
 
 		if (!noError && !Config.CompatiErrorLine)
 		{
-			console.PrintErrorButton(trsl.ExitBecauseCanNotInterpreted1.Text, null, 3);
-			console.PrintSystemLine(string.Format(trsl.ExitBecauseCanNotInterpreted2.Text, Config.GetConfigName(ConfigCode.CompatiErrorLine)));
-			console.PrintSystemLine(trsl.ExitBecauseCanNotInterpreted3.Text);
+			console.PrintErrorButton(TrSystemLine.ExitBecauseCanNotInterpreted1.Text, null, 3);
+			console.PrintSystemLine(string.Format(TrSystemLine.ExitBecauseCanNotInterpreted2.Text, Config.GetConfigName(ConfigCode.CompatiErrorLine)));
+			console.PrintSystemLine(TrSystemLine.ExitBecauseCanNotInterpreted3.Text);
 
 			#region EE_OUTPUTLOG
 
@@ -248,7 +248,7 @@ internal sealed partial class Process
 			#endregion
 
 			console.noOutputLog = true;
-			console.PrintSystemLine(trsl.PressEnterOrClick.Text);
+			console.PrintSystemLine(TrSystemLine.PressEnterOrClick.Text);
 			System.Media.SystemSounds.Asterisk.Play();
 			console.ThrowTitleError(true);
 			return;
@@ -325,7 +325,7 @@ internal sealed partial class Process
 		{
 			//RESUELASTLINEと同様の処理を行うように変更
 			console.deleteLine(1);
-			console.PrintTemporaryLine(trerror.InvalidValue.Text);
+			console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			console.updatedGeneration = true;
 			openingInput();
 			//beginTitle();
@@ -550,7 +550,7 @@ internal sealed partial class Process
 				}
 			}
 
-			console.PrintSingleLine(string.Format(trerror.ExecutedCom.Text, count, coms.Count));
+			console.PrintSingleLine(string.Format(TrError.ExecutedCom.Text, count, coms.Count));
 		}
 
 		//TrainNameが定義されていて使用可能(COMABLEが非0を返した)である
@@ -564,7 +564,7 @@ internal sealed partial class Process
 			//されていない。
 			if (isCTrain)
 			{
-				console.PrintSingleLine(trerror.CouldNotExecuteCom.Text);
+				console.PrintSingleLine(TrError.CouldNotExecuteCom.Text);
 			}
 
 			vEvaluator.RESULT = systemResult;
@@ -642,7 +642,7 @@ internal sealed partial class Process
 			if (console.LastLineIsEmpty)
 			{
 				console.deleteLine(2);
-				console.PrintTemporaryLine(trerror.InvalidValue.Text);
+				console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			}
 
 			console.updatedGeneration = true;
@@ -738,7 +738,7 @@ internal sealed partial class Process
 			{
 				//見つからなければ終了
 				console.deleteLine(1);
-				console.PrintTemporaryLine(trerror.InvalidValue.Text);
+				console.PrintTemporaryLine(TrError.InvalidValue.Text);
 				console.updatedGeneration = true;
 				endCallShowAblupSelect();
 			}
@@ -758,7 +758,7 @@ internal sealed partial class Process
 			if (console.LastLineIsEmpty)
 			{
 				console.deleteLine(2);
-				console.PrintTemporaryLine(trerror.InvalidValue.Text);
+				console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			}
 
 			console.updatedGeneration = true;
@@ -849,7 +849,7 @@ internal sealed partial class Process
 			if (!vEvaluator.SaveTo(saveTarget, vEvaluator.SAVEDATA_TEXT!, out string? saveError))
 			{
 				PrintSaveError(saveError);
-				console.PrintError(trerror.AutoSaveError2.Text);
+				console.PrintError(TrError.AutoSaveError2.Text);
 				console.ReadAnyKey();
 			}
 		}
@@ -901,7 +901,7 @@ internal sealed partial class Process
 					//console.Print("お金が足りません。");
 					//console.NewLine();
 					console.deleteLine(1);
-					console.PrintTemporaryLine(trerror.NotEnoughMoney.Text);
+					console.PrintTemporaryLine(TrError.NotEnoughMoney.Text);
 				}
 			}
 			else
@@ -909,7 +909,7 @@ internal sealed partial class Process
 				//console.Print("売っていません。");
 				//console.NewLine();
 				console.deleteLine(1);
-				console.PrintTemporaryLine(trerror.OutOfStock.Text);
+				console.PrintTemporaryLine(TrError.OutOfStock.Text);
 			}
 
 			//購入に失敗した場合、endCallEventShop()に戻す。
@@ -934,7 +934,7 @@ internal sealed partial class Process
 			if (console.LastLineIsEmpty)
 			{
 				console.deleteLine(2);
-				console.PrintTemporaryLine(trerror.InvalidValue.Text);
+				console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			}
 
 			console.updatedGeneration = true;
@@ -980,21 +980,21 @@ internal sealed partial class Process
 
 	private void beginSaveGame()
 	{
-		console.PrintSingleLine(trsl.SaveQuestion.Text);
+		console.PrintSingleLine(TrSystemLine.SaveQuestion.Text);
 		state.SystemState = SystemStateCode.SaveGame_Begin;
 		printSaveDataText();
 	}
 
 	private void beginLoadGame()
 	{
-		console.PrintSingleLine(trsl.LoadQuestion.Text);
+		console.PrintSingleLine(TrSystemLine.LoadQuestion.Text);
 		state.SystemState = SystemStateCode.LoadGame_Begin;
 		printSaveDataText();
 	}
 
 	private void beginLoadGameOpening()
 	{
-		console.PrintSingleLine(trsl.LoadQuestion.Text);
+		console.PrintSingleLine(TrSystemLine.LoadQuestion.Text);
 		state.SystemState = SystemStateCode.LoadGameOpenning_Begin;
 		printSaveDataText();
 	}
@@ -1014,7 +1014,7 @@ internal sealed partial class Process
 		for (int i = 0; i < page; i++)
 		{
 			//console.PrintFlush(false);
-			//console.Print(string.Format(trsl.DisplaySaveSlot.Text, i * 20, i * 20 + 19));
+			//console.Print(string.Format(TrSystemLine.DisplaySaveSlot.Text, i * 20, i * 20 + 19));
 		}
 
 		for (int i = 0; i < 20; i++)
@@ -1039,7 +1039,7 @@ internal sealed partial class Process
 		for (int i = page; i < (dataIsAvailable.Length - 2) / 20; i++)
 		{
 			//console.PrintFlush(false);
-			//console.Print(string.Format(trsl.DisplaySaveSlot.Text, (i + 1) * 20, (i + 1) * 20 + 19));
+			//console.Print(string.Format(TrSystemLine.DisplaySaveSlot.Text, (i + 1) * 20, (i + 1) * 20 + 19));
 		}
 
 		//オートセーブの処理は別途切り出し（表示処理の都合上）
@@ -1057,7 +1057,7 @@ internal sealed partial class Process
 
 		//console.RefreshStrings(false);
 		//描画全部終わり
-		//console.PrintSingleLine(trsl.Back.Text);
+		//console.PrintSingleLine(TrSystemLine.Back.Text);
 		setWaitInput();
 		if (state.SystemState == SystemStateCode.SaveGame_Begin)
 		{
@@ -1093,7 +1093,7 @@ internal sealed partial class Process
 		for (int i = 0; i < page; i++)
 		{
 			console.PrintFlush(false);
-			console.Print(string.Format(trsl.DisplaySaveSlot.Text, i * 20, (i * 20) + 19));
+			console.Print(string.Format(TrSystemLine.DisplaySaveSlot.Text, i * 20, (i * 20) + 19));
 		}
 
 		for (int i = 0; i < 20; i++)
@@ -1118,7 +1118,7 @@ internal sealed partial class Process
 		for (int i = page; i < (dataIsAvailable.Length - 2) / 20; i++)
 		{
 			console.PrintFlush(false);
-			console.Print(string.Format(trsl.DisplaySaveSlot.Text, (i + 1) * 20, ((i + 1) * 20) + 19));
+			console.Print(string.Format(TrSystemLine.DisplaySaveSlot.Text, (i + 1) * 20, ((i + 1) * 20) + 19));
 		}
 
 		//オートセーブの処理は別途切り出し（表示処理の都合上）
@@ -1136,7 +1136,7 @@ internal sealed partial class Process
 
 		console.RefreshStrings(false);
 		//描画全部終わり
-		console.PrintSingleLine(trsl.Back.Text);
+		console.PrintSingleLine(TrSystemLine.Back.Text);
 		setWaitInput();
 		if (state.SystemState == SystemStateCode.SaveGame_Begin)
 		{
@@ -1182,7 +1182,7 @@ internal sealed partial class Process
 		{
 			//入力しなおし
 			console.deleteLine(1);
-			console.PrintTemporaryLine(trerror.InvalidValue.Text);
+			console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			console.updatedGeneration = true;
 			setWaitInput();
 			return;
@@ -1195,9 +1195,9 @@ internal sealed partial class Process
 		//既存データがあるなら選択肢を表示してSaveGame_WaitInputOverwriteへ移行。
 		if (available)
 		{
-			console.PrintSingleLine(trsl.DoYouOverwrite.Text);
-			console.PrintC(trsl.Yes.Text, false);
-			console.PrintC(trsl.No.Text, false);
+			console.PrintSingleLine(TrSystemLine.DoYouOverwrite.Text);
+			console.PrintC(TrSystemLine.Yes.Text, false);
+			console.PrintC(TrSystemLine.No.Text, false);
 			setWaitInput();
 			state.SystemState = SystemStateCode.SaveGame_WaitInputOverwrite;
 			return;
@@ -1219,7 +1219,7 @@ internal sealed partial class Process
 		{
 			//入力しなおし
 			console.deleteLine(1);
-			console.PrintTemporaryLine(trerror.InvalidValue.Text);
+			console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			console.updatedGeneration = true;
 			setWaitInput();
 			return;
@@ -1239,7 +1239,7 @@ internal sealed partial class Process
 	/// </summary>
 	private void PrintSaveError(string reason)
 	{
-		console.PrintError(trerror.FailedToSaveData.Text);
+		console.PrintError(TrError.FailedToSaveData.Text);
 		console.PrintError(reason);
 	}
 
@@ -1303,7 +1303,7 @@ internal sealed partial class Process
 		{
 			//入力しなおし
 			console.deleteLine(1);
-			console.PrintTemporaryLine(trerror.InvalidValue.Text);
+			console.PrintTemporaryLine(TrError.InvalidValue.Text);
 			console.updatedGeneration = true;
 			setWaitInput();
 			return;
@@ -1312,7 +1312,7 @@ internal sealed partial class Process
 		if (!available)
 		{
 			console.PrintSingleLine(systemResult.ToString());
-			console.PrintError(trerror.NoData.Text);
+			console.PrintError(TrError.NoData.Text);
 			if (state.SystemState == SystemStateCode.LoadGameOpenning_WaitInput)
 			{
 				beginLoadGameOpening();
@@ -1327,7 +1327,7 @@ internal sealed partial class Process
 		long[]? randomSeed = GlobalStatic.ctrlZ.PrepareLoad();
 		if (!vEvaluator.LoadFrom(saveFile))
 		{
-			throw new ExeEE(trerror.UnexpectedErrorInLoaddata.Text);
+			throw new ExeEE(TrError.UnexpectedErrorInLoaddata.Text);
 		}
 
 		GlobalStatic.ctrlZ.CommitLoad(saveFile, randomSeed);
@@ -1338,7 +1338,7 @@ internal sealed partial class Process
 
 	private void endNormal()
 	{
-		throw new CodeEE(trerror.UnexpectedScriptEnd.Text);
+		throw new CodeEE(TrError.UnexpectedScriptEnd.Text);
 	}
 
 	private void endReloaderb()

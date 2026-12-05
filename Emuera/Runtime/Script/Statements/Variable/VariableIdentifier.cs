@@ -1,7 +1,7 @@
 using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -104,62 +104,62 @@ internal sealed class VariableIdentifier
 			{
 				if ((code & VariableCode.__ARRAY_1D__) == VariableCode.__ARRAY_1D__)
 				{
-					throw new ExeEE(trerror.Array2DAndArray1DExclusive.Text);
+					throw new ExeEE(TrError.Array2DAndArray1DExclusive.Text);
 				}
 			}
 
 			if ((code & VariableCode.__INTEGER__) != VariableCode.__INTEGER__
 			    && (code & VariableCode.__STRING__) != VariableCode.__STRING__)
 			{
-				throw new ExeEE(trerror.IntegerOrStringRequired.Text);
+				throw new ExeEE(TrError.IntegerOrStringRequired.Text);
 			}
 
 			if ((code & VariableCode.__INTEGER__) == VariableCode.__INTEGER__
 			    && (code & VariableCode.__STRING__) == VariableCode.__STRING__)
 			{
-				throw new ExeEE(trerror.IntegerAndStringExclusive.Text);
+				throw new ExeEE(TrError.IntegerAndStringExclusive.Text);
 			}
 
 			if ((code & VariableCode.__EXTENDED__) != VariableCode.__EXTENDED__)
 			{
 				if ((code & VariableCode.__SAVE_EXTENDED__) == VariableCode.__SAVE_EXTENDED__)
 				{
-					throw new ExeEE(trerror.SaveExtendedRequiresExtended.Text);
+					throw new ExeEE(TrError.SaveExtendedRequiresExtended.Text);
 				}
 
 				if ((code & VariableCode.__LOCAL__) == VariableCode.__LOCAL__)
 				{
-					throw new ExeEE(trerror.LocalRequiresExtended.Text);
+					throw new ExeEE(TrError.LocalRequiresExtended.Text);
 				}
 
 				if ((code & VariableCode.__GLOBAL__) == VariableCode.__GLOBAL__)
 				{
-					throw new ExeEE(trerror.GlobalRequiresExtended.Text);
+					throw new ExeEE(TrError.GlobalRequiresExtended.Text);
 				}
 
 				if ((code & VariableCode.__ARRAY_2D__) == VariableCode.__ARRAY_2D__)
 				{
-					throw new ExeEE(trerror.Array2DRequiresExtended.Text);
+					throw new ExeEE(TrError.Array2DRequiresExtended.Text);
 				}
 			}
 
 			if ((code & VariableCode.__SAVE_EXTENDED__) == VariableCode.__SAVE_EXTENDED__
 			    && (code & VariableCode.__UNCHANGEABLE__) == VariableCode.__UNCHANGEABLE__)
 			{
-				throw new ExeEE(trerror.UnchangeableAndSaveExtendedExclusive.Text);
+				throw new ExeEE(TrError.UnchangeableAndSaveExtendedExclusive.Text);
 			}
 
 			if ((code & VariableCode.__SAVE_EXTENDED__) == VariableCode.__SAVE_EXTENDED__
 			    && (code & VariableCode.__CALC__) == VariableCode.__CALC__)
 			{
-				throw new ExeEE(trerror.CalcAndSaveExtendedExclusive.Text);
+				throw new ExeEE(TrError.CalcAndSaveExtendedExclusive.Text);
 			}
 
 			if ((code & VariableCode.__SAVE_EXTENDED__) == VariableCode.__SAVE_EXTENDED__
 			    && (code & VariableCode.__ARRAY_2D__) == VariableCode.__ARRAY_2D__
 			    && (code & VariableCode.__STRING__) == VariableCode.__STRING__)
 			{
-				throw new ExeEE(trerror.StringArray2DSaveExtendedNotImplemented.Text);
+				throw new ExeEE(TrError.StringArray2DSaveExtendedNotImplemented.Text);
 			}
 #endif
 			nameDic.Add(key, code);
@@ -281,10 +281,10 @@ internal sealed class VariableIdentifier
 
 			if (nameDic.ContainsKey(key))
 			{
-				throw new CodeEE(string.Format(trerror.UsedAtForGlobalVar.Text, key));
+				throw new CodeEE(string.Format(TrError.UsedAtForGlobalVar.Text, key));
 			}
 
-			throw new CodeEE(trerror.InvalidAt.Text);
+			throw new CodeEE(TrError.InvalidAt.Text);
 		}
 
 		if (nameDic.TryGetValue(key, out ret))

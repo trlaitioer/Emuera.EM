@@ -10,7 +10,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script;
 
@@ -52,7 +52,7 @@ internal sealed class UserDefinedFunctionArgument
 					long charaNo = vTerm.GetElementInt(0, exm);
 					if (charaNo < 0 || charaNo >= GlobalStatic.VariableData.CharacterList.Count)
 					{
-						throw new CodeEE(string.Format(trerror.OoRCharaVarArg.Text, vTerm.Identifier.Name, "1", charaNo.ToString()));
+						throw new CodeEE(string.Format(TrError.OoRCharaVarArg.Text, vTerm.Identifier.Name, "1", charaNo.ToString()));
 					}
 
 					TransporterRef[i] = (Array)vTerm.Identifier.GetArrayChara((int)charaNo);
@@ -121,7 +121,7 @@ internal sealed class CalledFunction
 			// line repeats the lookup the guard performs, so it is non-null exactly inside this branch.
 			if (parent.LabelDictionary.GetNonEventLabel(label) != null)
 			{
-				throw new CodeEE(string.Format(trerror.CalleventToNonEventFunc.Text, label, line!.Position!.Value.Filename,
+				throw new CodeEE(string.Format(TrError.CalleventToNonEventFunc.Text, label, line!.Position!.Value.Filename,
 					line.Position.Value.LineNo));
 			}
 
@@ -147,14 +147,14 @@ internal sealed class CalledFunction
 		{
 			if (parent.LabelDictionary.GetEventLabels(label) != null)
 			{
-				throw new CodeEE(string.Format(trerror.CallToEventFunc.Text, label, Config.Config.GetConfigName(ConfigCode.CompatiCallEvent)));
+				throw new CodeEE(string.Format(TrError.CallToEventFunc.Text, label, Config.Config.GetConfigName(ConfigCode.CompatiCallEvent)));
 			}
 
 			return null;
 		}
 		else if (labelline.IsMethod)
 		{
-			throw new CodeEE(string.Format(trerror.CallToUserFunc.Text, labelline.LabelName, labelline.Position!.Value.Filename,
+			throw new CodeEE(string.Format(TrError.CallToUserFunc.Text, labelline.LabelName, labelline.Position!.Value.Filename,
 				labelline.Position.Value.LineNo.ToString()));
 		}
 
@@ -193,7 +193,7 @@ internal sealed class CalledFunction
 		AExpression?[] convertedArg = new AExpression?[func.Arg!.Length];
 		if (convertedArg.Length < srcArgs.Count)
 		{
-			errMes = string.Format(trerror.TooManyFuncArgs.Text, func.LabelName);
+			errMes = string.Format(TrError.TooManyFuncArgs.Text, func.LabelName);
 			return false;
 		}
 
@@ -207,13 +207,13 @@ internal sealed class CalledFunction
 			{
 				if (term == null)
 				{
-					errMes = string.Format(trerror.CanNotOmitRefArg.Text, func.LabelName, (i + 1).ToString());
+					errMes = string.Format(TrError.CanNotOmitRefArg.Text, func.LabelName, (i + 1).ToString());
 					return false;
 				}
 
 				if (term is not VariableTerm vTerm || vTerm.Identifier.Dimension == 0)
 				{
-					errMes = string.Format(trerror.RequireArrayBecauseRefArg.Text, func.LabelName, (i + 1).ToString());
+					errMes = string.Format(TrError.RequireArrayBecauseRefArg.Text, func.LabelName, (i + 1).ToString());
 					return false;
 				}
 
@@ -221,7 +221,7 @@ internal sealed class CalledFunction
 				//型チェック
 				if (!((ReferenceToken)destArg.Identifier).MatchType(vTerm.Identifier, false, out errMes))
 				{
-					errMes = string.Format(trerror.NumberOfArg.Text, func.LabelName, (i + 1).ToString(), errMes);
+					errMes = string.Format(TrError.NumberOfArg.Text, func.LabelName, (i + 1).ToString(), errMes);
 					return false;
 				}
 			}
@@ -233,7 +233,7 @@ internal sealed class CalledFunction
 				//一応逃がす
 				if (term == null && !Config.Config.CompatiFuncArgOptional)
 				{
-					errMes = string.Format(trerror.CanNotOmitArgWithMessage.Text, func.LabelName, (i + 1).ToString(),
+					errMes = string.Format(TrError.CanNotOmitArgWithMessage.Text, func.LabelName, (i + 1).ToString(),
 						Config.Config.GetConfigName(ConfigCode.CompatiFuncArgOptional));
 					return false;
 				}
@@ -242,14 +242,14 @@ internal sealed class CalledFunction
 			{
 				if (term.IsString)
 				{
-					errMes = string.Format(trerror.CanNotConvertStrToInt.Text, func.LabelName, (i + 1).ToString());
+					errMes = string.Format(TrError.CanNotConvertStrToInt.Text, func.LabelName, (i + 1).ToString());
 					return false;
 				}
 				else
 				{
 					if (!Config.Config.CompatiFuncArgAutoConvert)
 					{
-						errMes = string.Format(trerror.CanNotConvertIntToStr.Text, func.LabelName, (i + 1).ToString(),
+						errMes = string.Format(TrError.CanNotConvertIntToStr.Text, func.LabelName, (i + 1).ToString(),
 							Config.Config.GetConfigName(ConfigCode.CompatiFuncArgAutoConvert));
 						return false;
 					}

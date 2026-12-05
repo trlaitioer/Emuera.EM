@@ -5,7 +5,7 @@ using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Expression;
 
@@ -23,7 +23,7 @@ internal abstract class OperatorMethod : FunctionMethod
 	// from the construction sites (<see cref="TrustedRoles"/>), never from a checker that only refuses.
 	internal override string CheckArgumentType(string name, List<AExpression?> arguments, out int matchedIdx)
 	{
-		throw new ExeEE(trerror.TypeCheckIsCallersResponsibility.Text);
+		throw new ExeEE(TrError.TypeCheckIsCallersResponsibility.Text);
 	}
 
 	/// <summary>
@@ -116,12 +116,12 @@ internal static class OperatorMethodManager
 		{
 			if (!(o1 is VariableTerm var))
 			{
-				throw new CodeEE(trerror.IncrementNonVar.Text);
+				throw new CodeEE(TrError.IncrementNonVar.Text);
 			}
 
 			if (var.Identifier.IsConst)
 			{
-				throw new CodeEE(trerror.IncrementConst.Text);
+				throw new CodeEE(TrError.IncrementConst.Text);
 			}
 		}
 
@@ -146,18 +146,18 @@ internal static class OperatorMethodManager
 		string errMes;
 		if (o1.IsInteger)
 		{
-			errMes = trerror.NumericType.Text;
+			errMes = TrError.NumericType.Text;
 		}
 		else if (o1.IsString)
 		{
-			errMes = trerror.StringType.Text;
+			errMes = TrError.StringType.Text;
 		}
 		else
 		{
-			errMes = trerror.UnknownType.Text;
+			errMes = TrError.UnknownType.Text;
 		}
 
-		errMes = string.Format(trerror.CanNotAppliedUnaryOp.Text, errMes, OperatorManager.ToOperatorString(op));
+		errMes = string.Format(TrError.CanNotAppliedUnaryOp.Text, errMes, OperatorManager.ToOperatorString(op));
 		throw new CodeEE(errMes);
 	}
 
@@ -168,12 +168,12 @@ internal static class OperatorMethodManager
 		{
 			if (!(o1 is VariableTerm var))
 			{
-				throw new CodeEE(trerror.IncrementNonVar.Text);
+				throw new CodeEE(TrError.IncrementNonVar.Text);
 			}
 
 			if (var.Identifier.IsConst)
 			{
-				throw new CodeEE(trerror.IncrementConst.Text);
+				throw new CodeEE(TrError.IncrementConst.Text);
 			}
 		}
 
@@ -193,18 +193,18 @@ internal static class OperatorMethodManager
 		string errMes;
 		if (o1.IsInteger)
 		{
-			errMes = trerror.NumericType.Text;
+			errMes = TrError.NumericType.Text;
 		}
 		else if (o1.IsString)
 		{
-			errMes = trerror.StringType.Text;
+			errMes = TrError.StringType.Text;
 		}
 		else
 		{
-			errMes = trerror.UnknownType.Text;
+			errMes = TrError.UnknownType.Text;
 		}
 
-		errMes = string.Format(trerror.CanNotAppliedUnaryOp.Text, errMes, OperatorManager.ToOperatorString(op));
+		errMes = string.Format(TrError.CanNotAppliedUnaryOp.Text, errMes, OperatorManager.ToOperatorString(op));
 		throw new CodeEE(errMes);
 	}
 
@@ -307,7 +307,7 @@ internal static class OperatorMethodManager
 	{
 		if (op == OperatorCode.Plus)
 		{
-			throw new ExeEE(trerror.ReturnTypeDifferentOrNotImpelemnt.Text);
+			throw new ExeEE(TrError.ReturnTypeDifferentOrNotImpelemnt.Text);
 		}
 
 		return CalcBinaryStrStr(op, left, right) != 0;
@@ -326,14 +326,14 @@ internal static class OperatorMethodManager
 			case OperatorCode.Div:
 				if (right == 0)
 				{
-					throw new CodeEE(trerror.DivideByZero.Text);
+					throw new CodeEE(TrError.DivideByZero.Text);
 				}
 
 				return left / right;
 			case OperatorCode.Mod:
 				if (right == 0)
 				{
-					throw new CodeEE(trerror.DivideByZero.Text);
+					throw new CodeEE(TrError.DivideByZero.Text);
 				}
 
 				return left % right;
@@ -404,12 +404,12 @@ internal static class OperatorMethodManager
 	{
 		if (value < 0)
 		{
-			throw new CodeEE(string.Format(trerror.MultiplyNegativeToStr.Text, value.ToString()));
+			throw new CodeEE(string.Format(TrError.MultiplyNegativeToStr.Text, value.ToString()));
 		}
 
 		if (value >= 10000)
 		{
-			throw new CodeEE(string.Format(trerror.Multiply10kToStr.Text, value.ToString()));
+			throw new CodeEE(string.Format(TrError.Multiply10kToStr.Text, value.ToString()));
 		}
 
 		if (string.IsNullOrEmpty(str) || value == 0)
@@ -431,32 +431,32 @@ internal static class OperatorMethodManager
 		string typeName1;
 		if (leftType == typeof(long))
 		{
-			typeName1 = trerror.NumericType.Text;
+			typeName1 = TrError.NumericType.Text;
 		}
 		else if (leftType == typeof(string))
 		{
-			typeName1 = trerror.StringType.Text;
+			typeName1 = TrError.StringType.Text;
 		}
 		else
 		{
-			typeName1 = trerror.UnknownType.Text;
+			typeName1 = TrError.UnknownType.Text;
 		}
 
 		string typeName2;
 		if (rightType == typeof(long))
 		{
-			typeName2 = trerror.NumericType.Text;
+			typeName2 = TrError.NumericType.Text;
 		}
 		else if (rightType == typeof(string))
 		{
-			typeName2 = trerror.StringType.Text;
+			typeName2 = TrError.StringType.Text;
 		}
 		else
 		{
-			typeName2 = trerror.UnknownType.Text;
+			typeName2 = TrError.UnknownType.Text;
 		}
 
-		return new CodeEE(string.Format(trerror.CanNotAppliedBinaryOp.Text, typeName1, typeName2, OperatorManager.ToOperatorString(op)));
+		return new CodeEE(string.Format(TrError.CanNotAppliedBinaryOp.Text, typeName1, typeName2, OperatorManager.ToOperatorString(op)));
 	}
 
 	public static AExpression ReduceTernaryTerm(AExpression o1, AExpression o2, AExpression o3)
@@ -477,7 +477,7 @@ internal static class OperatorMethodManager
 				FunctionMethod.ArgumentSlots.Trusted([o1, o2, o3], method.TrustedRoles(o1, o2, o3)));
 		}
 
-		throw new CodeEE(trerror.InvalidTernaryOp.Text);
+		throw new CodeEE(TrError.InvalidTernaryOp.Text);
 	}
 
 	#region OperatorMethod SubClasses
@@ -564,12 +564,12 @@ internal static class OperatorMethodManager
 
 			if (value < 0)
 			{
-				throw new CodeEE(string.Format(trerror.MultiplyNegativeToStr.Text, value.ToString()));
+				throw new CodeEE(string.Format(TrError.MultiplyNegativeToStr.Text, value.ToString()));
 			}
 
 			if (value >= 10000)
 			{
-				throw new CodeEE(string.Format(trerror.Multiply10kToStr.Text, value.ToString()));
+				throw new CodeEE(string.Format(TrError.Multiply10kToStr.Text, value.ToString()));
 			}
 
 			if (string.IsNullOrEmpty(str) || value == 0)
@@ -600,7 +600,7 @@ internal static class OperatorMethodManager
 			long right = slots.Int(exm, 1);
 			if (right == 0)
 			{
-				throw new CodeEE(trerror.DivideByZero.Text);
+				throw new CodeEE(TrError.DivideByZero.Text);
 			}
 
 			return slots.Int(exm, 0) / right;
@@ -620,7 +620,7 @@ internal static class OperatorMethodManager
 			long right = slots.Int(exm, 1);
 			if (right == 0)
 			{
-				throw new CodeEE(trerror.DivideByZero.Text);
+				throw new CodeEE(TrError.DivideByZero.Text);
 			}
 
 			return slots.Int(exm, 0) % right;

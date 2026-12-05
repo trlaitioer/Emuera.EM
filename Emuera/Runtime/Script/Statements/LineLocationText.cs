@@ -1,7 +1,7 @@
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -23,7 +23,7 @@ internal static class LineLocationText
 			return null;
 		}
 
-		return string.Format(trerror.ErrorInFunc.Text, labelName, labelPosition.Filename, labelPosition.LineNo.ToString());
+		return string.Format(TrError.ErrorInFunc.Text, labelName, labelPosition.Filename, labelPosition.LineNo.ToString());
 	}
 
 	/// <summary>One call stack entry: the position of the line and the function it belongs to.</summary>
@@ -35,7 +35,7 @@ internal static class LineLocationText
 			return null;
 		}
 
-		return string.Format(trerror.ErrorFuncStack.Text, position.Filename, position.LineNo.ToString(), labelName);
+		return string.Format(TrError.ErrorFuncStack.Text, position.Filename, position.LineNo.ToString(), labelName);
 	}
 
 	/// <summary>"file:line@label", dropping the parts that are not usable; null when none is.</summary>

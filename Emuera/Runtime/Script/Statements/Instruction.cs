@@ -2,7 +2,7 @@ using MinorShift.Emuera.Runtime.Script.Loader;
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
@@ -20,11 +20,11 @@ internal abstract class AInstruction
 
 	public virtual void DoInstruction(ExpressionMediator exm, InstructionLine func, ProcessState state)
 	{
-		throw new ExeEE(trerror.NotImplementedOrCallError.Text);
+		throw new ExeEE(TrError.NotImplementedOrCallError.Text);
 	}
 
 	public virtual Argument? CreateArgument(InstructionLine line, ExpressionMediator exm)
 	{
-		throw new ExeEE(trerror.NotImplemented.Text);
+		throw new ExeEE(TrError.NotImplemented.Text);
 	}
 }

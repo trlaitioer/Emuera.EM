@@ -10,7 +10,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Function;
 
@@ -78,19 +78,19 @@ public class CheckArgumentTypeEx
 	/// <summary>SETVAR 规则 {String, Any} 未写 OmitStart,故第 2 槽不可空(SetVarMethod.GetIntValue 直接 Required(1))。</summary>
 	[Fact]
 	public void SetVar_WithOmittedValue_IsRejected()
-		=> AssertRejectedWith("SETVAR", trerror.ArgCanNotBeNull, 2,
+		=> AssertRejectedWith("SETVAR", TrError.ArgCanNotBeNull, 2,
 			new SingleStrTerm("TARGET"), null);
 
 	/// <summary>DT_ROW_REMOVE 规则 {String, RefInt1D, Int} 未写 OmitStart(DataTableRowRemoveMethod.GetIntValue 直接转型)。</summary>
 	[Fact]
 	public void DataTableRowRemove_WithOmittedArray_IsRejected()
-		=> AssertRejectedWith("DT_ROW_REMOVE", trerror.ArgCanNotBeNull, 2,
+		=> AssertRejectedWith("DT_ROW_REMOVE", TrError.ArgCanNotBeNull, 2,
 			new SingleStrTerm("t"), null, new SingleLongTerm(1));
 
 	/// <summary>REPLACE 规则 {String, String, RefString1D|AllowConstRef, Int} 未写 OmitStart(ReplaceMethod.GetIntValue 直接 Required(2))。</summary>
 	[Fact]
 	public void Replace_WithOmittedArray_IsRejected()
-		=> AssertRejectedWith("REPLACE", trerror.ArgCanNotBeNull, 3,
+		=> AssertRejectedWith("REPLACE", TrError.ArgCanNotBeNull, 3,
 			new SingleStrTerm("a"), new SingleStrTerm("b"), null, new SingleLongTerm(0));
 
 	/// <summary>正控制:完整实参仍通过(收紧不得误伤)。</summary>
@@ -227,7 +227,7 @@ public class CheckArgumentTypeEx
 	[InlineData("DT_SELECT", "\"t\",\"f\",\"s\",,", 4)]
 	[InlineData("DT_TOXML", "\"t\",,", 2)]
 	public void OmittableSlot_WithExplicitEmptySlot_IsRejected(string name, string inner, int slot)
-		=> AssertRejectedWith(name, trerror.ArgCanNotBeNull, slot, [.. Args(inner)]);
+		=> AssertRejectedWith(name, TrError.ArgCanNotBeNull, slot, [.. Args(inner)]);
 
 	/// <summary>
 	/// DT_ROW_ADD 的槽 1 是 <see cref="ArgTypeList.MatchVariadicGroup"/> 的变长对(name/value)首项,故它的
@@ -238,7 +238,7 @@ public class CheckArgumentTypeEx
 	public void DataTableRowAdd_WithTailEmptySlot_IsRejectedByVariadicGroup()
 	{
 		CodeEE ex = Assert.Throws<CodeEE>(() => Get("DT_ROW_ADD", [.. Args("\"t\",,")]));
-		Assert.Contains(string.Format(trerror.ArgsNotFitExpr.Text, "DT_ROW_ADD", 2, 1, 2), ex.Message);
+		Assert.Contains(string.Format(TrError.ArgsNotFitExpr.Text, "DT_ROW_ADD", 2, 1, 2), ex.Message);
 	}
 
 	/// <summary>
@@ -540,13 +540,13 @@ public class CheckArgumentTypeEx
 	/// </summary>
 	[Fact]
 	public void GSetFont_WithFontNameOnly_IsRejected()
-		=> AssertRejectedWith("GSETFONT", trerror.NotEnoughArgs, 3,
+		=> AssertRejectedWith("GSETFONT", TrError.NotEnoughArgs, 3,
 			new SingleLongTerm(0), new SingleStrTerm("f"));
 
 	/// <summary>显式空槽同理:槽 2 落回必填区间(i &lt; OmitStart),由同一处 OmitStart 一并拒绝。</summary>
 	[Fact]
 	public void GSetFont_WithOmittedFontSize_IsRejected()
-		=> AssertRejectedWith("GSETFONT", trerror.ArgCanNotBeNull, 3,
+		=> AssertRejectedWith("GSETFONT", TrError.ArgCanNotBeNull, 3,
 			new SingleLongTerm(0), new SingleStrTerm("f"), null);
 
 	/// <summary>正控制:3 实参(不写 fontStyle)与 4 实参都必须继续通过。</summary>
@@ -564,12 +564,12 @@ public class CheckArgumentTypeEx
 	/// </summary>
 	[Fact]
 	public void HotkeyState_WithStateOnly_IsRejected()
-		=> AssertRejectedWith("HOTKEY_STATE", trerror.NotEnoughArgs, 2, new SingleLongTerm(0));
+		=> AssertRejectedWith("HOTKEY_STATE", TrError.NotEnoughArgs, 2, new SingleLongTerm(0));
 
 	/// <summary>显式空槽:两槽都落回必填区间(i &lt; OmitStart = 2),由 arg-contract-02 的判据拒绝。</summary>
 	[Fact]
 	public void HotkeyState_WithOmittedState_IsRejected()
-		=> AssertRejectedWith("HOTKEY_STATE", trerror.ArgCanNotBeNull, 2,
+		=> AssertRejectedWith("HOTKEY_STATE", TrError.ArgCanNotBeNull, 2,
 			new SingleLongTerm(0), null);
 
 	/// <summary>正控制:完整两实参继续通过。</summary>
@@ -592,7 +592,7 @@ public class CheckArgumentTypeEx
 	[InlineData("MAX", "1,2,,", 3)]
 	[InlineData("MIN", "1,2,,", 3)]
 	public void MaxMin_WithExplicitEmptySlotInVariadicTail_IsRejected(string name, string inner, int slot)
-		=> AssertRejectedWith(name, trerror.ArgCanNotBeNull, slot, [.. Args(inner)]);
+		=> AssertRejectedWith(name, TrError.ArgCanNotBeNull, slot, [.. Args(inner)]);
 
 	/// <summary>正控制:填满尾部与数量省略(只写一个实参)都必须继续通过。</summary>
 	[Fact]
@@ -614,7 +614,7 @@ public class CheckArgumentTypeEx
 	[InlineData("ARRAYMSORT", "CFLAG:0,,STR:0", 2)]
 	[InlineData("ARRAYMSORT", "CFLAG:0,STR:0,,", 3)]
 	public void ArrayMsort_WithExplicitEmptySlotInVariadicTail_IsRejected(string name, string inner, int slot)
-		=> AssertRejectedWith(name, trerror.ArgCanNotBeNull, slot, [.. Args(inner)]);
+		=> AssertRejectedWith(name, TrError.ArgCanNotBeNull, slot, [.. Args(inner)]);
 
 	/// <summary>
 	/// 首槽的空槽由 `i &lt; OmitStart`(而非 NotNull)拒掉——这是修前即成立的形态,作为回归钉子,
@@ -624,7 +624,7 @@ public class CheckArgumentTypeEx
 	[InlineData("ARRAYMSORT", ",CFLAG:0", 1)]
 	[InlineData("MAX", ",2", 1)]
 	public void ConsumedVariadic_WithEmptyLeadingSlot_IsRejected(string name, string inner, int slot)
-		=> AssertRejectedWith(name, trerror.ArgCanNotBeNull, slot, [.. Args(inner)]);
+		=> AssertRejectedWith(name, TrError.ArgCanNotBeNull, slot, [.. Args(inner)]);
 
 	/// <summary>正控制:ARRAYMSORT 的填满形态与数量省略(只排序一个数组)都继续通过。</summary>
 	[Fact]
@@ -654,7 +654,7 @@ public class CheckArgumentTypeEx
 	/// <summary>一维整型变量维度不符:RefInt2D 段与 RefInt3D 段都应拒绝(修前被 RefInt3D 段放行)。</summary>
 	[Fact]
 	public void GraphicsDrawG_WithOneDimensionalIntVariableInColormatrixSlot_IsRejected()
-		=> AssertRejectedWith("GDRAWG", trerror.ArgIsNotNDIntArray, 11, 3,
+		=> AssertRejectedWith("GDRAWG", TrError.ArgIsNotNDIntArray, 11, 3,
 			GraphicsDrawGArgs(Variable("CFLAG:0")));
 
 	/// <summary>
@@ -663,7 +663,7 @@ public class CheckArgumentTypeEx
 	/// </summary>
 	[Fact]
 	public void GraphicsDrawG_WithScalarIntVariableInColormatrixSlot_IsRejected()
-		=> AssertRejectedWith("GDRAWG", trerror.ArgIsNotNDIntArray, 11, 3,
+		=> AssertRejectedWith("GDRAWG", TrError.ArgIsNotNDIntArray, 11, 3,
 			GraphicsDrawGArgs(Variable("RESULT")));
 
 	/// <summary>
@@ -689,7 +689,7 @@ public class CheckArgumentTypeEx
 	public void DtToXml_WithTwoDimensionalStringVariableInSchemaSlot_IsRejected()
 	{
 		RegisterStringArraysOnce();
-		AssertRejectedWith("DT_TOXML", trerror.ArgIsNotNDStrArray, 2, 1,
+		AssertRejectedWith("DT_TOXML", TrError.ArgIsNotNDStrArray, 2, 1,
 			new SingleStrTerm("t"), Variable("NLM32STR2D:0:0"));
 	}
 
@@ -700,7 +700,7 @@ public class CheckArgumentTypeEx
 	/// </summary>
 	[Fact]
 	public void DtToXml_WithScalarStringVariableInSchemaSlot_IsRejected()
-		=> AssertRejectedWith("DT_TOXML", trerror.ArgIsNotNDStrArray, 2, 1,
+		=> AssertRejectedWith("DT_TOXML", TrError.ArgIsNotNDStrArray, 2, 1,
 			new SingleStrTerm("t"), Variable("CALLNAME:0"));
 
 	/// <summary>三维同理:维度判据对 1 维以外的形态一律拒绝,不是只挡二维。</summary>
@@ -708,7 +708,7 @@ public class CheckArgumentTypeEx
 	public void DtToXml_WithThreeDimensionalStringVariableInSchemaSlot_IsRejected()
 	{
 		RegisterStringArraysOnce();
-		AssertRejectedWith("DT_TOXML", trerror.ArgIsNotNDStrArray, 2, 1,
+		AssertRejectedWith("DT_TOXML", TrError.ArgIsNotNDStrArray, 2, 1,
 			new SingleStrTerm("t"), Variable("NLM32STR3D:0:0:0"));
 	}
 

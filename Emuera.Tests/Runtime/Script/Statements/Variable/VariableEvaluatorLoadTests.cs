@@ -3,7 +3,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Text;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Variable;
 
@@ -65,7 +65,7 @@ public class VariableEvaluatorLoadTests : IDisposable
 		string? reason = evaluator.LoadChara("foreign");
 
 		Assert.Equal(0L, evaluator.RESULT);
-		Assert.Equal(trerror.CorruptedSaveData.Text, reason);
+		Assert.Equal(TrError.CorruptedSaveData.Text, reason);
 	}
 
 	/// <summary>二进制档在文件类型之后被截断:读取器抛的 FileEE 文案就是玩家看到的那句,
@@ -80,7 +80,7 @@ public class VariableEvaluatorLoadTests : IDisposable
 		string? reason = evaluator.LoadChara("truncated");
 
 		Assert.Equal(0L, evaluator.RESULT);
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 	}
 
 	/// <summary>路径解析失败也走返回值:原实现把 <c>getSaveDataPathG()</c> 放在任何 try 之外,而夹具里
@@ -109,7 +109,7 @@ public class VariableEvaluatorLoadTests : IDisposable
 			bool loaded = GlobalStatic.VEvaluator.LoadGlobalFile(path, out string? reason);
 
 			Assert.False(loaded);
-			Assert.Equal(trerror.CorruptedSaveData.Text, reason);
+			Assert.Equal(TrError.CorruptedSaveData.Text, reason);
 		}
 		finally
 		{
@@ -130,7 +130,7 @@ public class VariableEvaluatorLoadTests : IDisposable
 			bool loaded = GlobalStatic.VEvaluator.LoadGlobalFile(path, out string? reason);
 
 			Assert.False(loaded);
-			Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+			Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 		}
 		finally
 		{

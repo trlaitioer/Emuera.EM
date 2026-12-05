@@ -5,7 +5,7 @@ using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using System;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameData.Function;
 
@@ -61,7 +61,7 @@ internal sealed class MoneyStrMethod : FunctionMethod
 		catch (FormatException)
 		{
 			// throw new CodeEE("MONEYSTR関数の第2引数の書式指定が間違っています");
-			throw new CodeEE(string.Format(trerror.InvalidFormat.Text, Name, 2));
+			throw new CodeEE(string.Format(TrError.InvalidFormat.Text, Name, 2));
 		}
 
 		return Config.MoneyFirst ? Config.MoneyLabel + ret : ret + Config.MoneyLabel;

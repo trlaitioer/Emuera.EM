@@ -1,6 +1,6 @@
 using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.GameProc.Function;
 
@@ -55,7 +55,7 @@ internal static partial class ArgumentParser
 		{
 			if (!line.IsError)
 			{
-				errmes = trerror.ArgParsingError.Text;
+				errmes = TrError.ArgParsingError.Text;
 				return error(line, errmes);
 			}
 

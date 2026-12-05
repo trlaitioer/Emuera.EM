@@ -28,9 +28,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
-using trmb = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
-using trsl = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
+using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 
 namespace MinorShift.Emuera.GameView;
@@ -605,7 +605,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			}
 			catch
 			{
-				ParserMediator.Warn(trerror.TimeLogFileLocked.Text, null, 0);
+				ParserMediator.Warn(TrError.TimeLogFileLocked.Text, null, 0);
 			}
 
 			logWriter?.WriteLine("Init:Start");
@@ -664,7 +664,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (GlobalStatic.ForceQuitAndRestart)
 		{
-			DialogResult result = MessageBox.Show(trmb.ForceQuitAndRestart.Text,
+			DialogResult result = MessageBox.Show(TrMessageBox.ForceQuitAndRestart.Text,
 				"FORCE_QUIT_AND_RESTART",
 				MessageBoxButtons.YesNo
 			//System.Windows.MessageBoxIcon.None,
@@ -673,7 +673,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			if (result == DialogResult.Yes)
 			{
 				Program.rebootFlag = false;
-				throw new CodeEE(trerror.ForceQuitAndRestartError.Text);
+				throw new CodeEE(TrError.ForceQuitAndRestartError.Text);
 			}
 		}
 
@@ -1090,7 +1090,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		if (inputReq.DisplayTime)
 		{
 			long remainingMs = inputReq.Timelimit - _genericTimerStopwatch.ElapsedMilliseconds;
-			PrintSingleLine(trsl.Remaining.Text + $"{remainingMs / 1000.0f:0.0}");
+			PrintSingleLine(TrSystemLine.Remaining.Text + $"{remainingMs / 1000.0f:0.0}");
 			timeDisplayCount = 0;
 			inputed = false;
 		}
@@ -1132,7 +1132,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			timeDisplayCount++;
 			if (timeDisplayCount % 10 == 0 && !inputed)
 			{
-				window.Invoke(() => changeLastLine(trsl.Remaining.Text + $"{remainingMs / 1000.0f:0.0}"));
+				window.Invoke(() => changeLastLine(TrSystemLine.Remaining.Text + $"{remainingMs / 1000.0f:0.0}"));
 			}
 		}
 	}
@@ -1250,7 +1250,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			//RunningならProcessは処理を継続するべき
 			state = ConsoleState.Error;
-			PrintError(trerror.ProgramStatusError.Text);
+			PrintError(TrError.ProgramStatusError.Text);
 		}
 
 		#region EE_OUTPUTLOG
@@ -1822,7 +1822,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		catch (System.ComponentModel.Win32Exception)
 		{
 			System.Media.SystemSounds.Hand.Play();
-			PrintError(trerror.FailedOpenEditor.Text);
+			PrintError(TrError.FailedOpenEditor.Text);
 			forceUpdateGeneration();
 		}
 	}
@@ -1936,7 +1936,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (genericTimer.Enabled)
 		{
-			PrintError(trerror.CanNotInputTimerWait.Text);
+			PrintError(TrError.CanNotInputTimerWait.Text);
 			PrintError(""); //タイマー表示処理に消されちゃうかもしれないので
 			RefreshStrings(true);
 			return;
@@ -1944,7 +1944,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (IsInProcess)
 		{
-			PrintError(trerror.CanNotInputScriptRunning.Text);
+			PrintError(TrError.CanNotInputScriptRunning.Text);
 			RefreshStrings(true);
 			return;
 		}
@@ -1988,7 +1988,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (!Program.DebugMode)
 			{
-				PrintError(trerror.CanNotUseDebugWindow.Text);
+				PrintError(TrError.CanNotUseDebugWindow.Text);
 				RefreshStrings(true);
 				return;
 			}
@@ -1999,7 +1999,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (!Config.UseDebugCommand)
 			{
-				PrintError(trerror.CanNotUseDebugCommand.Text);
+				PrintError(TrError.CanNotUseDebugCommand.Text);
 				RefreshStrings(true);
 				return;
 			}
@@ -2660,22 +2660,22 @@ internal sealed partial class EmueraConsole : IDisposable
 		//	return null;
 		StringBuilder builder = new("");
 		LogicalLine? line = process.GetScaningLine();
-		builder.AppendLine(trsl.Processing.Text);
+		builder.AppendLine(TrSystemLine.Processing.Text);
 		if (line == null || line.Position == null)
 		{
-			builder.AppendLine(trsl.FileNone.Text);
-			builder.AppendLine(trsl.LineFuncNone.Text);
+			builder.AppendLine(TrSystemLine.FileNone.Text);
+			builder.AppendLine(TrSystemLine.LineFuncNone.Text);
 			builder.AppendLine("");
 		}
 		else
 		{
-			builder.AppendLine(string.Format(trsl.FileName.Text, line.Position.Value.Filename));
+			builder.AppendLine(string.Format(TrSystemLine.FileName.Text, line.Position.Value.Filename));
 			// a line that carries a position was parsed from a file and therefore has its label line
-			builder.AppendLine(string.Format(trsl.LineFuncName.Text, line.Position.Value.LineNo.ToString(), line.ParentLabelLine!.LabelName));
+			builder.AppendLine(string.Format(TrSystemLine.LineFuncName.Text, line.Position.Value.LineNo.ToString(), line.ParentLabelLine!.LabelName));
 			builder.AppendLine("");
 		}
 
-		builder.AppendLine(trsl.FuncCallStack.Text);
+		builder.AppendLine(TrSystemLine.FuncCallStack.Text);
 		for (int i = dTraceLogList.Count - 1; i >= 0; i--)
 		{
 			builder.AppendLine(dTraceLogList[i]);
@@ -2801,7 +2801,7 @@ internal sealed partial class EmueraConsole : IDisposable
 				AExpression? term = ExpressionParser.ReduceExpressionTerm(wc, TermEndWith.EoL);
 				if (term == null)
 				{
-					throw new CodeEE(trerror.CanNotInterpretedLine.Text);
+					throw new CodeEE(TrError.CanNotInterpretedLine.Text);
 				}
 
 				if (term.IsInteger)
@@ -3472,13 +3472,13 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (state == ConsoleState.Error)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenError.Text);
+			MessageBox.Show(TrError.CanNotUseWhenError.Text);
 			return;
 		}
 
 		if (state == ConsoleState.Initializing)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenInitialize.Text);
+			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
 			return;
 		}
 
@@ -3498,11 +3498,11 @@ internal sealed partial class EmueraConsole : IDisposable
 		prevState = state;
 		prevReq = inputReq;
 		state = ConsoleState.Initializing;
-		PrintSingleLine(trsl.ReloadingErb.Text, true);
+		PrintSingleLine(TrSystemLine.ReloadingErb.Text, true);
 		force_temporary = true;
 		await process.ReloadErb();
 		force_temporary = false;
-		PrintSingleLine(trsl.ReloadCompleted.Text, true);
+		PrintSingleLine(TrSystemLine.ReloadCompleted.Text, true);
 		RefreshStrings(true);
 		//強制的にボタン世代が切り替わるのを防ぐ
 		updatedGeneration = true;
@@ -3534,13 +3534,13 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (state == ConsoleState.Error)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenError.Text);
+			MessageBox.Show(TrError.CanNotUseWhenError.Text);
 			return;
 		}
 
 		if (state == ConsoleState.Initializing)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenInitialize.Text);
+			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
 			return;
 		}
 
@@ -3564,7 +3564,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			try
 			{
-				PrintSingleLine(trsl.ReloadingErb.Text, true);
+				PrintSingleLine(TrSystemLine.ReloadingErb.Text, true);
 				force_temporary = true;
 				waitingForKey = await process.ReloadPartialErb(path);
 			}
@@ -3583,7 +3583,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 			if (waitingForKey)
 			{
-				PrintSingleLine(trsl.ReloadCompleted.Text, true);
+				PrintSingleLine(TrSystemLine.ReloadCompleted.Text, true);
 			}
 			RefreshStrings(true);
 			// Prevent reload output from invalidating the current buttons.
@@ -3599,13 +3599,13 @@ internal sealed partial class EmueraConsole : IDisposable
 	{
 		if (state == ConsoleState.Error)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenError.Text);
+			MessageBox.Show(TrError.CanNotUseWhenError.Text);
 			return;
 		}
 
 		if (state == ConsoleState.Initializing)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenInitialize.Text);
+			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
 			return;
 		}
 
@@ -3633,12 +3633,12 @@ internal sealed partial class EmueraConsole : IDisposable
 		/*
 		if (state == ConsoleState.Error)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenError.Text);
+			MessageBox.Show(TrError.CanNotUseWhenError.Text);
 			return;
 		}
 		if (state == ConsoleState.Initializing)
 		{
-			MessageBox.Show(trerror.CanNotUseWhenInitialize.Text);
+			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
 			return;
 		}
 		if (genericTimer.Enabled)
@@ -3660,7 +3660,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		*/
 		AppContents.LoadContents(true);
 		//force_temporary = false;
-		PrintSingleLine(trsl.ReloadResourceMessage.Text, true);
+		PrintSingleLine(TrSystemLine.ReloadResourceMessage.Text, true);
 		/*
 		RefreshStrings(true);
 		//強制的にボタン世代が切り替わるのを防ぐ

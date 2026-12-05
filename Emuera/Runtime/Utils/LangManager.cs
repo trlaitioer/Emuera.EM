@@ -1,7 +1,7 @@
 using Microsoft.VisualBasic;
 using System;
 using System.Text;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Utils;
 
@@ -27,7 +27,7 @@ internal static class LangManager
 		}
 		catch (ArgumentException)
 		{
-			throw new CodeEE(string.Format(trerror.StringWidthConversionUnavailable.Text, function, localeId));
+			throw new CodeEE(string.Format(TrError.StringWidthConversionUnavailable.Text, function, localeId));
 		}
 	}
 

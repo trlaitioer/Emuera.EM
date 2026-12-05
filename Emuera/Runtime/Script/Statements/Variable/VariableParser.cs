@@ -2,7 +2,7 @@ using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Script.Parser;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Statements.Variable;
 
@@ -70,7 +70,7 @@ internal static class VariableParser
 
 			if (i >= 3)
 			{
-				throw new CodeEE(string.Format(trerror.TooMany2DCharaVarArg.Text, id.Code.ToString()));
+				throw new CodeEE(string.Format(TrError.TooMany2DCharaVarArg.Text, id.Code.ToString()));
 			}
 
 			wc.ShiftNext();
@@ -120,7 +120,7 @@ internal static class VariableParser
 
 				if (op1 == null || op2 == null || op3 == null)
 				{
-					throw new CodeEE(string.Format(trerror.CanNotOmit1DCharaVarArg1.Text, id.Name));
+					throw new CodeEE(string.Format(TrError.CanNotOmit1DCharaVarArg1.Text, id.Name));
 				}
 
 				terms = [op1, op2, op3];
@@ -129,7 +129,7 @@ internal static class VariableParser
 			{
 				if (op3 != null)
 				{
-					throw new CodeEE(string.Format(trerror.TooMany1DCharaVarArg.Text, id.Name));
+					throw new CodeEE(string.Format(TrError.TooMany1DCharaVarArg.Text, id.Name));
 				}
 
 				if (op1 == null && op2 == null && op3 == null && Config.Config.SystemNoTarget)
@@ -141,7 +141,7 @@ internal static class VariableParser
 				{
 					if (Config.Config.SystemNoTarget)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotOmit1DCharaVarArg2.Text, id.Name));
+						throw new CodeEE(string.Format(TrError.CanNotOmit1DCharaVarArg2.Text, id.Name));
 					}
 
 					if (op1 == null)
@@ -163,7 +163,7 @@ internal static class VariableParser
 			{
 				if (op2 != null)
 				{
-					throw new CodeEE(string.Format(trerror.TooManyCharaVarArg.Text, id.Name));
+					throw new CodeEE(string.Format(TrError.TooManyCharaVarArg.Text, id.Name));
 				}
 
 				if (op1 == null && op2 == null && op3 == null && Config.Config.SystemNoTarget)
@@ -175,7 +175,7 @@ internal static class VariableParser
 				{
 					if (Config.Config.SystemNoTarget)
 					{
-						throw new CodeEE(string.Format(trerror.CanNotOmitCharaVarArg2.Text, id.Name));
+						throw new CodeEE(string.Format(TrError.CanNotOmitCharaVarArg2.Text, id.Name));
 					}
 
 					op1 = TARGET;
@@ -193,7 +193,7 @@ internal static class VariableParser
 
 			if (op1 == null || op2 == null || op3 == null)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotOmit3DVarArg.Text, id.Name));
+				throw new CodeEE(string.Format(TrError.CanNotOmit3DVarArg.Text, id.Name));
 			}
 
 			terms = [op1, op2, op3];
@@ -207,12 +207,12 @@ internal static class VariableParser
 
 			if (op1 == null || op2 == null)
 			{
-				throw new CodeEE(string.Format(trerror.CanNotOmit2DVarArg.Text, id.Name));
+				throw new CodeEE(string.Format(TrError.CanNotOmit2DVarArg.Text, id.Name));
 			}
 
 			if (op3 != null)
 			{
-				throw new CodeEE(string.Format(trerror.TooMany2DVarArg.Text, id.Name));
+				throw new CodeEE(string.Format(TrError.TooMany2DVarArg.Text, id.Name));
 			}
 
 			terms = [op1, op2];
@@ -221,7 +221,7 @@ internal static class VariableParser
 		{
 			if (op2 != null)
 			{
-				throw new CodeEE(string.Format(trerror.TooMany1DVarArg.Text, id.Name));
+				throw new CodeEE(string.Format(TrError.TooMany1DVarArg.Text, id.Name));
 			}
 
 			if (op1 == null)
@@ -229,7 +229,7 @@ internal static class VariableParser
 				op1 = ZeroTerm;
 				if (!Config.Config.CompatiRAND && id.Code == VariableCode.RAND)
 				{
-					throw new CodeEE(trerror.OmittedRandArg.Text);
+					throw new CodeEE(TrError.OmittedRandArg.Text);
 				}
 			}
 
@@ -237,7 +237,7 @@ internal static class VariableParser
 			{
 				if (((SingleLongTerm)op1SingleTerm).Int == 0)
 				{
-					throw new CodeEE(trerror.RandArgIsZero.Text);
+					throw new CodeEE(TrError.RandArgIsZero.Text);
 				}
 			}
 
@@ -245,7 +245,7 @@ internal static class VariableParser
 		}
 		else if (op1 != null)
 		{
-			throw new CodeEE(string.Format(trerror.ZeroDVarHasArg.Text, id.Name));
+			throw new CodeEE(string.Format(TrError.ZeroDVarHasArg.Text, id.Name));
 		}
 		else
 		{

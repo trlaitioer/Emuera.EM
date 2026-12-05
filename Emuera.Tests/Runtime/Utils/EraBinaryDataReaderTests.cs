@@ -2,7 +2,7 @@ using System.Text;
 using MinorShift.Emuera.Runtime.Script;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Utils;
 
@@ -88,7 +88,7 @@ public class EraBinaryDataReaderTests
 	private static void AssertTruncatedSave(Action read)
 	{
 		FileEE ex = Assert.Throws<FileEE>(read);
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, ex.Message);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, ex.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(ex));
 	}
 
@@ -97,7 +97,7 @@ public class EraBinaryDataReaderTests
 	private static void AssertCorruptSave(Action read)
 	{
 		FileEE ex = Assert.Throws<FileEE>(read);
-		Assert.StartsWith(trerror.CorruptedSaveData.Text, ex.Message);
+		Assert.StartsWith(TrError.CorruptedSaveData.Text, ex.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(ex));
 	}
 
@@ -114,7 +114,7 @@ public class EraBinaryDataReaderTests
 	private static void AssertAbnormalBinaryData(Action read)
 	{
 		FileEE ex = Assert.Throws<FileEE>(read);
-		Assert.Equal(trerror.AbnormalBinaryData.Text, ex.Message);
+		Assert.Equal(TrError.AbnormalBinaryData.Text, ex.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(ex));
 	}
 
@@ -277,7 +277,7 @@ public class EraBinaryDataReaderTests
 		using HeaderReadFailureStream save = new();
 
 		FileEE error = Assert.Throws<FileEE>(() => EraBinaryDataReader.CreateReader(save));
-		Assert.Equal($"{trerror.CorruptedSaveData.Text} (IOException: {HeaderReadFailureStream.ErrorDetail})", error.Message);
+		Assert.Equal($"{TrError.CorruptedSaveData.Text} (IOException: {HeaderReadFailureStream.ErrorDetail})", error.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(error));
 	}
 
@@ -296,7 +296,7 @@ public class EraBinaryDataReaderTests
 		using LengthQueryFailureStream save = new();
 
 		FileEE error = Assert.Throws<FileEE>(() => EraBinaryDataReader.CreateReader(save));
-		Assert.Equal($"{trerror.CorruptedSaveData.Text} (IOException: {LengthQueryFailureStream.ErrorDetail})", error.Message);
+		Assert.Equal($"{TrError.CorruptedSaveData.Text} (IOException: {LengthQueryFailureStream.ErrorDetail})", error.Message);
 		Assert.Equal(ErrorReportKind.SaveData, ErrorReport.Classify(error));
 	}
 

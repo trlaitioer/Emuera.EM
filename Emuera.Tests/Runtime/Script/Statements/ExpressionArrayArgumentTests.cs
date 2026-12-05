@@ -6,7 +6,7 @@ using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements;
 
@@ -100,7 +100,7 @@ public class ExpressionArrayArgumentTests
 		(bool built, InstructionLine line) = Parse(text);
 		Assert.False(built, $"{text} 应被拒绝");
 		Assert.True(line.IsError, $"{text} 的行应被标错(level >= 2)");
-		Assert.Contains(string.Format(trerror.CanNotRecognizeArg.Text, slot), line.ErrMes);
+		Assert.Contains(string.Format(TrError.CanNotRecognizeArg.Text, slot), line.ErrMes);
 		Assert.Null(line.Argument);
 	}
 

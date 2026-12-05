@@ -8,7 +8,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Parser;
 
@@ -22,7 +22,7 @@ internal static class LogicalLineParser
 		//#行として不正な行でもAnalyzeに行って引っかかることがあるので、先に存在しない#～は弾いてしまう
 		if (string.IsNullOrEmpty(token))
 		{
-			ParserMediator.Warn(trerror.CanNotInterpretSharpLine.Text, position, 1);
+			ParserMediator.Warn(TrError.CanNotInterpretSharpLine.Text, position, 1);
 			return false;
 		}
 
@@ -33,22 +33,22 @@ internal static class LogicalLineParser
 				case var s when s.Equals("SINGLE", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
-						ParserMediator.Warn(trerror.UseSingleUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseSingleUserFunc.Text, position, 1);
 						break;
 					}
 					else if (!label.IsEvent)
 					{
-						ParserMediator.Warn(trerror.UsableSingleEventFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsableSingleEventFunc.Text, position, 1);
 						break;
 					}
 					else if (label.IsSingle)
 					{
-						ParserMediator.Warn(trerror.DuplicateSingle.Text, position, 1);
+						ParserMediator.Warn(TrError.DuplicateSingle.Text, position, 1);
 						break;
 					}
 					else if (label.IsOnly)
 					{
-						ParserMediator.Warn(trerror.OnlyWithSingle.Text, position, 1);
+						ParserMediator.Warn(TrError.OnlyWithSingle.Text, position, 1);
 						break;
 					}
 
@@ -57,27 +57,27 @@ internal static class LogicalLineParser
 				case var s when s.Equals("LATER", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
-						ParserMediator.Warn(trerror.UseLaterUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseLaterUserFunc.Text, position, 1);
 						break;
 					}
 					else if (!label.IsEvent)
 					{
-						ParserMediator.Warn(trerror.UsableLaterEventFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsableLaterEventFunc.Text, position, 1);
 						break;
 					}
 					else if (label.IsLater)
 					{
-						ParserMediator.Warn(trerror.DuplicateLater.Text, position, 1);
+						ParserMediator.Warn(TrError.DuplicateLater.Text, position, 1);
 						break;
 					}
 					else if (label.IsOnly)
 					{
-						ParserMediator.Warn(trerror.OnlyWithLater.Text, position, 1);
+						ParserMediator.Warn(TrError.OnlyWithLater.Text, position, 1);
 						break;
 					}
 					else if (label.IsPri)
 					{
-						ParserMediator.Warn(trerror.PriWithLater.Text, position, 1);
+						ParserMediator.Warn(TrError.PriWithLater.Text, position, 1);
 					}
 
 					label.IsLater = true;
@@ -85,27 +85,27 @@ internal static class LogicalLineParser
 				case var s when s.Equals("PRI", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
-						ParserMediator.Warn(trerror.UsePriUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsePriUserFunc.Text, position, 1);
 						break;
 					}
 					else if (!label.IsEvent)
 					{
-						ParserMediator.Warn(trerror.UsablePriEventFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsablePriEventFunc.Text, position, 1);
 						break;
 					}
 					else if (label.IsPri)
 					{
-						ParserMediator.Warn(trerror.DuplicatePri.Text, position, 1);
+						ParserMediator.Warn(TrError.DuplicatePri.Text, position, 1);
 						break;
 					}
 					else if (label.IsOnly)
 					{
-						ParserMediator.Warn(trerror.OnlyWithPri.Text, position, 1);
+						ParserMediator.Warn(TrError.OnlyWithPri.Text, position, 1);
 						break;
 					}
 					else if (label.IsLater)
 					{
-						ParserMediator.Warn(trerror.PriWithLater.Text, position, 1);
+						ParserMediator.Warn(TrError.PriWithLater.Text, position, 1);
 					}
 
 					label.IsPri = true;
@@ -113,41 +113,41 @@ internal static class LogicalLineParser
 				case var s when s.Equals("ONLY", st.ParseOptions.NameComparison):
 					if (label.IsMethod)
 					{
-						ParserMediator.Warn(trerror.UseOnlyUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseOnlyUserFunc.Text, position, 1);
 						break;
 					}
 					else if (!label.IsEvent)
 					{
-						ParserMediator.Warn(trerror.UsableOnlyEventFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsableOnlyEventFunc.Text, position, 1);
 						break;
 					}
 					else if (label.IsOnly)
 					{
-						ParserMediator.Warn(trerror.DuplicateOnly.Text, position, 1);
+						ParserMediator.Warn(TrError.DuplicateOnly.Text, position, 1);
 						break;
 					}
 					else if (OnlyLabel.Contains(label.LabelName))
 					{
-						ParserMediator.Warn(string.Format(trerror.AlreadyDeclaredOnly.Text, label.LabelName), position, 1);
+						ParserMediator.Warn(string.Format(TrError.AlreadyDeclaredOnly.Text, label.LabelName), position, 1);
 					}
 
 					OnlyLabel.Add(label.LabelName);
 					label.IsOnly = true;
 					if (label.IsPri)
 					{
-						ParserMediator.Warn(trerror.BeIgnorePri.Text, position, 1);
+						ParserMediator.Warn(TrError.BeIgnorePri.Text, position, 1);
 						label.IsPri = false;
 					}
 
 					if (label.IsLater)
 					{
-						ParserMediator.Warn(trerror.BeIgnoreLater.Text, position, 1);
+						ParserMediator.Warn(TrError.BeIgnoreLater.Text, position, 1);
 						label.IsLater = false;
 					}
 
 					if (label.IsSingle)
 					{
-						ParserMediator.Warn(trerror.BeIgnoreSingle.Text, position, 1);
+						ParserMediator.Warn(TrError.BeIgnoreSingle.Text, position, 1);
 						label.IsSingle = false;
 					}
 
@@ -156,8 +156,8 @@ internal static class LogicalLineParser
 								s.Equals("FUNCTIONS", st.ParseOptions.NameComparison):
 					if (!string.IsNullOrEmpty(label.LabelName) && char.IsDigit(label.LabelName[0]))
 					{
-						ParserMediator.Warn(string.Format(trerror.CanNotDeclaredBeginNumberFunction.Text, token), position, 1);
-						ParserMediator.MarkError(label, trerror.FuncNameBeginNumber.Text);
+						ParserMediator.Warn(string.Format(TrError.CanNotDeclaredBeginNumberFunction.Text, token), position, 1);
+						ParserMediator.MarkError(label, TrError.FuncNameBeginNumber.Text);
 						break;
 					}
 
@@ -166,17 +166,17 @@ internal static class LogicalLineParser
 						if ((label.MethodType == typeof(long) && token.SequenceEqual("FUNCTION")) ||
 							(label.MethodType == typeof(string) && token.SequenceEqual("FUNCTIONS")))
 						{
-							ParserMediator.Warn(string.Format(trerror.AlreadySharpDeclared.Text, label.LabelName, token), position, 1);
+							ParserMediator.Warn(string.Format(TrError.AlreadySharpDeclared.Text, label.LabelName, token), position, 1);
 							return false;
 						}
 
 						if (label.MethodType == typeof(long) && token.SequenceEqual("FUNCTIONS"))
 						{
-							ParserMediator.Warn(string.Format(trerror.AlreadyDeclaredSharpFunction.Text, label.LabelName), position, 2);
+							ParserMediator.Warn(string.Format(TrError.AlreadyDeclaredSharpFunction.Text, label.LabelName), position, 2);
 						}
 						else if (label.MethodType == typeof(string) && token.SequenceEqual("FUNCTION"))
 						{
-							ParserMediator.Warn(string.Format(trerror.AlreadyDeclaredSharpFunctions.Text, label.LabelName), position, 2);
+							ParserMediator.Warn(string.Format(TrError.AlreadyDeclaredSharpFunctions.Text, label.LabelName), position, 2);
 						}
 
 						return false;
@@ -184,7 +184,7 @@ internal static class LogicalLineParser
 
 					if (label.Depth == 0)
 					{
-						ParserMediator.Warn(string.Format(trerror.UseSharpInSystemFunc.Text, token), position, 2);
+						ParserMediator.Warn(string.Format(TrError.UseSharpInSystemFunc.Text, token), position, 2);
 						return false;
 					}
 
@@ -201,25 +201,25 @@ internal static class LogicalLineParser
 
 					if (label.IsPri)
 					{
-						ParserMediator.Warn(trerror.UsePriUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UsePriUserFunc.Text, position, 1);
 						label.IsPri = false;
 					}
 
 					if (label.IsLater)
 					{
-						ParserMediator.Warn(trerror.UseLaterUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseLaterUserFunc.Text, position, 1);
 						label.IsLater = false;
 					}
 
 					if (label.IsSingle)
 					{
-						ParserMediator.Warn(trerror.UseSingleUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseSingleUserFunc.Text, position, 1);
 						label.IsSingle = false;
 					}
 
 					if (label.IsOnly)
 					{
-						ParserMediator.Warn(trerror.UseOnlyUserFunc.Text, position, 1);
+						ParserMediator.Warn(TrError.UseOnlyUserFunc.Text, position, 1);
 						label.IsOnly = false;
 					}
 
@@ -230,14 +230,14 @@ internal static class LogicalLineParser
 					WordCollection wc = LexicalAnalyzer.Analyse(st, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 					if (wc.EOL)
 					{
-						ParserMediator.Warn(string.Format(trerror.SharpHasNotValidValue.Text, token), position, 2);
+						ParserMediator.Warn(string.Format(TrError.SharpHasNotValidValue.Text, token), position, 2);
 						break;
 					}
 
 					//イベント関数では指定しても無視される
 					if (label.IsEvent)
 					{
-						ParserMediator.Warn(string.Format(trerror.EventFuncIgnoreSpecified.Text, token, token[..^4]), position,
+						ParserMediator.Warn(string.Format(TrError.EventFuncIgnoreSpecified.Text, token, token[..^4]), position,
 							1);
 						break;
 					}
@@ -248,19 +248,19 @@ internal static class LogicalLineParser
 					//counts (Runtime/Script/Data/UserDefinedVariable.cs, UserDefinedVariableData.Create).
 					if (arg.Restructure(GlobalStatic.EMediator) is not SingleLongTerm { IsInteger: true } sizeTerm)
 					{
-						ParserMediator.Warn(string.Format(trerror.SharpHasNotValidValue.Text, token), position, 2);
+						ParserMediator.Warn(string.Format(TrError.SharpHasNotValidValue.Text, token), position, 2);
 						break;
 					}
 
 					if (sizeTerm.Int <= 0)
 					{
-						ParserMediator.Warn(string.Format(trerror.LocalsizeLessThan1.Text, token, sizeTerm.Int.ToString()), position, 1);
+						ParserMediator.Warn(string.Format(TrError.LocalsizeLessThan1.Text, token, sizeTerm.Int.ToString()), position, 1);
 						break;
 					}
 
 					if (sizeTerm.Int >= int.MaxValue)
 					{
-						ParserMediator.Warn(string.Format(trerror.TooManyLocalsize.Text, token, sizeTerm.Int.ToString()), position, 1);
+						ParserMediator.Warn(string.Format(TrError.TooManyLocalsize.Text, token, sizeTerm.Int.ToString()), position, 1);
 						break;
 					}
 
@@ -269,13 +269,13 @@ internal static class LogicalLineParser
 					{
 						if (GlobalStatic.IdentifierDictionary.getLocalIsForbid("LOCAL"))
 						{
-							ParserMediator.Warn(string.Format(trerror.LocalIsProhibited.Text, token, "LOCAL"), position, 2);
+							ParserMediator.Warn(string.Format(TrError.LocalIsProhibited.Text, token, "LOCAL"), position, 2);
 							break;
 						}
 
 						if (label.LocalLength > 0)
 						{
-							ParserMediator.Warn(trerror.DuplicateLocalsize.Text, position, 1);
+							ParserMediator.Warn(TrError.DuplicateLocalsize.Text, position, 1);
 						}
 
 						label.LocalLength = size;
@@ -284,13 +284,13 @@ internal static class LogicalLineParser
 					{
 						if (GlobalStatic.IdentifierDictionary.getLocalIsForbid("LOCALS"))
 						{
-							ParserMediator.Warn(string.Format(trerror.LocalIsProhibited.Text, token, "LOCALS"), position, 2);
+							ParserMediator.Warn(string.Format(TrError.LocalIsProhibited.Text, token, "LOCALS"), position, 2);
 							break;
 						}
 
 						if (label.LocalsLength > 0)
 						{
-							ParserMediator.Warn(trerror.DuplicateLocalssize.Text, position, 1);
+							ParserMediator.Warn(TrError.DuplicateLocalssize.Text, position, 1);
 						}
 
 						label.LocalsLength = size;
@@ -305,19 +305,19 @@ internal static class LogicalLineParser
 					UserDefinedVariableData data = UserDefinedVariableData.Create(wc, token.SequenceEqual("DIMS"), true, position);
 					if (!label.AddPrivateVariable(data))
 					{
-						ParserMediator.Warn(string.Format(trerror.VarNameAlreadyUsed.Text, data.Name), position, 2);
+						ParserMediator.Warn(string.Format(TrError.VarNameAlreadyUsed.Text, data.Name), position, 2);
 						return false;
 					}
 
 					if (!wc.EOL)
 					{
-						ParserMediator.Warn(trerror.ExtraCharacterAfterSharp.Text, position, 1);
+						ParserMediator.Warn(TrError.ExtraCharacterAfterSharp.Text, position, 1);
 					}
 
 					break;
 				}
 				default:
-					ParserMediator.Warn(trerror.CanNotInterpretSharpLine.Text, position, 1);
+					ParserMediator.Warn(TrError.CanNotInterpretSharpLine.Text, position, 1);
 					break;
 			}
 		}
@@ -350,7 +350,7 @@ internal static class LogicalLineParser
 			WordCollection wc = LexicalAnalyzer.Analyse(stream, LexEndWith.EoL, LexAnalyzeFlag.AllowAssignment);
 			if (wc.EOL || wc.Current is not IdentifierWord iw)
 			{
-				return err(position, isFunction, ref labelName, trerror.InvalidFunc.Text);
+				return err(position, isFunction, ref labelName, TrError.InvalidFunc.Text);
 			}
 
 			labelName = iw.Code;
@@ -370,7 +370,7 @@ internal static class LogicalLineParser
 			{
 				if (!wc.EOL)
 				{
-					ParserMediator.Warn(trerror.LabelHasArg.Text, position, 1);
+					ParserMediator.Warn(TrError.LabelHasArg.Text, position, 1);
 				}
 
 				return new GotoLabelLine(position, labelName);
@@ -466,11 +466,11 @@ internal static class LogicalLineParser
 				{
 					if (op == '+')
 					{
-						errMes = trerror.StartedPlusButNotIncrement.Text;
+						errMes = TrError.StartedPlusButNotIncrement.Text;
 					}
 					else
 					{
-						errMes = trerror.StartedMinusButNotDecrement.Text;
+						errMes = TrError.StartedMinusButNotDecrement.Text;
 					}
 
 					return new InvalidLine(position, errMes);
@@ -502,7 +502,7 @@ internal static class LogicalLineParser
 						// them), and there is nothing to register on in that case.
 						if (parentLine == null)
 						{
-							return new InvalidLine(position, trerror.LineBeforeFunc.Text);
+							return new InvalidLine(position, TrError.LineBeforeFunc.Text);
 						}
 
 						InstructionLine line = new(position, func, stream) { ParentLabelLine = parentLine };
@@ -623,12 +623,12 @@ internal static class LogicalLineParser
 					{
 						if (current == '　')
 						{
-							errMes = string.Format(trerror.InvalidCharacterAfterInstruction1.Text,
+							errMes = string.Format(TrError.InvalidCharacterAfterInstruction1.Text,
 								Config.Config.GetConfigName(ConfigCode.SystemAllowFullSpace));
 						}
 						else
 						{
-							errMes = trerror.InvalidCharacterAfterInstruction2.Text;
+							errMes = TrError.InvalidCharacterAfterInstruction2.Text;
 						}
 
 						return new InvalidLine(position, errMes) { ParentLabelLine = parentLine };
@@ -642,7 +642,7 @@ internal static class LogicalLineParser
 			LexicalAnalyzer.SkipWhiteSpace(stream);
 			if (stream.EOS)
 			{
-				errMes = trerror.CanNotInterpretedLine.Text;
+				errMes = TrError.CanNotInterpretedLine.Text;
 				return new InvalidLine(position, errMes);
 			}
 
@@ -658,7 +658,7 @@ internal static class LogicalLineParser
 			}
 			catch (CodeEE)
 			{
-				errMes = trerror.CanNotInterpretedLine.Text;
+				errMes = TrError.CanNotInterpretedLine.Text;
 				return new InvalidLine(position, errMes);
 			}
 			//eramaker互換警告
@@ -673,7 +673,7 @@ internal static class LogicalLineParser
 
 			if (assignOP == OperatorCode.Equal)
 			{
-				ParserMediator.Warn(trerror.Use2EqualToAssign.Text, position, 0);
+				ParserMediator.Warn(TrError.Use2EqualToAssign.Text, position, 0);
 
 				//"=="を代入文に使うのは本当はおかしいが結構使われているので仕様にする
 				assignOP = OperatorCode.Assignment;

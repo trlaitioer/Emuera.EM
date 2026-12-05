@@ -7,7 +7,7 @@ using MinorShift.Emuera.Runtime.Script.Statements.Variable;
 using MinorShift.Emuera.Runtime.Utils;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Script.Data;
 
@@ -148,7 +148,7 @@ internal sealed class StrForm
 						continue;
 				}
 
-				throw new ExeEE(trerror.StrFormUnexpected.Text);
+				throw new ExeEE(TrError.StrFormUnexpected.Text);
 			}
 
 			WordCollection? wc;
@@ -161,7 +161,7 @@ internal sealed class StrForm
 					operand = ExpressionParser.ReduceIntegerTerm(wc, TermEndWith.EoL);
 					if (!wc.EOL)
 					{
-						throw new CodeEE(trerror.AbnormalFirstOperand.Text);
+						throw new CodeEE(TrError.AbnormalFirstOperand.Text);
 					}
 				}
 				else
@@ -185,10 +185,10 @@ internal sealed class StrForm
 			{
 				if (SWT is CurlyBraceSubWord)
 				{
-					throw new CodeEE(trerror.EmptyBrace.Text);
+					throw new CodeEE(TrError.EmptyBrace.Text);
 				}
 
-				throw new CodeEE(trerror.EmptyPer.Text);
+				throw new CodeEE(TrError.EmptyPer.Text);
 			}
 
 			AExpression? second = null;
@@ -203,7 +203,7 @@ internal sealed class StrForm
 				{
 					if (wc.Current is not IdentifierWord id)
 					{
-						throw new CodeEE(trerror.NotSpecifiedLR.Text);
+						throw new CodeEE(TrError.NotSpecifiedLR.Text);
 					}
 
 					if (string.Equals(id.Code, "LEFT", wc.ParseOptions.NameComparison)) //標準RIGHT
@@ -212,7 +212,7 @@ internal sealed class StrForm
 					}
 					else if (!string.Equals(id.Code, "RIGHT", wc.ParseOptions.NameComparison))
 					{
-						throw new CodeEE(trerror.OtherThanLR.Text);
+						throw new CodeEE(TrError.OtherThanLR.Text);
 					}
 
 					wc.ShiftNext();
@@ -220,7 +220,7 @@ internal sealed class StrForm
 
 				if (!wc.EOL)
 				{
-					throw new CodeEE(trerror.ExtraCharacterLR.Text);
+					throw new CodeEE(TrError.ExtraCharacterLR.Text);
 				}
 			}
 
@@ -228,7 +228,7 @@ internal sealed class StrForm
 			{
 				if (!operand.IsInteger)
 				{
-					throw new CodeEE(trerror.IsNotNumericBrace.Text);
+					throw new CodeEE(TrError.IsNotNumericBrace.Text);
 				}
 
 				termArray[i] = new FunctionMethodTerm(formatCurlyBrace,
@@ -238,7 +238,7 @@ internal sealed class StrForm
 
 			if (!operand.IsString)
 			{
-				throw new CodeEE(trerror.IsNotStringPer.Text);
+				throw new CodeEE(TrError.IsNotStringPer.Text);
 			}
 
 			termArray[i] = new FunctionMethodTerm(formatPercent,
@@ -339,12 +339,12 @@ internal sealed class StrForm
 
 		internal override string CheckArgumentType(string name, List<AExpression?> arguments, out int matchedIdx)
 		{
-			throw new ExeEE(trerror.TypeCheckIsCallersResponsibility.Text);
+			throw new ExeEE(TrError.TypeCheckIsCallersResponsibility.Text);
 		}
 
 		public override long GetIntValue(ExpressionMediator exm, ArgumentSlots slots)
 		{
-			throw new ExeEE(trerror.ReturnTypeMismatch.Text);
+			throw new ExeEE(TrError.ReturnTypeMismatch.Text);
 		}
 
 		public override SingleTerm GetReturnValue(ExpressionMediator exm, ArgumentSlots slots)

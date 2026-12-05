@@ -1,7 +1,7 @@
 using MinorShift.Emuera;
 using MinorShift.Emuera.Runtime.Script.Statements;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements;
 
@@ -27,7 +27,7 @@ public class DebugWatchExpressionTests
 		{
 			string text = Value(expression);
 
-			Assert.Equal(trerror.CanNotInterpretedExpression.Text, text);
+			Assert.Equal(TrError.CanNotInterpretedExpression.Text, text);
 			Assert.DoesNotContain(nameof(NullReferenceException), text);
 		}
 	}

@@ -5,7 +5,7 @@ using MinorShift.Emuera.Runtime.Script.Statements;
 using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.PluginSystem;
 using Xunit;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Utils.PluginSystem;
 
@@ -53,7 +53,7 @@ public class PluginManagerTests
 		Assert.Throws<CodeEE>(() => PluginManager.GetInstance().ExecuteLine(""));
 		Assert.Throws<CodeEE>(() => PluginManager.GetInstance().ExecuteLine("   \t "));
 		// @/$ 行与无法解释的行:InvalidLine,返回该行自身的错误(此前是无效引用转换直接崩)
-		Assert.NotEqual(trerror.InvalidDebugCommand.Text,
+		Assert.NotEqual(TrError.InvalidDebugCommand.Text,
 			Assert.Throws<CodeEE>(() => PluginManager.GetInstance().ExecuteLine("@FOO")).Message);
 		Assert.Throws<CodeEE>(() => PluginManager.GetInstance().ExecuteLine("__NO_SUCH_COMMAND__"));
 	}

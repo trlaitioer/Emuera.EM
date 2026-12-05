@@ -11,7 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using static MinorShift.Emuera.Runtime.Utils.EvilMask.Shape;
 using static MinorShift.Emuera.Runtime.Utils.EvilMask.Utils;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.UI.Game;
 
@@ -236,7 +236,7 @@ internal static class HtmlManager
 		}
 		else
 		{
-			throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word));
+			throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word));
 		}
 
 		string[] tokens = attrValue.Split(',');
@@ -268,7 +268,7 @@ internal static class HtmlManager
 
 				break;
 			default:
-				throw new CodeEE(string.Format(trerror.CanNotInterpretAttribute.Text, attrValue));
+				throw new CodeEE(string.Format(TrError.CanNotInterpretAttribute.Text, attrValue));
 		}
 	}
 
@@ -670,12 +670,12 @@ internal static class HtmlManager
 				cssList.Add(new ConsoleStyledString(txt, state.GetSS()));
 				if (state.FlagPClosed)
 				{
-					throw new CodeEE(trerror.TextAfterP.Text);
+					throw new CodeEE(TrError.TextAfterP.Text);
 				}
 
 				if (state.FlagNobrClosed)
 				{
-					throw new CodeEE(trerror.TextAfterNobr.Text);
+					throw new CodeEE(TrError.TextAfterNobr.Text);
 				}
 
 				break;
@@ -695,7 +695,7 @@ internal static class HtmlManager
 				found = st.Find("-->");
 				if (found < 0)
 				{
-					throw new CodeEE(trerror.NotFoundCloseTag.Text);
+					throw new CodeEE(TrError.NotFoundCloseTag.Text);
 				}
 
 				st.CurrentPosition += found + 3;
@@ -713,7 +713,7 @@ internal static class HtmlManager
 				AConsoleDisplayNode? part = tagAnalyze(state, st);
 				if (st.Current != '>')
 				{
-					throw new CodeEE(trerror.NotFoundTerminateTag.Text);
+					throw new CodeEE(TrError.NotFoundTerminateTag.Text);
 				}
 
 				if (part != null)
@@ -733,7 +733,7 @@ internal static class HtmlManager
 						{
 							if (state.CurrentButtonTag != null || state.FontStyle != FontStyle.Regular || state.FonttagList.Count > 0)
 							{
-								throw new CodeEE(trerror.TagIsNotClosed.Text);
+								throw new CodeEE(TrError.TagIsNotClosed.Text);
 							}
 
 							MixedNum width = state.CurrentDivTag.Width;
@@ -811,14 +811,14 @@ internal static class HtmlManager
 
 		if (state.CurrentDivTag != null)
 		{
-			throw new CodeEE(trerror.TagIsNotClosed.Text);
+			throw new CodeEE(TrError.TagIsNotClosed.Text);
 		}
 
 		#endregion
 
 		if (state.CurrentButtonTag != null || state.FontStyle != FontStyle.Regular || state.FonttagList.Count > 0)
 		{
-			throw new CodeEE(trerror.TagIsNotClosed.Text);
+			throw new CodeEE(TrError.TagIsNotClosed.Text);
 		}
 
 		if (cssList.Count > 0)
@@ -841,12 +841,12 @@ internal static class HtmlManager
 			{
 				if (!state.FlagNobr)
 				{
-					throw new CodeEE(trerror.CanNotUsePosWithoutNobr.Text);
+					throw new CodeEE(TrError.CanNotUsePosWithoutNobr.Text);
 				}
 
 				if (state.Alignment != DisplayLineAlignment.LEFT)
 				{
-					throw new CodeEE(trerror.CanOnlyUsePosAssignmentLR.Text);
+					throw new CodeEE(TrError.CanOnlyUsePosAssignmentLR.Text);
 				}
 
 				break;
@@ -950,10 +950,10 @@ internal static class HtmlManager
 			{
 				if (found < 0)
 				{
-					throw new CodeEE(trerror.MissingSemicolon.Text);
+					throw new CodeEE(TrError.MissingSemicolon.Text);
 				}
 
-				throw new CodeEE(trerror.ContinuouslyAndSemicolon.Text);
+				throw new CodeEE(TrError.ContinuouslyAndSemicolon.Text);
 			}
 
 			string escWordRow = str.Substring(index + 1, found - index - 1);
@@ -973,7 +973,7 @@ internal static class HtmlManager
 					int iBbase = 10;
 					if (escWord[0] != '#')
 					{
-						throw new CodeEE(string.Format(trerror.InvalidCharacterReference.Text, escWordRow));
+						throw new CodeEE(string.Format(TrError.InvalidCharacterReference.Text, escWordRow));
 					}
 
 					if (escWord.Length > 1 && escWord[1] == 'x')
@@ -992,12 +992,12 @@ internal static class HtmlManager
 					}
 					catch
 					{
-						throw new CodeEE(string.Format(trerror.InvalidCharacterReference.Text, escWordRow));
+						throw new CodeEE(string.Format(TrError.InvalidCharacterReference.Text, escWordRow));
 					}
 
 					if (unicode is < 0 or > 0xFFFF)
 					{
-						throw new CodeEE(string.Format(trerror.OoRUnicodeHtml.Text, escWordRow));
+						throw new CodeEE(string.Format(TrError.OoRUnicodeHtml.Text, escWordRow));
 					}
 
 					b.Append((char)unicode);
@@ -1197,7 +1197,7 @@ internal static class HtmlManager
 				case "s":
 					if ((state.FontStyle & endStyle) == FontStyle.Regular)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, tag));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, tag));
 					}
 
 					state.FontStyle ^= endStyle;
@@ -1205,7 +1205,7 @@ internal static class HtmlManager
 				case "p":
 					if (!state.FlagP || state.FlagPClosed)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "p"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "p"));
 					}
 
 					state.FlagPClosed = true;
@@ -1213,7 +1213,7 @@ internal static class HtmlManager
 				case "nobr":
 					if (!state.FlagNobr || state.FlagNobrClosed)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "nobr"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "nobr"));
 					}
 
 					state.FlagNobrClosed = true;
@@ -1221,7 +1221,7 @@ internal static class HtmlManager
 				case "font":
 					if (state.FonttagList.Count == 0)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "font"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "font"));
 					}
 
 					state.FonttagList.RemoveAt(state.FonttagList.Count - 1);
@@ -1229,7 +1229,7 @@ internal static class HtmlManager
 				case "button":
 					if (state.CurrentButtonTag is not { IsButtonTag: true })
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "button"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "button"));
 					}
 
 					state.CurrentButtonTag = null;
@@ -1238,7 +1238,7 @@ internal static class HtmlManager
 				case "nonbutton":
 					if (state.CurrentButtonTag == null || state.CurrentButtonTag.IsButtonTag)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "nonbutton"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "nonbutton"));
 					}
 
 					state.CurrentButtonTag = null;
@@ -1250,7 +1250,7 @@ internal static class HtmlManager
 				case "clearbutton":
 					if (!state.FlagClearButton)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "clearbutton"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "clearbutton"));
 					}
 
 					state.FlagClearButton = false;
@@ -1264,7 +1264,7 @@ internal static class HtmlManager
 				case "div":
 					if (state.CurrentDivTag == null)
 					{
-						throw new CodeEE(string.Format(trerror.UnexpectedCloseTag.Text, "div"));
+						throw new CodeEE(string.Format(TrError.UnexpectedCloseTag.Text, "div"));
 					}
 
 					state.CurrentDivTag = null;
@@ -1273,7 +1273,7 @@ internal static class HtmlManager
 				#endregion
 
 				default:
-					throw new CodeEE(string.Format(trerror.CanNotInterpretCloseTag.Text, tag));
+					throw new CodeEE(string.Format(TrError.CanNotInterpretCloseTag.Text, tag));
 			}
 			//goto error;
 		}
@@ -1317,12 +1317,12 @@ internal static class HtmlManager
 			case "s":
 				if (wc != null)
 				{
-					throw new CodeEE(string.Format(trerror.AttributeSetToTag.Text, tag));
+					throw new CodeEE(string.Format(TrError.AttributeSetToTag.Text, tag));
 				}
 
 				if ((state.FontStyle & newStyle) != FontStyle.Regular)
 				{
-					throw new CodeEE(string.Format(trerror.DuplicateTag.Text, tag));
+					throw new CodeEE(string.Format(TrError.DuplicateTag.Text, tag));
 				}
 
 				state.FontStyle |= newStyle;
@@ -1330,7 +1330,7 @@ internal static class HtmlManager
 			case "br":
 				if (wc != null)
 				{
-					throw new CodeEE(string.Format(trerror.AttributeSetToTag.Text, tag));
+					throw new CodeEE(string.Format(TrError.AttributeSetToTag.Text, tag));
 				}
 
 				state.FlagBr = true;
@@ -1338,17 +1338,17 @@ internal static class HtmlManager
 			case "nobr":
 				if (wc != null)
 				{
-					throw new CodeEE(string.Format(trerror.AttributeSetToTag.Text, tag));
+					throw new CodeEE(string.Format(TrError.AttributeSetToTag.Text, tag));
 				}
 
 				if (!state.LineHead)
 				{
-					throw new CodeEE(string.Format(trerror.TagIsNotBegin.Text, "nobr"));
+					throw new CodeEE(string.Format(TrError.TagIsNotBegin.Text, "nobr"));
 				}
 
 				if (state.FlagNobr)
 				{
-					throw new CodeEE(string.Format(trerror.DuplicateTag.Text, "nobr"));
+					throw new CodeEE(string.Format(TrError.DuplicateTag.Text, "nobr"));
 				}
 
 				state.FlagNobr = true;
@@ -1357,17 +1357,17 @@ internal static class HtmlManager
 			{
 				if (wc == null)
 				{
-					throw new CodeEE(string.Format(trerror.TagHasNotAttribute.Text, tag));
+					throw new CodeEE(string.Format(TrError.TagHasNotAttribute.Text, tag));
 				}
 
 				if (!state.LineHead)
 				{
-					throw new CodeEE(string.Format(trerror.TagIsNotBegin.Text, "p"));
+					throw new CodeEE(string.Format(TrError.TagIsNotBegin.Text, "p"));
 				}
 
 				if (state.FlagNobr)
 				{
-					throw new CodeEE(string.Format(trerror.DuplicateTag.Text, "p"));
+					throw new CodeEE(string.Format(TrError.DuplicateTag.Text, "p"));
 				}
 
 				word = wc.Current as IdentifierWord;
@@ -1383,7 +1383,7 @@ internal static class HtmlManager
 
 				if (!word.Code.Equals("align", StringComparison.OrdinalIgnoreCase))
 				{
-					throw new CodeEE(string.Format(trerror.CanNotInterpretPAttribute.Text, word.Code));
+					throw new CodeEE(string.Format(TrError.CanNotInterpretPAttribute.Text, word.Code));
 				}
 
 				string attrValue = Unescape(attr.Str);
@@ -1399,7 +1399,7 @@ internal static class HtmlManager
 						state.Alignment = DisplayLineAlignment.RIGHT;
 						break;
 					default:
-						throw new CodeEE(string.Format(trerror.CanNotInterpretAttribute.Text, attr.Str));
+						throw new CodeEE(string.Format(TrError.CanNotInterpretAttribute.Text, attr.Str));
 				}
 
 				state.FlagP = true;
@@ -1409,7 +1409,7 @@ internal static class HtmlManager
 			{
 				if (wc == null)
 				{
-					throw new CodeEE(string.Format(trerror.TagHasNotAttribute.Text, tag));
+					throw new CodeEE(string.Format(TrError.TagHasNotAttribute.Text, tag));
 				}
 
 				string attrValue;
@@ -1443,7 +1443,7 @@ internal static class HtmlManager
 					{
 						if (src != null)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						src = attrValue;
@@ -1452,7 +1452,7 @@ internal static class HtmlManager
 					{
 						if (srcb != null)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						srcb = attrValue;
@@ -1461,7 +1461,7 @@ internal static class HtmlManager
 					{
 						if (srcm != null)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						srcm = attrValue;
@@ -1480,7 +1480,7 @@ internal static class HtmlManager
 					}
 					else
 					{
-						throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+						throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
 				}
 
@@ -1488,7 +1488,7 @@ internal static class HtmlManager
 
 				if (src == null)
 				{
-					throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "src"));
+					throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "src"));
 				}
 
 				return new ConsoleImagePart(src, srcb, srcm, height, width, ypos);
@@ -1500,7 +1500,7 @@ internal static class HtmlManager
 			{
 				if (state.CurrentDivTag != null)
 				{
-					throw new CodeEE(string.Format(trerror.NestedTag.Text, "div"));
+					throw new CodeEE(string.Format(TrError.NestedTag.Text, "div"));
 				}
 
 				MixedNum? x = null;
@@ -1546,19 +1546,19 @@ internal static class HtmlManager
 					{
 						if (depth != 0)
 						{
-							throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, attr));
+							throw new CodeEE(string.Format(TrError.AttributeCanNotInterpretNum.Text, tag, attr));
 						}
 
 						if (!int.TryParse(attrValue, out depth))
 						{
-							throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, attr));
+							throw new CodeEE(string.Format(TrError.AttributeCanNotInterpretNum.Text, tag, attr));
 						}
 					}
 					else if (word.Code.Equals("color", StringComparison.OrdinalIgnoreCase))
 					{
 						if (color >= 0)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						color = stringToColorInt32(attrValue);
@@ -1568,7 +1568,7 @@ internal static class HtmlManager
 						string[] tokens = attrValue.Split(',');
 						if (tokens.Length != 2)
 						{
-							throw new CodeEE(string.Format(trerror.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attrValue));
+							throw new CodeEE(string.Format(TrError.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attrValue));
 						}
 
 						for (int i = 0; i < tokens.Length; i++)
@@ -1586,7 +1586,7 @@ internal static class HtmlManager
 						string[] tokens = attrValue.Split(',');
 						if (tokens.Length != 4)
 						{
-							throw new CodeEE(string.Format(trerror.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attrValue));
+							throw new CodeEE(string.Format(TrError.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attrValue));
 						}
 
 						for (int i = 0; i < tokens.Length; i++)
@@ -1618,23 +1618,23 @@ internal static class HtmlManager
 						}
 						else
 						{
-							throw new CodeEE(string.Format(trerror.CanNotInterpretAttribute.Text, attrValue));
+							throw new CodeEE(string.Format(TrError.CanNotInterpretAttribute.Text, attrValue));
 						}
 					}
 					else if (!TryParseStyledBoxModel(ref box, tag, word.Code, attrValue))
 					{
-						throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+						throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
 				}
 
 				if (width == null)
 				{
-					throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "width"));
+					throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "width"));
 				}
 
 				if (height == null)
 				{
-					throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "height"));
+					throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "height"));
 				}
 
 				state.CurrentDivTag = new HtmlDivTag(x!, y!, width, height, depth, color, box, isRelative);
@@ -1648,7 +1648,7 @@ internal static class HtmlManager
 			{
 				if (wc == null)
 				{
-					throw new CodeEE(string.Format(trerror.TagHasNotAttribute.Text, tag));
+					throw new CodeEE(string.Format(TrError.TagHasNotAttribute.Text, tag));
 				}
 
 				#region EM_私家版_HTMLパラメータ拡張
@@ -1677,7 +1677,7 @@ internal static class HtmlManager
 						case "color":
 							if (color >= 0)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							color = stringToColorInt32(attrValue);
@@ -1685,7 +1685,7 @@ internal static class HtmlManager
 						case "bcolor":
 							if (bcolor >= 0)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							bcolor = stringToColorInt32(attrValue);
@@ -1693,7 +1693,7 @@ internal static class HtmlManager
 						case "type":
 							if (type != null)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							type = attrValue;
@@ -1701,7 +1701,7 @@ internal static class HtmlManager
 						case "param":
 							if (param != null)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							{
@@ -1716,14 +1716,14 @@ internal static class HtmlManager
 									{
 										if (!int.TryParse(tokens[i].AsSpan(0, tokens[i].Length - 2), out param[i].num))
 										{
-											throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, word.Code));
+											throw new CodeEE(string.Format(TrError.AttributeCanNotInterpretNum.Text, tag, word.Code));
 										}
 
 										param[i].isPx = true;
 									}
 									else if (!int.TryParse(tokens[i], out param[i].num))
 									{
-										throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, word.Code));
+										throw new CodeEE(string.Format(TrError.AttributeCanNotInterpretNum.Text, tag, word.Code));
 									}
 									//if (!int.TryParse(tokens[i], out param[i]))
 									//	throw new CodeEE("<" + tag + ">タグの" + word.Code + "属性の属性値が数値として解釈できません");
@@ -1732,18 +1732,18 @@ internal static class HtmlManager
 								break;
 							}
 						default:
-							throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
 				}
 
 				if (param == null)
 				{
-					throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "param"));
+					throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "param"));
 				}
 
 				if (type == null)
 				{
-					throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "type"));
+					throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "type"));
 				}
 
 				Color c = Config.ForeColor;
@@ -1767,7 +1767,7 @@ internal static class HtmlManager
 			{
 				if (state.CurrentButtonTag != null)
 				{
-					throw new CodeEE(trerror.NestedButtonTag.Text);
+					throw new CodeEE(TrError.NestedButtonTag.Text);
 				}
 
 				HtmlAnalzeStateButtonTag buttonTag = new();
@@ -1794,12 +1794,12 @@ internal static class HtmlManager
 					{
 						if (!isButton)
 						{
-							throw new CodeEE(string.Format(trerror.NotSetAttribute.Text, tag, "value"));
+							throw new CodeEE(string.Format(TrError.NotSetAttribute.Text, tag, "value"));
 						}
 
 						if (value != null)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						value = attrValue;
@@ -1808,7 +1808,7 @@ internal static class HtmlManager
 					{
 						if (buttonTag.ButtonTitle != null)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						buttonTag.ButtonTitle = attrValue;
@@ -1818,12 +1818,12 @@ internal static class HtmlManager
 						//throw new NotImplCodeEE();
 						if (buttonTag.PointXisLocked)
 						{
-							throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 						}
 
 						if (!int.TryParse(attrValue, out int pos))
 						{
-							throw new CodeEE(string.Format(trerror.AttributeCanNotInterpretNum.Text, tag, "pos"));
+							throw new CodeEE(string.Format(TrError.AttributeCanNotInterpretNum.Text, tag, "pos"));
 						}
 
 						buttonTag.PointX = pos;
@@ -1831,7 +1831,7 @@ internal static class HtmlManager
 					}
 					else
 					{
-						throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+						throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
 				}
 
@@ -1883,7 +1883,7 @@ internal static class HtmlManager
 			{
 				if (state.FlagClearButton)
 				{
-					throw new CodeEE(string.Format(trerror.NestedTag.Text, "clearbutton"));
+					throw new CodeEE(string.Format(TrError.NestedTag.Text, "clearbutton"));
 				}
 
 				if (wc != null)
@@ -1910,12 +1910,12 @@ internal static class HtmlManager
 							}
 							else if (val != "false")
 							{
-								throw new CodeEE(string.Format(trerror.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attr.Str));
+								throw new CodeEE(string.Format(TrError.ClearbuttonAttributeCanNotInterpretNum.Text, tag, word.Code, attr.Str));
 							}
 						}
 						else
 						{
-							throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 						}
 					}
 				}
@@ -1930,7 +1930,7 @@ internal static class HtmlManager
 			{
 				if (wc == null)
 				{
-					throw new CodeEE(string.Format(trerror.TagHasNotAttribute.Text, tag));
+					throw new CodeEE(string.Format(TrError.TagHasNotAttribute.Text, tag));
 				}
 
 				HtmlAnalzeStateFontTag font = new();
@@ -1953,7 +1953,7 @@ internal static class HtmlManager
 						case "color":
 							if (font.Color >= 0)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							font.Color = stringToColorInt32(attrValue);
@@ -1961,7 +1961,7 @@ internal static class HtmlManager
 						case "bcolor":
 							if (font.BColor >= 0)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							font.BColor = stringToColorInt32(attrValue);
@@ -1969,7 +1969,7 @@ internal static class HtmlManager
 						case "face":
 							if (font.FontName != null)
 							{
-								throw new CodeEE(string.Format(trerror.DuplicateAttribute.Text, tag, word.Code));
+								throw new CodeEE(string.Format(TrError.DuplicateAttribute.Text, tag, word.Code));
 							}
 
 							font.FontName = attrValue;
@@ -1987,7 +1987,7 @@ internal static class HtmlManager
 						//		break;
 						//	}
 						default:
-							throw new CodeEE(string.Format(trerror.CanNotInterpretAttributeName.Text, tag, word.Code));
+							throw new CodeEE(string.Format(TrError.CanNotInterpretAttributeName.Text, tag, word.Code));
 					}
 				}
 
@@ -2020,14 +2020,14 @@ internal static class HtmlManager
 
 
 	error:
-		throw new CodeEE(string.Format(trerror.HtmlTagError.Text, st.RowString));
+		throw new CodeEE(string.Format(TrError.HtmlTagError.Text, st.RowString));
 	}
 
 	private static int stringToColorInt32(string str)
 	{
 		if (str.Length == 0)
 		{
-			throw new CodeEE(trerror.RequireColorCode.Text);
+			throw new CodeEE(TrError.RequireColorCode.Text);
 		}
 
 		int i;
@@ -2039,12 +2039,12 @@ internal static class HtmlManager
 				i = Convert.ToInt32(colorvalue, 16);
 				if (i is < 0 or > 0xFFFFFF)
 				{
-					throw new CodeEE(string.Format(trerror.OoRColorValue.Text, colorvalue));
+					throw new CodeEE(string.Format(TrError.OoRColorValue.Text, colorvalue));
 				}
 			}
 			catch
 			{
-				throw new CodeEE(string.Format(trerror.CanNotInterpretNumValue.Text, colorvalue));
+				throw new CodeEE(string.Format(TrError.CanNotInterpretNumValue.Text, colorvalue));
 			}
 		}
 		else
@@ -2054,7 +2054,7 @@ internal static class HtmlManager
 			{
 				if (str.Equals("transparent", StringComparison.OrdinalIgnoreCase))
 				{
-					throw new CodeEE(trerror.TransparentUnsupported.Text);
+					throw new CodeEE(TrError.TransparentUnsupported.Text);
 				}
 
 				try
@@ -2063,11 +2063,11 @@ internal static class HtmlManager
 				}
 				catch //16進数でもない
 				{
-					throw new CodeEE(trerror.InvalidColorName.Text);
+					throw new CodeEE(TrError.InvalidColorName.Text);
 				}
 
 				//#RRGGBBを意図したのかもしれない
-				throw new CodeEE(string.Format(trerror.InvalidColorName2.Text, str));
+				throw new CodeEE(string.Format(TrError.InvalidColorName2.Text, str));
 			}
 
 			i = (color.R * 0x10000) + (color.G * 0x100) + color.B;

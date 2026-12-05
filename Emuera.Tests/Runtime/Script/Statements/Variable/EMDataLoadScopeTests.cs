@@ -14,7 +14,7 @@ using System.Xml;
 using Xunit;
 using static Emuera.Tests.Runtime.Script.Statements.Function.BuiltinFunctionTestKit;
 using Config = MinorShift.Emuera.Runtime.Config.Config;
-using trerror = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
+using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace Emuera.Tests.Runtime.Script.Statements.Variable;
 
@@ -215,7 +215,7 @@ public class EMDataLoadScopeTests : IDisposable
 
 		FileEE error = Assert.Throws<FileEE>(() => isolated.Evaluator.LoadFromFile(path));
 
-		Assert.Equal(trerror.CorruptedSaveData.Text, error.Message);
+		Assert.Equal(TrError.CorruptedSaveData.Text, error.Message);
 		guard.AssertPreserved();
 	}
 
@@ -233,7 +233,7 @@ public class EMDataLoadScopeTests : IDisposable
 		bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 		Assert.False(loaded);
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 		guard.AssertPreserved();
 	}
 
@@ -252,7 +252,7 @@ public class EMDataLoadScopeTests : IDisposable
 		bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 		Assert.False(loaded);
-		Assert.Equal(trerror.CorruptedSaveData.Text, reason);
+		Assert.Equal(TrError.CorruptedSaveData.Text, reason);
 		guard.AssertPreserved();
 	}
 
@@ -284,7 +284,7 @@ public class EMDataLoadScopeTests : IDisposable
 		bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 		Assert.False(loaded);
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 		guard.AssertPreserved();
 		Assert.False(data.DataStringMaps.ContainsKey("FROMFILE"));
 	}
@@ -468,7 +468,7 @@ public class EMDataLoadScopeTests : IDisposable
 		bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 		Assert.False(loaded);
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 		guard.AssertPreserved();
 	}
 
@@ -487,7 +487,7 @@ public class EMDataLoadScopeTests : IDisposable
 
 		Assert.False(isolated.Evaluator.LoadGlobalFile(path, out string? reason));
 
-		Assert.Equal(trerror.UnexpectedSaveDataEnd.Text, reason);
+		Assert.Equal(TrError.UnexpectedSaveDataEnd.Text, reason);
 		Assert.Equal(42L, integers[0]);
 		Assert.Equal("old", strings[0]);
 	}
@@ -786,7 +786,7 @@ public class EMDataLoadScopeTests : IDisposable
 
 		FileEE error = Assert.Throws<FileEE>(() => isolated.Evaluator.LoadFromFile(path));
 
-		Assert.Equal(trerror.DifferentGame.Text, error.Message);
+		Assert.Equal(TrError.DifferentGame.Text, error.Message);
 		guard.AssertPreserved();
 	}
 
@@ -812,7 +812,7 @@ public class EMDataLoadScopeTests : IDisposable
 		bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 		Assert.False(loaded);
-		Assert.Equal(trerror.DifferentGame.Text, reason);
+		Assert.Equal(TrError.DifferentGame.Text, reason);
 		guard.AssertPreserved();
 	}
 
@@ -847,7 +847,7 @@ public class EMDataLoadScopeTests : IDisposable
 			bool loaded = isolated.Evaluator.LoadGlobalFile(path, out string? reason);
 
 			Assert.False(loaded);
-			Assert.Equal(trerror.DifferentVersion.Text, reason);
+			Assert.Equal(TrError.DifferentVersion.Text, reason);
 			guard.AssertPreserved();
 		}
 		finally
@@ -951,7 +951,7 @@ public class EMDataLoadScopeTests : IDisposable
 
 		ExeEE error = Assert.Throws<ExeEE>(() => isolated.Evaluator.LoadFromFile(path));
 
-		Assert.Equal(trerror.NotExistPath.Text, error.Message);
+		Assert.Equal(TrError.NotExistPath.Text, error.Message);
 	}
 
 	/// <summary>RESETDATA 的即时清理只动普通档组:全局档的条目保持原值。</summary>
