@@ -9,7 +9,7 @@ Emuera 是 eramaker 的 C# 模拟器，本质是一个 **eraBasic 语言解释�
 ## 平台
 
 - Windows only（WinForms 桌面程序），目标框架 `net10.0-windows`，平台 `x64` / `x86`
-- 版本号见 `Emuera/Emuera.csproj` 的 `InformationalVersion`
+- 产品版本见 [Emuera.csproj](Emuera/Emuera.csproj) 的 `InformationalVersion`，`AssemblyVersion` 和 `FileVersion` 均固定为 `1.824.0.0`
 
 ## 仓库布局
 
@@ -50,7 +50,11 @@ dotnet build Emuera.sln -c Debug-NAudio -p:Platform=x64
 
 - [PR CI](.github/workflows/pr-ci.yaml) 针对目标分支为 `develop` 的 PR 运行。`lint` 使用工作流中 `setup-uv` 指定的 Python 版本，对已跟踪文件运行 Ruff lint 和格式检查、YAML 语法检查，以及文件编码检查。`pr-validate` 在 `ja-JP`、`zh-CN`、`en-US` 用户区域设置下分别运行 x64 的 NAudio 测试和 WMP 构建。
   `csharp-format` 检查 `Emuera/` 中已跟踪的手写 C# 文件的空白格式。
-- [Build and Release](.github/workflows/dotnet-build.yaml) 在推送标签时触发，也可手动运行。在上述三种用户区域和 `zh-TW` 下的 NAudio 测试全部通过后，使用 MSBuild 生成 x64 的 WMP 和 NAudio 发布文件。在标签上运行时，构建前校验标签是否与从 `InformationalVersion` 派生的版本号一致，构建后将两个 ZIP 包及其 SHA-256 校验文件上传到 GitHub Release。
+- [Build and Release](.github/workflows/dotnet-build.yaml) 支持标签推送、手动运行和定时 Nightly。在上述三种用户区域和 `zh-TW` 下的 NAudio 测试全部通过后，使用 MSBuild 生成 x64 的 WMP 和 NAudio 发布文件。正式发布与 Nightly 都将两个 ZIP 包及其 SHA-256 校验文件上传到 GitHub Release。
+
+正式发布时，在上游版本后追加 `+TRvN`，例如 `1.824+v24+EMv18+EEv57+TRv1`。合并上游时更新前缀，`TRvN` 按本仓库的正式发布顺序递增，上游版本变化时继续计数。发布标签须与项目文件中的 `InformationalVersion` 完全一致。发布标题保留完整版本，附件名用 `-` 分隔版本各段，便于下载后直接校验。
+
+Nightly 每天北京时间 03:17 检查 `develop` 的最新提交。已有同一完整 SHA 的定时运行记录时跳过，失败的 Nightly 也不会重试。成功时发布 GitHub 预发布，在产品版本和包名中追加 `nightly.日期+短SHA`，例如 `nightly.20261207+1cc6f909f5bb`。
 
 ## 贡献
 
