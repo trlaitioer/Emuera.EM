@@ -48,9 +48,17 @@ dotnet build Emuera.sln -c Debug-NAudio -p:Platform=x64
 
 ## CI
 
-- [PR CI](.github/workflows/pr-ci.yaml) 针对目标分支为 `develop` 的 PR 运行。`lint` 使用工作流中 `setup-uv` 指定的 Python 版本，对已跟踪文件运行 Ruff lint 和格式检查、YAML 语法检查，以及文件编码检查。`pr-validate` 在 `ja-JP`、`zh-CN`、`en-US` 用户区域设置下分别运行 x64 的 NAudio 测试和 WMP 构建。
-  `csharp-format` 检查 `Emuera/` 中已跟踪的手写 C# 文件的空白格式。
-- [Build and Release](.github/workflows/dotnet-build.yaml) 支持标签推送、手动运行和定时 Nightly。在上述三种用户区域和 `zh-TW` 下的 NAudio 测试全部通过后，使用 MSBuild 生成 x64 的 WMP 和 NAudio 发布文件。正式发布与 Nightly 都将两个 ZIP 包及其 SHA-256 校验文件上传到 GitHub Release。
+[PR CI](.github/workflows/pr-ci.yaml) 针对目标分支为 `develop` 的 PR 运行。`changes` 检查整个 PR 的变更范围，`lint` 始终运行。若改动仅涉及 `docs/**`、`Readme/**`、`.github/ISSUE_TEMPLATE/**`、根目录的 `README.md`、`CONTRIBUTING.md` 或 `AGENTS.md`，则跳过以下三个 Windows 任务。
+
+- `csharp-format` 检查 `Emuera/` 中已跟踪的手写 C# 文件的空白格式。
+- `test-naudio` 在 `ja-JP`、`zh-CN`、`en-US` 用户区域设置下分别运行 x64 的 NAudio 测试。
+- `build-wmp` 使用 MSBuild 构建一次 x64 的 WMP Release。
+
+`lint` 对已跟踪文件运行 Ruff lint 和格式检查、YAML 语法检查及文件编码检查。汇总检查 `ci-pass` 要求 `changes` 和 `lint` 成功，仅允许纯文档 PR 跳过 Windows 任务。
+
+[Build and Release](.github/workflows/dotnet-build.yaml) 支持标签推送、手动运行和定时 Nightly。工作流先检查版本和发布标签，再在上述三种用户区域和 `zh-TW` 下运行 NAudio 测试。测试全部通过后，`package` 使用 MSBuild 生成 x64 的 WMP 和 NAudio 发布文件。
+
+在分支上手动运行时，可从 Actions 运行页面的 Artifacts 下载 `Emuera-win-x64-<运行尝试次数>`，其中包含两个 ZIP 包及其 SHA-256 校验文件。只有正式标签和 Nightly 会运行具有仓库写权限的 `release` 任务，将这四个文件上传到 GitHub Release。
 
 正式发布时，在上游版本后追加 `+TRvN`，例如 `1.824+v24+EMv18+EEv57+TRv1`。合并上游时更新前缀，`TRvN` 按本仓库的正式发布顺序递增，上游版本变化时继续计数。发布标签须与项目文件中的 `InformationalVersion` 完全一致。发布标题保留完整版本，附件名用 `-` 分隔版本各段，便于下载后直接校验。
 
