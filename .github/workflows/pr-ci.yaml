@@ -13,6 +13,33 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.paths.outputs.docs_only }}
+    steps:
+      - name: Checkout PR merge and parents
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          sparse-checkout: .github/workflows/pr-ci.yaml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Detect documentation-only changes
+        id: paths
+        shell: bash
+        run: |
+          # Compare the PR merge with its base. Check both sides of renames.
+          other_paths=$(git diff --name-only --no-renames HEAD^1 HEAD -- . \
+            ':(exclude)docs/**' ':(exclude)Readme/**' ':(exclude).github/ISSUE_TEMPLATE/**' \
+            ':(exclude)README.md' ':(exclude)CONTRIBUTING.md' ':(exclude)AGENTS.md')
+          if [[ -z "$other_paths" ]]; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     runs-on: ubuntu-latest
 
@@ -32,6 +59,8 @@ jobs:
         run: uvx pre-commit@4.6.2 run --all-files --show-diff-on-failure
 
   csharp-format:
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
     runs-on: windows-latest
 
     steps:
@@ -53,8 +82,10 @@ jobs:
           }
           dotnet format whitespace . --folder --verify-no-changes --include $files
 
-  pr-validate:
-    name: pr-validate (${{ matrix.culture }})
+  test-naudio:
+    name: test-naudio (${{ matrix.culture }})
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -86,8 +117,42 @@ jobs:
       - name: Test NAudio (Debug-NAudio x64)
         run: dotnet run --project Emuera.Tests/Emuera.Tests.csproj -c Debug-NAudio -p:Platform=x64
 
+  build-wmp:
+    needs: changes
+    if: needs.changes.outputs.docs_only == 'false'
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
 
       - name: Build WMP (Release x64)
         run: msbuild Emuera\Emuera.csproj /restore /t:Build /p:Configuration=Release /p:Platform=x64 /nologo /v:minimal
+
+  ci-pass:
+    needs: [changes, lint, csharp-format, test-naudio, build-wmp]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Verify required checks
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        run: |
+          jq 'map_values(.result)' <<< "$CHECKS"
+          jq -e '
+            .changes.result == "success" and .lint.result == "success" and
+            (if .changes.outputs.docs_only == "true" then
+              del(.changes, .lint) | all(.[]; .result == "skipped")
+            else
+              all(.[]; .result == "success")
+            end)
+          ' <<< "$CHECKS"
