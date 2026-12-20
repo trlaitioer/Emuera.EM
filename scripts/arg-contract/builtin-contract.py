@@ -1,6 +1,6 @@
 """内建函数（式中関数）契约表生成器。
 
-产物：`docs/builtin-functions.md`（每个注册名的实参形状/返回/合法实数/空槽语义/说明）+ 控制台的缺口报告。
+产物：`docs/builtin-functions.md`（每个注册名的实参形状/返回/实参个数/空槽语义/说明）+ 控制台的缺口报告。
 
 口径：
   · 注册名 = `BuiltinMethod/` 目录下各类体上的 `[BuiltinMethod("NAME")]` 工厂（live 计数 266，脚本自校验）；
@@ -11,7 +11,7 @@
     「一个类多个构造器/多段规则」的类不必手工登记映射（形状全部来自代码）。
   · 规则段的逐槽标志按 `FunctionMethod.cs` 的 `ArgType` 枚举**从源码解析出的位值**解码（不手抄常量），
     槽位记号见产物「凡例」。
-  · 「合法实参数」按 `FunctionMethod.CheckArgumentTypeEx` 的判据机械推出：
+  · 「实参个数」按 `FunctionMethod.CheckArgumentTypeEx` 的判据机械推出：
     非变长段必须 `min <= Count <= ArgTypes.Count`（`min` = `OmitStart`，未写则 `ArgTypes.Count`）；
     变长段只要求 `Count >= min`；`MatchVariadicGroup` 另加 `(Count - 变长组起点) % 变长组长 == 0`。
   · 「空槽语义」来自 `scripts/arg-contract/builtin-notes.json`（参考
@@ -478,7 +478,7 @@ def decode_rule_table(rhs, kind, flags):
 
 def slot_text(value, flags, omittable, rejects_empty, variadic):
     if value & flags["SameAsFirst"]:
-        t = "随槽0"  # 类型跟随 0 号槽（ArgType.SameAsFirst），不与「可省略」的 `?` 混用
+        t = "同首参类型"
     elif value & flags["Any"]:
         t = "any"
     elif value & flags["String"]:
@@ -683,44 +683,28 @@ def merge_fragments():
 
 
 # ── 产物 ─────────────────────────────────────────────────────────────────────
-LEGEND = """## 凡例
+LEGEND = """## 如何读表
 
-**实参形状**（逐个槽位，逗号分隔；按代码里 `ArgTypeList` / `argumentTypeArray` 的声明推出）：
-
-本表引用的代码位置（相对仓库根）：注册表 `Emuera/Runtime/Script/Statements/Function/Creator.cs`、
-规则表与函数体 `Emuera/Runtime/Script/Statements/Function/BuiltinMethod/` 目录（每个注册名的实现文件与工厂 = `grep -rnF '[BuiltinMethod("NAME")]'` 的命中处）、
-检查器 `Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs`。
+实参从第 1 个开始编号。索引展示第一种候选形状，点击注册名查看全部候选、空槽语义和说明。多个候选按顺序匹配，数量、类型和空槽条件都满足时采用该行。
 
 | 记号 | 含义 |
 | --- | --- |
-| `int` / `str` | 该槽收整数 / 字符串 |
-| `any` | 两种都收（`ArgType.Any`，不做类型检查） |
-| `ref ` 前缀 | 该槽要**变量实体**而非值（`ArgType.Ref`：整数/字符串变量、数组变量、角色变量…）；字面量、表达式、`IsCalc` 变量与 `const` 变量都被拒 |
-| `ref*` 前缀 | 同 `ref `，但该槽连 `const` 变量也收（`ArgType.AllowConstRef`）；字面量、表达式与 `IsCalc` 变量照样被拒 |
-| `[]` `[,]` `[,,]` | 引用位的维度：一维 / 二维 / 三维数组 |
-| `[…]` | 任意维数组（至少一维） |
-| `随槽0` | 该槽的类型跟随 0 号槽（`ArgType.SameAsFirst`）：0 号槽收整数它就收整数，0 号槽收字符串它就收字符串；变长版本见 `…` |
-| `(角色变量)` | 该槽还要求是角色数据变量（`ArgType.CharacterData`） |
-| `…` | 变长尾：该槽起按末位规则重复（`ArgType.Variadic*`） |
-| `?` | **数量上可省略**：从这个槽起可以少写（`i >= OmitStart`）；少写不产生空槽 |
-| `-` | **可显式留空**：`f(a,,c)` 这种空槽合法（该槽未标 `ArgType.NotNull`）；具体空槽取什么值见「空槽语义」与「说明」 |
-| `?` 与 `-` 叠加 | 两个记号可同时出现：`int?-` 表示该槽既可数量省略又可显式留空（例：`ARRAYMSORTEX` 的形状 `str, ref str[], int?-, int?`） |
-| 无标记 | 必填且不可留空：显式空槽报 `CodeEE(ArgCanNotBeNull)` |
+| `int`、`str`、`any` | 整数、字符串、二者均可 |
+| `ref` | 需要变量实体，拒绝字面量、表达式、计算变量和常量 |
+| `ref*` | 在 `ref` 的基础上允许常量引用 |
+| `[]`、`[,]`、`[,,]`、`[…]` | 一维、二维、三维、任意维数组（至少一维） |
+| `同首参类型` | 类型与第 1 个实参相同（`ArgType.SameAsFirst`） |
+| `(角色变量)` | 必须是角色数据变量 |
+| `…` | 变长尾，按标出的尾部规则重复 |
+| `?` | 可以从此处省略后续实参 |
+| `-` | 可以显式留空，具体取值见“空槽语义”列 |
+| 不带 `?` 和 `-` | 必须传入且不能留空 |
 
-**合法实参数**：`恰好 2` = 恰好 2 个；`1–3` = 1 到 3 个；`>= 1` = 1 个以上（变长尾）。
-多个候选行（同一注册名的多行）表示**多个规则段**：只要有一行完全匹配就能通过（`FunctionMethod.CheckArgumentTypeEx`
-逐段试，首个通过即通过），个数/类型/空槽三轴都在行内。
+例如 `ARRAYMSORTEX` 的一种形状是 `str, ref str[], int?-, int?`。第 3 个实参可省略也可留空，第 4 个实参可以省略，传入时必须有值。`f(a,b,)` 只传了两个实参，`f(a,b,,)` 则传入了空的第 3 个实参。
 
-**重要**：「数量省略」与「显式留空」是两件正交的事——`f(a,b,)` 只吞掉一个尾逗号（列表更短、不含 null），
-而 `f(a,b,,)` / `f(a,,b)` 会在列表里留下 null 元素（见 [csv-erb-syntax.md](csv-erb-syntax.md) 第 10 节第 8 条）。
+[FunctionMethod](../Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs) 检查数量、类型和引用约束。数量错误包括 `NotEnoughArgs`、`ArgsCountNotMatches` 和 `TooManyFuncArgs`，禁止留空的槽收到空值时报告 `ArgCanNotBeNull`。检查时机见[脚本装载与执行](architecture.md#脚本装载与执行)。
 
-**其它口径**：
-- 「合法实参数」与逐槽判据都来自 `Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs` 的
-  `FunctionMethod.CheckArgumentTypeEx`；`argumentTypeArray`（`Type[]`）的类个数必须恰好相等、逐槽非空。
-- 失败文案：个数不足 `NotEnoughArgs`、个数不符 `ArgsCountNotMatches`、过多 `TooManyFuncArgs`、显式空槽 `ArgCanNotBeNull`、类型不符 `ArgIsNotInt`/`ArgIsNotStr`、引用位不符 `ArgIsNotVar`/`ArgIsNotIntVar`/`ArgIsNotStrVar`/`ArgIsNotNDIntArray` 等。
-- 这些检查默认在**首次执行该行**时进行（`ReduceArgumentOnLoad` 默认 `NO`）。`AnalysisMode`、`ReduceArgumentOnLoad=YES`、`ReduceArgumentOnLoad=ONCE` 且启动时检测到 ERB 或 CSV 更新、声明 `FORCE_SETARG` 的指令及 `FOR` 行会在装载期检查。
-- 本表只覆盖**式中関数**（能用在小括号表达式里的内建函数）；**指令**（`PRINT`、`FOR` 之类）走另一套实参模型，且两者极性相反，见 [csv-erb-syntax.md](csv-erb-syntax.md) 第 10 节第 9 条。
-- 「说明」列 = upstream 文档说了什么（摘要）＋ 按代码核对后的差异与边界。**upstream 与代码不一致、或上游没写而代码有约束的地方，一律以代码为准并写在该列里**；少数注册名（`GETSPCHARA`、`GETNUMB`、`UNICODEBYTE`、`HOTKEY_STATE(_INIT)`、`GETDOINGFUNCTION`）在 upstream 站点上没有对应页面，其说明纯按代码写成。
+本表覆盖表达式中使用的内建函数。调用语法见[内建函数](csv-erb-syntax.md#内建函数)，`PRINT`、`FOR` 等命令见[指令实参](csv-erb-syntax.md#指令实参)。实现中的槽位角色和常量折叠见[实参槽规格](specs/argument-slots.md)。
 """
 
 
@@ -893,23 +877,25 @@ def write_doc(rows, flags, notes):
         return (1, 0, c)
 
     lines = []
-    lines.append("# 内建函数（式中関数）契约表")
+    lines.append("# 内建函数契约表")
+    lines.append("")
+    lines.append("[注册名索引](#注册名索引) · [分类契约](#分类契约) · [可留空实参](#可留空实参)")
     lines.append("")
     class_count = len({e["reg"]["cls"] for e in rows})
     lines.append(
-        "本表覆盖 `Emuera/Runtime/Script/Statements/Function/BuiltinMethod/` 目录下 `[BuiltinMethod]` 工厂注册的全部 "
-        f"**{len(rows)} 个式中関数注册名**（{class_count} 个 `FunctionMethod` 子类）的实参契约。"
+        f"本表覆盖 **{len(rows)} 个注册名**（{class_count} 个 `FunctionMethod` 子类）。"
+        "签名来自[内建函数实现](../Emuera/Runtime/Script/Statements/Function/BuiltinMethod/)，无规则表的函数单独标注。"
+        "说明参考[上游文档](https://evilmask.gitlab.io/emuera.em.doc/Reference/index.html)，行为以本仓库代码为准。"
     )
+    lines.append("")
     lines.append(
-        "形状、合法实参数与返回类型由代码机械推出（生成器 [`scripts/arg-contract/builtin-contract.py`]"
-        "(../scripts/arg-contract/builtin-contract.py)，可复跑）；"
-        "说明列参考 [upstream 在线文档](https://evilmask.gitlab.io/emuera.em.doc/Reference/index.html) "
-        "并逐条按本仓代码核对，**不一致时以代码为准**。"
+        "本页由[生成器](../scripts/arg-contract/builtin-contract.py)生成。"
+        "更新说明时请编辑 [builtin-notes.json](../scripts/arg-contract/builtin-notes.json)，再按[生成步骤](README.md#生成文档与审计报告)更新本页。"
     )
     lines.append("")
     lines.append(LEGEND)
     lines.append("")
-    lines.append("## 索引（按注册名）")
+    lines.append("## 注册名索引")
     lines.append("")
     lines.append("| 注册名 | 返回 | 类别 | 首个候选形状 |")
     lines.append("| --- | --- | --- | --- |")
@@ -917,28 +903,31 @@ def write_doc(rows, flags, notes):
         blocks = e["blocks"] or []
         ruled = NO_TABLE_RULED.get(e["reg"]["name"])
         first = shape_of(blocks[0], flags) if blocks else (ruled["shape"] if ruled else "—")
-        lines.append(f"| `{e['reg']['name']}` | {e['ret'] or '—'} | {e['note'].get('category') or '—'} | {first} |")
+        name = e["reg"]["name"]
+        lines.append(f"| [`{name}`](#fn-{name}) | {e['ret'] or '—'} | {e['note'].get('category') or '—'} | {first} |")
     lines.append("")
-    lines.append("## 分族契约")
+    lines.append("## 分类契约")
     lines.append("")
     for cat in sorted(by_cat, key=cat_key):
         title = cat or "未分类（说明待补）"
         lines.append(f"### {title}")
         lines.append("")
-        lines.append("| 注册名 | 返回 | 实参形状 | 合法实参数 | 空槽语义 | 说明 |")
+        lines.append("| 注册名 | 返回 | 实参形状 | 实参个数 | 空槽语义 | 说明 |")
         lines.append("| --- | --- | --- | --- | --- | --- |")
         for e in sorted(by_cat[cat], key=lambda x: x["reg"]["name"]):
             blocks = e["blocks"]
             note = e["note"]
+            name = e["reg"]["name"]
+            anchor = f'<a name="fn-{name}"></a>'
             if not blocks:
                 # 无规则表 = 类自己 override 了 CheckArgumentType，形状只能取人工裁定（NO_TABLE_RULED）
-                ruled = NO_TABLE_RULED.get(e["reg"]["name"])
+                ruled = NO_TABLE_RULED.get(name)
                 if ruled is None:
-                    lines.append(f"| `{e['reg']['name']}` | {e['ret'] or '—'} | —（无规则表，自检） | — | — | {cell(note.get('desc'))} |")
+                    lines.append(f"| {anchor}`{name}` | {e['ret'] or '—'} | —（无规则表，自检） | — | — | {cell(note.get('desc'))} |")
                 else:
                     lines.append(
-                        f"| `{e['reg']['name']}` | {e['ret'] or '—'} | {ruled['shape']} | {ruled['count']} "
-                        f"| {cell(note.get('empty_slot'), '—')} | 手工裁定（无规则表，类自行检查）："
+                        f"| {anchor}`{name}` | {e['ret'] or '—'} | {ruled['shape']} | {ruled['count']} "
+                        f"| {cell(note.get('empty_slot'), '—')} | 自定义检查。"
                         f"{cell(note.get('desc'))} |"
                     )
                 continue
@@ -952,18 +941,15 @@ def write_doc(rows, flags, notes):
                     desc = desc.rstrip("。；") + "；" + cell(note["notes"])
                 desc = desc.rstrip("。")
                 candidate = f"（候选 {idx + 1}）" if len(blocks) > 1 else ""
-                lines.append(f"| `{e['reg']['name']}`{candidate} | {e['ret'] or '—'} | {shape} | {cnt} | {ep} | {desc} |")
+                lines.append(f"| {anchor if idx == 0 else ''}`{name}`{candidate} | {e['ret'] or '—'} | {shape} | {cnt} | {ep} | {desc} |")
         lines.append("")
 
     # 显式留空（槽位记号的 `-`）集中一览：这一维与「数量省略」正交，写脚本时最常踩
-    lines.append("## 显式留空（记号 `-`）语义一览")
+    lines.append("## 可留空实参")
     lines.append("")
-    lines.append(
-        "只列**允许显式留空**的注册名（`f(a,,c)` 这种写法能过检查器的那些槽）——这一维与「数量省略」正交，"
-        "写脚本时最容易踩。空槽语义取自本表「空槽语义」列；有可留空槽却没写清语义的会在生成时报警。"
-    )
+    lines.append("以下编号从 1 开始。若函数有多种候选，表中列出所有候选允许留空的位置，实际调用以匹配的候选为准。")
     lines.append("")
-    lines.append("| 注册名 | 可留空的槽 | 空槽语义 |")
+    lines.append("| 注册名 | 可留空的实参编号 | 空槽语义 |")
     lines.append("| --- | --- | --- |")
     for e in sorted(rows, key=lambda x: x["reg"]["name"]):
         blocks = e["blocks"]
@@ -972,7 +958,8 @@ def write_doc(rows, flags, notes):
         nullable = sorted({i + 1 for b in blocks for i, r in enumerate(b["rejects_empty"]) if not r})
         if not nullable:
             continue
-        lines.append(f"| `{e['reg']['name']}` | {'、'.join(str(x) for x in nullable)} | {cell(e['note'].get('empty_slot'), '（待补）')} |")
+        name = e["reg"]["name"]
+        lines.append(f"| [`{name}`](#fn-{name}) | {'、'.join(str(x) for x in nullable)} | {cell(e['note'].get('empty_slot'), '（待补）')} |")
     lines.append("")
     text = "\n".join(lines).rstrip() + "\n"
     os.makedirs(os.path.dirname(DST), exist_ok=True)
