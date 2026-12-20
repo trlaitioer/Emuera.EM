@@ -1103,7 +1103,7 @@ internal sealed class JoinMethod : FunctionMethod
 			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 4, index2));
 		}
 
-		p.IsArrayRangeValid(index1, index1 + index2, "STRJOIN", 2L, 3L);
+		p.IsArrayRangeValid(index1, index1 + index2, Name, 2L, 3L);
 		return VariableEvaluator.GetJoinedStr(p, delimiter, index1, index2);
 	}
 
@@ -1143,28 +1143,15 @@ internal sealed class GetConfigMethod : FunctionMethod
 
 	public GetConfigMethod(bool typeisInt)
 	{
-		if (typeisInt)
-		{
-			funcname = "GETCONFIG";
-			ReturnType = typeof(long);
-		}
-		else
-		{
-			funcname = "GETCONFIGS";
-			ReturnType = typeof(string);
-		}
-
+		ReturnType = typeisInt ? typeof(long) : typeof(string);
 		argumentTypeArray = [typeof(string)];
 		CanRestructure = true;
 	}
-
-	private readonly string funcname;
 
 	private SingleTerm GetSingleTerm(ExpressionMediator exm, ArgumentSlots slots)
 	{
 		string str = slots.Str(exm, 0);
 		if (str == null || str.Length == 0)
-		// throw new CodeEE(funcname + "関数に空文字列が渡されました");
 		{
 			throw new CodeEE(string.Format(TrError.ArgIsEmptyString.Text, Name, 1));
 		}
@@ -1176,12 +1163,11 @@ internal sealed class GetConfigMethod : FunctionMethod
 	{
 		if (ReturnType != typeof(long))
 		{
-			throw new ExeEE(funcname + "関数:不正な呼び出し");
+			throw new ExeEE(Name + "関数:不正な呼び出し");
 		}
 
 		SingleTerm term = GetSingleTerm(exm, slots);
 		if (term is not SingleLongTerm singleLongTerm)
-		// throw new CodeEE(funcname + "関数:型が違います（GETCONFIGS関数を使用してください）");
 		{
 			throw new CodeEE(string.Format(TrError.InvalidType.Text, Name, "GETCONFIGS"));
 		}
@@ -1193,12 +1179,11 @@ internal sealed class GetConfigMethod : FunctionMethod
 	{
 		if (ReturnType != typeof(string))
 		{
-			throw new ExeEE(funcname + "関数:不正な呼び出し");
+			throw new ExeEE(Name + "関数:不正な呼び出し");
 		}
 
 		SingleTerm term = GetSingleTerm(exm, slots);
 		if (term is not SingleStrTerm singleStrTerm)
-		// throw new CodeEE(funcname + "関数:型が違います（GETCONFIG関数を使用してください）");
 		{
 			throw new CodeEE(string.Format(TrError.InvalidType.Text, Name, "GETCONFIG"));
 		}

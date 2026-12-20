@@ -93,7 +93,7 @@ internal sealed class SumArrayMethod : FunctionMethod
 		FixedVariableTerm p = varTerm.GetFixedVariableTerm(exm);
 		if (!isCharaRange)
 		{
-			p.IsArrayRangeValid(index1, index2, "SUMARRAY", 2L, 3L);
+			p.IsArrayRangeValid(index1, index2, Name, 2L, 3L);
 			return VariableEvaluator.GetArraySum(p, index1, index2);
 		}
 		else
@@ -193,7 +193,7 @@ internal sealed class MatchMethod : FunctionMethod
 		FixedVariableTerm p = varTerm.GetFixedVariableTerm(exm);
 		if (!isCharaRange)
 		{
-			p.IsArrayRangeValid(start, end, "MATCH", 3L, 4L);
+			p.IsArrayRangeValid(start, end, Name, 3L, 4L);
 			if (slots.IsInteger(0))
 			{
 				long targetValue = slots.Int(exm, 1);
@@ -471,7 +471,6 @@ internal sealed class MaxArrayMethod : FunctionMethod
 
 	private readonly bool isCharaRange;
 	private readonly bool isMax;
-	private readonly string funcName;
 
 	public MaxArrayMethod()
 	{
@@ -484,7 +483,6 @@ internal sealed class MaxArrayMethod : FunctionMethod
 		];
 		isCharaRange = false;
 		isMax = true;
-		funcName = "MAXARRAY";
 		CanRestructure = false;
 		HasUniqueRestructure = true;
 	}
@@ -500,15 +498,6 @@ internal sealed class MaxArrayMethod : FunctionMethod
 		];
 		isCharaRange = isChara;
 		isMax = true;
-		if (isCharaRange)
-		{
-			funcName = "MAXCARRAY";
-		}
-		else
-		{
-			funcName = "MAXARRAY";
-		}
-
 		CanRestructure = false;
 		HasUniqueRestructure = true;
 	}
@@ -528,7 +517,6 @@ internal sealed class MaxArrayMethod : FunctionMethod
 			];
 		isCharaRange = isChara;
 		isMax = isMaxFunc;
-		funcName = (isMax ? "MAX" : "MIN") + (isCharaRange ? "C" : "") + "ARRAY";
 		CanRestructure = false;
 		HasUniqueRestructure = true;
 	}
@@ -567,7 +555,7 @@ internal sealed class MaxArrayMethod : FunctionMethod
 		FixedVariableTerm p = vTerm.GetFixedVariableTerm(exm);
 		if (!isCharaRange)
 		{
-			p.IsArrayRangeValid(start, end, funcName, 2L, 3L);
+			p.IsArrayRangeValid(start, end, Name, 2L, 3L);
 			return VariableEvaluator.GetMaxArray(p, start, end, isMax);
 		}
 		else
@@ -575,7 +563,7 @@ internal sealed class MaxArrayMethod : FunctionMethod
 			long charaNum = exm.VEvaluator.CHARANUM;
 			if (start >= charaNum || start < 0 || end > charaNum || end < 0)
 			{
-				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, funcName, start, end));
+				throw new CodeEE(string.Format(TrError.CharacterRangeInvalid.Text, Name, start, end));
 			}
 
 			return VariableEvaluator.GetMaxArrayChara(p, start, end, isMax);
@@ -887,12 +875,10 @@ internal sealed class FindElementMethod : FunctionMethod
 		CanRestructure = true; //すべて定数項ならできるはず
 		HasUniqueRestructure = true;
 		isLast = last;
-		funcName = isLast ? "FINDLASTELEMENT" : "FINDELEMENT";
 	}
 
 	private readonly bool isLast;
 
-	private readonly string funcName;
 	//public override string CheckArgumentType(string name, IOperandTerm[] arguments)
 	//{
 	//	if (arguments.Count < 2)
@@ -934,7 +920,7 @@ internal sealed class FindElementMethod : FunctionMethod
 		}
 
 		FixedVariableTerm p = varTerm.GetFixedVariableTerm(exm);
-		p.IsArrayRangeValid(start, end, funcName, 3L, 4L);
+		p.IsArrayRangeValid(start, end, Name, 3L, 4L);
 
 		if (slots.IsInteger(0))
 		{
@@ -1120,7 +1106,7 @@ internal sealed class InRangeArrayMethod : FunctionMethod
 
 		if (!isCharaRange)
 		{
-			p.IsArrayRangeValid(start, end, "INRANGEARRAY", 4L, 5L);
+			p.IsArrayRangeValid(start, end, Name, 4L, 5L);
 			return VariableEvaluator.GetInRangeArray(p, min, max, start, end);
 		}
 		else
