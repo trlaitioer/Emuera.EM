@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [README.md](../README.md) | 项目定位、平台、仓库布局、构建/测试入口 | 文档分层表、issue 规则、生成物策略 |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | 代码风格、编码、commit 规范、文档/注释引用与行号规则、提交前检查 | 文档分层表、issue 流程、生成物策略 |
-| [AGENTS.md](../AGENTS.md) | agent 操作入口：分支/commit 触发、构建测试要求、先方案后改、文件放置/文档入口 | 模板、状态表、生成物策略、流程细节、本机信息 |
+| [AGENTS.md](../AGENTS.md) | Agent 工作范围、方案确认条件、Git 操作授权、验证要求、文件放置与文档入口 | 模板、状态表、生成物策略、流程细节、本机信息 |
 | [issue-tracker.md](issue-tracker.md) | GitHub Issues 规则，议题、PR、Spec 与 ADR 的分工 | 代码风格、全局文档分层 |
 | GitHub Issues | 工作项状态、计划、验收证据 | 现行规格、决策理由 |
 | `docs/specs/<module>.md` | 现行行为、契约、不变量 | 计划/进度、决策理由 |
