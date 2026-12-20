@@ -13,7 +13,7 @@
    "upstream": "所有参数必须同类型；当所有参数指定的值都相同时返回 1，否则返回 0",
    "desc": "所有实参的值全部相等时返回 1，否则返回 0",
    "empty_slot": "—（显式留空报 CodeEE(ArgCanNotBeNull)）",
-   "notes": "最少 2 个实参；三者共用 SameAsFirst 规则，第 1 实参决定尾部实参的期望类型；字符串按序数比较",
+   "notes": "最少 2 个实参；三者共用 SameAsFirst 规则，第 1 个实参决定尾部实参的期望类型；字符串按序数比较",
    "uncertain": false
   },
   "ARRAYMSORT": {
@@ -28,7 +28,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "与本家 ARRAYMSORTEX 类似：重排索引数组并按该顺序重排 arrayNameList 中的数组；第三参非0或省略为顺序，size 则不视0/空串为结尾",
    "desc": "按索引数组的排序结果重排列出的其它数组；成功返回1，失败返回0",
-   "empty_slot": "第3参留空=顺序（同省略）；第4参留空报错，省略=扫到0/空串为止",
+   "empty_slot": "第 3 个实参留空=顺序（同省略）；第 4 个实参留空报错，省略=扫到0/空串为止",
    "notes": "省略长度时键数组先遇0（整型）或空串（字符串）即返回0并放弃重排；长度实参为0也返回0，文档只说返回1",
    "uncertain": false
   },
@@ -92,7 +92,7 @@
    "category": "图像处理相关",
    "upstream": "按按钮映射颜色命中 button 时显示 spriteNameB，否则 spriteName（可为空串不显示）；第 7 参可选 tooltip",
    "desc": "登记 button 对应的常态/选中精灵按钮：成功返回 1，button<0 或 >0xFFFFFF 返回 0",
-   "empty_slot": "第 7 参 tooltip 可省略（取 null）；写了却留空报 CodeEE",
+   "empty_slot": "第 7 个实参 tooltip 可省略（取 null）；写了却留空报 CodeEE",
    "notes": "两个精灵名查不到也返回 1（不校验 null，与 CBGSETSPRITE 不同）；zDepth=0/越界抛 CodeEE；WINAPI 抛 GDIPlusOnly",
    "uncertain": false
   },
@@ -125,7 +125,7 @@
    "upstream": "取字符串中指定位置的字符；参数 string, int；文档称采用 Unicode 编码，且同时支持指令与表达式函数两种形式",
    "desc": "取出字符串中指定位置的字符并返回；位置越界时返回空串",
    "empty_slot": "—（少写或留空均报错）",
-   "notes": "第 2 实参必需（文档写 [获取字符位置] 易误读为可省）；按 UTF-16 代码单元索引，代理对会拆成半个字符",
+   "notes": "第 2 个实参必需（文档写 [获取字符位置] 易误读为可省）；按 UTF-16 代码单元索引，代理对会拆成半个字符",
    "uncertain": false
   },
   "CHKCHARADATA": {
@@ -203,7 +203,7 @@
   "CONVERT": {
    "category": "算术",
    "upstream": "第 2 参数只能填 2、8、10、16；返回把第 1 参数表示为该进制数的字符串",
-   "desc": "把第 1 实参按第 2 实参指定的进制转成字符串返回",
+   "desc": "把第 1 个实参按第 2 个实参指定的进制转成字符串返回",
    "empty_slot": "—（显式留空报 CodeEE(ArgCanNotBeNull)）",
    "notes": "负数在 2/8/16 进制下按二进制补码输出、没有负号（16 进制为小写）；进制非 2/8/10/16 在求值期抛 CodeEE",
    "uncertain": false
@@ -212,7 +212,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 ABL 值；第 1 参为角色编号，第 2 参为该变量的索引",
    "desc": "读 CSV 模板的 ABL[index]；返回 int，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 ABL 数组长度，越界抛 CodeEE；范围内未定义的值返回 0",
    "uncertain": false
   },
@@ -220,7 +220,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 BASE 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 BASE[index]；返回 int，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引上限取 BASE 与 MAXBASE 声明长度的较大者，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -228,15 +228,15 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 CALLNAME（称呼名）；参数为角色编号 NO",
    "desc": "取 CSV 模板的 CALLNAME；返回字符串，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 2 参留空或省略均取 0（表示非 SP 角色）",
-   "notes": "文档未载第 2 参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
+   "empty_slot": "第 2 个实参留空或省略均取 0（表示非 SP 角色）",
+   "notes": "文档未载第 2 个实参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
    "uncertain": false
   },
   "CSVCFLAG": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 CFLAG 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 CFLAG[index]；返回 int，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 CFLAG 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -244,15 +244,15 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 CSTR 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 CSTR[index] 字符串；越界或角色未定义时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
-   "notes": "第 2 参是必需的索引而非 SP 标志；越界抛 OoRCstr；范围内的缺失元素返回空串",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
+   "notes": "第 2 个实参是必需的索引而非 SP 标志；越界抛 OoRCstr；范围内的缺失元素返回空串",
    "uncertain": false
   },
   "CSVEQUIP": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 EQUIP 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 EQUIP[index]；返回 int，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 EQUIP 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -260,7 +260,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 EXP 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 EXP[index]（经验初值）；返回 int，角色未定义时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 EXP 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -268,7 +268,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 JUEL 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 JUEL[index]（珠初值）；返回 int，角色未定义时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 JUEL 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -276,7 +276,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 MARK 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 MARK[index]（刻印初值）；返回 int，角色未定义时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 MARK 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -284,31 +284,31 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 MASTERNAME（主人名）；参数为角色编号 NO",
    "desc": "取 CSV 模板的 MASTERNAME；返回字符串，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 2 参留空或省略均取 0（表示非 SP 角色）",
-   "notes": "文档未载第 2 参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
+   "empty_slot": "第 2 个实参留空或省略均取 0（表示非 SP 角色）",
+   "notes": "文档未载第 2 个实参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
    "uncertain": false
   },
   "CSVNAME": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 NAME（全名）；参数为角色编号 NO，未拥有角色亦可取",
    "desc": "取 CSV 模板的 NAME；返回字符串，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 2 参留空或省略均取 0（表示非 SP 角色）",
-   "notes": "文档只写 1 个 int 参数，实际第 2 参（SP 标志）可选；SP 标志现已不参与查表",
+   "empty_slot": "第 2 个实参留空或省略均取 0（表示非 SP 角色）",
+   "notes": "文档只写 1 个 int 参数，实际第 2 个实参（SP 标志）可选；SP 标志现已不参与查表",
    "uncertain": false
   },
   "CSVNICKNAME": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 NICKNAME（昵称）；参数为角色编号 NO",
    "desc": "取 CSV 模板的 NICKNAME；返回字符串，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 2 参留空或省略均取 0（表示非 SP 角色）",
-   "notes": "文档未载第 2 参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
+   "empty_slot": "第 2 个实参留空或省略均取 0（表示非 SP 角色）",
+   "notes": "文档未载第 2 个实参（SP 标志）；未开兼容选项「使用SP角色」时传非 0 抛 CodeEE",
    "uncertain": false
   },
   "CSVRELATION": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 RELATION 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 RELATION[index]；返回 int，模板未定义该角色时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 RELATION 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -316,7 +316,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "直接调用 CSV 中定义的 TALENT 值；第 1 参为角色编号，第 2 参为索引",
    "desc": "读 CSV 模板的 TALENT[index]（才能初值）；返回 int，角色未定义时抛 CodeEE",
-   "empty_slot": "第 3 参留空或省略均取 0（表示非 SP 角色）",
+   "empty_slot": "第 3 个实参留空或省略均取 0（表示非 SP 角色）",
    "notes": "索引须小于 CSV 声明的 TALENT 数组长度，越界抛 CodeEE；未定义值返回 0",
    "uncertain": false
   },
@@ -404,7 +404,7 @@
    "category": "DataTable（数据库）系",
    "upstream": "把列名依次赋值给 outputArray；省略 outputArray 时赋给 RESULTS，返回列数。",
    "desc": "把列名依次写入字符串数组（省略则写 RESULTS），返回列数。",
-   "empty_slot": "省略或留空第 2 实参都改写 RESULTS；表不存在返回 -1",
+   "empty_slot": "第 2 个实参省略或留空时写入 RESULTS。表不存在时返回 -1",
    "notes": "写用户数组时按列数逐项写、不检查数组长度，数组短于列数会越界抛异常；RESULTS 路径安全。",
    "uncertain": false
   },
@@ -437,7 +437,7 @@
    "upstream": "解析模式 XML schemaXml 与数据 XML dataXml，覆盖名为 dataTableName 的 DataTable；成功返回 1，否则返回 0",
    "desc": "用 XML 模式与数据重建并替换指定名的 DataTable，成功返回 1、解析异常返回 0",
    "empty_slot": "—（3 个槽都必填，显式留空报 ArgCanNotBeNull）",
-   "notes": "文档说“覆盖”，实为新建表后整体替换字典项；解析失败时原表不动；表名以 schema 内声明为准，字典键仍取第 1 实参",
+   "notes": "文档说“覆盖”，实为新建表后整体替换字典项；解析失败时原表不动；表名以 schema 内声明为准，字典键仍取第 1 个实参",
    "uncertain": false
   },
   "DT_NOCASE": {
@@ -492,7 +492,7 @@
    "category": "DataTable（数据库）系",
    "upstream": "选出满足 filterExpression 的行，按 sortRule 排序，把 id 列值依次代入 output（省略则 RESULT:1 起），返回行总数",
    "desc": "筛选并按规则排序 DataTable，把首列(id)值写入 output 或 RESULT，返回命中行数",
-   "empty_slot": "槽2、3 省略或留空＝不筛选/不排序；槽4 省略则写 RESULT:1 起",
+   "empty_slot": "第 2、3 个实参省略或留空时分别不筛选、不排序。第 4 个实参省略时从 RESULT:1 起写入",
    "notes": "表不存在返回 -1、RESULT:0 写为命中数（文档未载）；取第 0 列而非名为 id 的列；数组写满即截断但返回总数；表达式非法抛非 CodeEE 异常",
    "uncertain": false
   },
@@ -500,15 +500,15 @@
    "category": "DataTable（数据库）系",
    "upstream": "把 DataTable 转为 XML，模式 XML 存入 schemaOutput（省略则存 RESULTS:1），返回数据 XML",
    "desc": "把指定 DataTable 序列化为 XML，模式写入所传的一维字符串数组变量，返回数据 XML",
-   "empty_slot": "槽2 省略则模式存 RESULTS:1；留空报 ArgCanNotBeNull",
-   "notes": "文档未载表不存在时返回空串且不写模式；模式写入所传数组下标 0（RESULT 系才从 1 起）；槽2 给出时须为一维字符串数组变量（规则档 `RefString1D`+`NotNull`），标量/二维/三维在检查期报 `CodeEE(ArgIsNotNDStrArray)`，不再是运行期空引用；即 WriteXmlSchema/WriteXml 输出",
+   "empty_slot": "第 2 个实参省略则模式存 RESULTS:1；留空报 ArgCanNotBeNull",
+   "notes": "文档未载表不存在时返回空串且不写模式；模式写入所传数组下标 0（RESULT 系才从 1 起）；第 2 个实参给出时须为一维字符串数组变量（规则档 `RefString1D`+`NotNull`），标量/二维/三维在检查期报 `CodeEE(ArgIsNotNDStrArray)`，不再是运行期空引用；即 WriteXmlSchema/WriteXml 输出",
    "uncertain": false
   },
   "ENCODETOUNI": {
    "category": "字符串操作・参照",
    "upstream": "命令形态把各字符码点写入 RESULT:1～（RESULT:0 为字符数）；式中函数取指定位置的码值，位置省略为 0",
-   "desc": "返回第 1 参数字符串在指定位置的 Unicode 码点（可跨代理对）；空串返回 -1",
-   "empty_slot": "槽2 省略或显式留空都取 0（位置 0）",
+   "desc": "返回第 1 个实参字符串在指定位置的 Unicode 码点（可跨代理对）；空串返回 -1",
+   "empty_slot": "第 2 个实参省略或显式留空都取 0（位置 0）",
    "notes": "空串抢先返回 -1，位置检查被跳过；位置为负或 ≥ 串长抛 CodeEE；命令形态是另一实现（写 RESULT 数组）",
    "uncertain": false
   },
@@ -517,86 +517,86 @@
    "upstream": "把 dir 下符合 pattern 的文件名代入 RESULTS 数组，返回文件数；option 非 0 时连子目录一并搜索。",
    "desc": "枚举目录下匹配的文件，写入 RESULTS 或指定字符串数组，返回写入条数。",
    "empty_slot": "留空报错；省略则 pattern=\"*\"、option=0、写入 RESULTS",
-   "notes": "返回 min(命中数,目标数组长) 而非命中总数；目录非法/不存在或模式含分隔符时返回 -1。",
+   "notes": "用 `.` 指定游戏根目录。输出路径相对于游戏根，写入条数受目标数组长度限制。目录为空白、非法、不存在或模式含分隔符时返回 -1。",
    "uncertain": false
   },
   "ENUMFUNCBEGINSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义函数名中以 keyword 开头的具体函数名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举非事件函数名以 keyword 开头者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMFUNCENDSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义函数名中以 keyword 结尾的具体函数名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举非事件函数名以 keyword 结尾者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMFUNCWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义函数名中包含 keyword 的具体函数名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举非事件函数名中包含 keyword 者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMMACROBEGINSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义宏名中以 keyword 开头的具体宏名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举 #DEFINE 宏名以 keyword 开头者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMMACROENDSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义宏名中以 keyword 结尾的具体宏名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举 #DEFINE 宏名以 keyword 结尾者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMMACROWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义宏名中包含 keyword 的具体宏名存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举 #DEFINE 宏名中包含 keyword 者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[] 作输出（不可为常量）；匹配不区分大小写，结果未排序，超容量被截断",
    "uncertain": false
   },
   "ENUMVARBEGINSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义变量/常量名中以 keyword 开头的名字存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举全局变量/常量名以 keyword 开头者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
    "uncertain": false
   },
   "ENUMVARENDSWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义变量/常量名中以 keyword 结尾的名字存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举全局变量/常量名以 keyword 结尾者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
    "uncertain": false
   },
   "ENUMVARWITH": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "把已定义变量/常量名中包含 keyword 的名字存入 RESULTS 数组，并返回总数（RESULT）",
    "desc": "枚举全局变量/常量名中包含 keyword 者，写入 RESULTS，返回写入条数",
-   "empty_slot": "第 2 参省略时写入 RESULTS（默认 100 格）；留空报错",
-   "notes": "文档只写 1 参，实际第 2 参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
+   "empty_slot": "第 2 个实参省略时写入 RESULTS（默认 100 格）；留空报错",
+   "notes": "文档只写 1 参，实际第 2 个实参可传 str[]；不含局部变量（与 EXISTVAR 不同），匹配不区分大小写，结果未排序",
    "uncertain": false
   },
   "ERDNAME": {
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "指定 ERD 变量的下标，返回元素名称；可用 dimension 指定维度（与文件名规则相同，从左起依次为1、2、3）",
    "desc": "返回 ERD 变量指定下标对应的关键字名；无对应项时返回空串",
-   "empty_slot": "第3参省略=只用变量名（不带@维度）；显式留空报错",
+   "empty_slot": "第 3 个实参省略=只用变量名（不带@维度）；显式留空报错",
    "notes": "维度从1起，1维变量须省略该参；值为负或该变量无对应 ERD 项时返回空串且不报错",
    "uncertain": false
   },
@@ -612,8 +612,8 @@
    "category": "角色操作・参照",
    "upstream": "检查对应角色是否已定义并赋给 RESULT:0 或直接返回：已定义 1，未定义 0；可用于判断 ADDCHARA no 是否会出错",
    "desc": "查 chara*.csv 中是否存在 NO 等于参数的已定义角色，存在返回 1，否则返回 0",
-   "empty_slot": "槽 2（SP 标志）省略或留空均按 0（非 SP）处理",
-   "notes": "文档未提第 2 参；传非 0 抛 CodeEE（CompatiSPChara 关闭），开启后该标志亦被忽略",
+   "empty_slot": "第 2 个实参（SP 标志）省略或留空均按 0（非 SP）处理",
+   "notes": "文档未提第 2 个实参；传非 0 抛 CodeEE（CompatiSPChara 关闭），开启后该标志亦被忽略",
    "uncertain": false
   },
   "EXISTFILE": {
@@ -628,8 +628,8 @@
    "category": "函数系（CALL 等）",
    "upstream": "判定是否定义过该名字的函数/行内函数：常规函数 1、数值型行内函数 2、字符串型 3、其他 0；系统函数在 ERB 内有定义返 1 否则 0。",
    "desc": "查名字对应的非事件标签：普通标签1、#FUNCTION 2、#FUNCTIONS 3，查不到返0",
-   "empty_slot": "第2实参省略时按0处理（同一直查分支）；显式留空 f(a,,) 编译期报错",
-   "notes": "第2实参非0时改走大小写不敏感（CurrentCultureIgnoreCase）全表线性查找，文档未记载；@EVENT* 事件标签默认不算存在",
+   "empty_slot": "第 2 个实参省略时按 0 处理，显式留空时实参检查报错",
+   "notes": "第 2 个实参非0时改走大小写不敏感（CurrentCultureIgnoreCase）全表线性查找，文档未记载；@EVENT* 事件标签默认不算存在",
    "uncertain": false
   },
   "EXISTMETH": {
@@ -667,8 +667,8 @@
   "FINDCHARA": {
    "category": "角色操作・参照",
    "upstream": "返回角色变量等于指定值的角色注册编号（FINDCHARA 首个、FINDLASTCHARA 末个）；无匹配返回 -1；第 3、4 参为搜索起止，越界报错",
-   "desc": "按角色变量查找值等于第 2 参（须同型）的角色，返回首个匹配的列表编号，无匹配返回 -1",
-   "empty_slot": "槽 3 省略/留空取 0（起点），槽 4 取 CHARANUM（终点）",
+   "desc": "按角色变量查找值等于第 2 个实参（须同型）的角色，返回首个匹配的列表编号，无匹配返回 -1",
+   "empty_slot": "第 3 个实参省略/留空取 0（起点），第 4 个实参取 CHARANUM（终点）",
    "notes": "起点=CHARANUM 或 CHARANUM=0 时抛 CodeEE；返回列表下标而非 CSV 的 NO；起点≥终点返回 -1",
    "uncertain": false
   },
@@ -676,7 +676,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "在数组 startIndex~endIndex 内查找与 value 相同的元素，返回第一个匹配位置，无匹配返回 -1",
    "desc": "在一维数组 [start,end) 内找等于 value 的最小下标；无匹配返回 -1",
-   "empty_slot": "槽3→0；槽4→数组长度；槽5→0（部分匹配）",
+   "empty_slot": "第 3 个实参默认为 0，第 4 个实参默认为数组长度，第 5 个实参默认为 0（部分匹配）",
    "notes": "字符串 value 按正则解释，非法正则抛 CodeEE；start/end 越界抛 CodeEE；start≥end 返回 -1",
    "uncertain": false
   },
@@ -684,7 +684,7 @@
    "category": "角色操作・参照",
    "upstream": "返回角色变量等于指定值的角色注册编号（FINDCHARA 首个、FINDLASTCHARA 末个）；无匹配返回 -1；第 3、4 参为搜索起止，越界报错",
    "desc": "同 FINDCHARA，但自后向前查找，返回最后一个值匹配的角色列表编号，无匹配返回 -1",
-   "empty_slot": "槽 3 省略/留空取 0（起点），槽 4 取 CHARANUM（终点）",
+   "empty_slot": "第 3 个实参省略/留空取 0（起点），第 4 个实参取 CHARANUM（终点）",
    "notes": "起点=CHARANUM 或 CHARANUM=0 时抛 CodeEE；返回列表下标而非 CSV 的 NO；起点≥终点返回 -1",
    "uncertain": false
   },
@@ -692,7 +692,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "在数组 startIndex~endIndex 内查找与 value 相同的元素，返回最后一个匹配位置，无匹配返回 -1",
    "desc": "在一维数组 [start,end) 内找等于 value 的最大下标；无匹配返回 -1",
-   "empty_slot": "槽3→0；槽4→数组长度；槽5→0（部分匹配）",
+   "empty_slot": "第 3 个实参默认为 0，第 4 个实参默认为数组长度，第 5 个实参默认为 0（部分匹配）",
    "notes": "字符串 value 按正则解释，非法正则抛 CodeEE；start/end 越界抛 CodeEE；start≥end 返回 -1",
    "uncertain": false
   },
@@ -700,7 +700,7 @@
    "category": "存档数据操作",
    "upstream": "在 dat 内搜索可作为 LOADCHARA 目标的 chara_*.dat，把 * 部分代入 RESULTS、返回命中数；省略参数时按 * 处理",
    "desc": "在 dat 目录中按通配名搜索 chara_*.dat，把 * 部分自 RESULTS:0 起写入并返回命中数",
-   "empty_slot": "槽1省略或留空均按 *（搜全部 chara_*.dat）",
+   "empty_slot": "第 1 个实参省略或留空均按 *（搜全部 chara_*.dat）",
    "notes": "命中名写入 RESULTS:0 起，超出元素数只截断不报错；模式含分隔符/.. 或空串时直接 0 命中；顺序未排序",
    "uncertain": false
   },
@@ -708,15 +708,15 @@
    "category": "调试辅助・系统流程控制",
    "upstream": "为流程中的INPUT（如@SHOW_SHOP内）设定默认值、是否允许左键点击、是否允许跳过等选项；第5参数非0时强制填入默认值并跳过",
    "desc": "设定系统流程INPUT的默认值与左键/跳过行为（每参非0即启用），固定返回0",
-   "empty_slot": "槽1必填；槽2~4可省略→保持上次值；任一槽留空抛CodeEE",
-   "notes": "文档标void，代码返回int 0并写RESULT:0；设定存ProcessState且无复位手段；第2实参=0时默认值不生效；槽4非0不等待输入易死循环",
+   "empty_slot": "第 1 个实参必填，第 2 至第 4 个实参省略时保留上次的值。显式留空会抛出 CodeEE",
+   "notes": "文档标void，代码返回int 0并写RESULT:0；设定存ProcessState且无复位手段；第 2 个实参=0时默认值不生效；第 4 个实参非0不等待输入易死循环",
    "uncertain": false
   },
   "FLOWINPUTS": {
    "category": "其他",
    "upstream": "第一参数非 0 时启用，系统流程中所有 INPUT 都按 INPUTS 处理；第二参数为默认值",
    "desc": "设定系统流程的 INPUT 是否按 INPUTS（字符串输入）处理并给出默认串，返回 0",
-   "empty_slot": "第 2 实参留空抛 CodeEE；整体省略则沿用上次的默认字符串",
+   "empty_slot": "第 2 个实参留空抛 CodeEE；整体省略则沿用上次的默认字符串",
    "notes": "文档标返回值 void，代码实际返回 int 0；只作用于系统流程 INPUT，不改变 ERB 内 INPUT 命令",
    "uncertain": false
   },
@@ -748,8 +748,8 @@
    "category": "图像处理相关",
    "upstream": "用相对 resources 的路径打开图像建 Graphics；已存在或文件无效返回 0",
    "desc": "从图像文件创建 gID 的 Graphics；成功 1，已存在/找不到/非图像/过大 0",
-   "empty_slot": "第3实参 isRelative 省略取 0(false)；留空报 ArgCanNotBeNull",
-   "notes": "upstream 未记载第3实参：非0 时按游戏根目录解析；绝对路径须落在 resources 内",
+   "empty_slot": "第 3 个实参 isRelative 省略取 0(false)；留空报 ArgCanNotBeNull",
+   "notes": "upstream 未记载第 3 个实参：非0 时按游戏根目录解析；绝对路径须落在 resources 内",
    "uncertain": false
   },
   "GDASHSTYLE": {
@@ -772,7 +772,7 @@
    "category": "图像处理相关",
    "upstream": "把 srcID 的 Graphics 按目标/源两个矩形画到 destID；可选 5x5 颜色矩阵（元素/256）",
    "desc": "把 src 的 srcRect 区缩放画到 dest 的 destRect；成功 1，任一未创建 0",
-   "empty_slot": "第11实参可省略或留空 = 不使用颜色矩阵",
+   "empty_slot": "第 11 个实参可省略或留空 = 不使用颜色矩阵",
    "notes": "矩形仅校验 int 范围与非0尺寸，不查越界（GDI+ 自行裁剪）；dest 与 src 可同一个",
    "uncertain": false
   },
@@ -787,7 +787,7 @@
   "GDRAWGWITHROTATE": {
    "category": "图像处理相关",
    "upstream": "把第2个ID的图像顺时针旋转Angle度贴到第1个ID上，x/y可指定旋转中心，省略则用图中心(x/2,y/2)。",
-   "desc": "把第2实参图像绕指定中心旋转Angle度后画到第1实参图像上，成功返回1。",
+   "desc": "把第 2 个实参图像绕指定中心旋转Angle度后画到第 1 个实参图像上，成功返回1。",
    "empty_slot": "省略x,y（共3实参）时用源图中心；留空槽报CodeEE",
    "notes": "只写4个实参（省略y）检查器放行、运行期IndexOutOfRangeException；旋转的世界变换残留，同图后续绘制会叠加旋转。",
    "uncertain": false
@@ -804,7 +804,7 @@
    "category": "图像处理相关",
    "upstream": "在 gID 上画 spriteName 的 Sprite，可指定位置/缩放/颜色矩阵；成功返回非0",
    "desc": "把已创建的 Sprite 画到 gID，可指定目标矩形与颜色矩阵；成功 1，否则 0",
-   "empty_slot": "—（可省略第7实参，但留空一律报 ArgCanNotBeNull）",
+   "empty_slot": "—（可省略第 7 个实参，但留空一律报 ArgCanNotBeNull）",
    "notes": "4 参只给位置，6 参给目标矩形（缩放），7 参尾参须 5x5 数值数组；sprite 未创建返回 0",
    "uncertain": false
   },
@@ -835,9 +835,9 @@
   "GETCHARA": {
    "category": "角色操作・参照",
    "upstream": "判断指定角色是否在当前持有列表，在则返回其在列表中的位置，否则返回 -1；表中参数只标 1 个 int",
-   "desc": "在持有角色列表中查找 NO 等于第1实参的角色，返回其下标，找不到返回 -1",
-   "empty_slot": "第2实参可整省或显式留空（均按 0/false 处理）；第1实参不可空",
-   "notes": "第2实参仅在 CompatiSPChara 兼容模式下生效（先查非SP再查SP），默认配置下根本不读；返回下标从0起",
+   "desc": "在持有角色列表中查找 NO 等于第 1 个实参的角色，返回其下标，找不到返回 -1",
+   "empty_slot": "第 2 个实参可整省或显式留空（均按 0/false 处理）；第 1 个实参不可空",
+   "notes": "第 2 个实参仅在 CompatiSPChara 兼容模式下生效（先查非SP再查SP），默认配置下根本不读；返回下标从0起",
    "uncertain": false
   },
   "GETCOLOR": {
@@ -956,7 +956,7 @@
    "category": "函数系（CALL 等）",
    "upstream": "可从字符串调用式中函数；第二参数是函数未找到时的返回值，第三参数起成为目标函数的实参；提示称命令与式中函数两种写法均支持。",
    "desc": "按名字调用用户定义的整数型式中函数并返回其返回值；目标不存在时返回第二参数",
-   "empty_slot": "省略/留空槽2=无兜底（未找到即抛CodeEE）；槽3起留空原样转发给目标",
+   "empty_slot": "第 2 个实参省略或留空时没有默认值，未找到时抛出 CodeEE。从第 3 个实参起，空槽原样转发给目标",
    "notes": "只查用户定义#FUNCTION(S)（REF 亦可）；非#FUNCTION标签抛CodeEE，内建函数不可调，页面提示'命令/式中函数均可'与实现不符",
    "uncertain": false
   },
@@ -964,7 +964,7 @@
    "category": "函数系（CALL 等）",
    "upstream": "可从字符串调用式中函数；第二参数是函数未找到时的返回值，第三参数起成为目标函数的实参；提示称命令与式中函数两种写法均支持。",
    "desc": "按名字调用用户定义的字符串型式中函数并返回其返回值；目标不存在时返回第二参数",
-   "empty_slot": "省略/留空槽2=无兜底（未找到即抛CodeEE）；槽3起留空原样转发给目标",
+   "empty_slot": "第 2 个实参省略或留空时没有默认值，未找到时抛出 CodeEE。从第 3 个实参起，空槽原样转发给目标",
    "notes": "只查用户定义#FUNCTION(S)（REF 亦可）；非#FUNCTION标签抛CodeEE，内建函数不可调；目标非字符串型抛CodeEE",
    "uncertain": false
   },
@@ -980,8 +980,8 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "按 CSV 中定义的名字取对应数值赋给 RESULT:0；未定义则结果为 -1",
    "desc": "按名称在关键字表中查整数，指令形式写入 RESULT:0；查不到返回 -1",
-   "empty_slot": "省略第 3 参→用变量自身名字；留空→CodeEE（不能为空）",
-   "notes": "第 2 参须为字符串；第 3 参拼成「变量名@N」选择 ERD 名称表，文档未载此参数",
+   "empty_slot": "省略第 3 个实参→用变量自身名字；留空→CodeEE（不能为空）",
+   "notes": "第 2 个实参须为字符串；第 3 个实参拼成「变量名@N」选择 ERD 名称表，文档未载此参数",
    "uncertain": false
   },
   "GETNUMB": {
@@ -989,7 +989,7 @@
    "upstream": "无参考页；GETNUM 页只写 GETNUM（第1参是变量引用、另有第3参 ERD 下标）",
    "desc": "按变量名与 csv 关键字取数值并返回；关键字为空或查不到返回 -1",
    "empty_slot": "—",
-   "notes": "第1参是变量名字符串而非变量本身，名字非变量抛 CodeEE(NotVariableName)；取不到多维 ERD；代码注明未使用未测试",
+   "notes": "第 1 个实参是变量名字符串而非变量本身，名字非变量抛 CodeEE(NotVariableName)；取不到多维 ERD；代码注明未使用未测试",
    "uncertain": false
   },
   "GETPALAMLV": {
@@ -1013,7 +1013,7 @@
    "upstream": "无参考页；GETCHARA 页只写单实参的 GETCHARA，索引里没有 GETSPCHARA",
    "desc": "返回 CFLAG:0 非 0（SP 角色）且 NO 等于实参的角色在列表中的下标；无则 -1",
    "empty_slot": "—",
-   "notes": "需开启兼容性选项「使用SP角色」，默认关闭，调用必抛 CodeEE；与 GETCHARA 不同，没有第 2 实参",
+   "notes": "需开启兼容性选项「使用SP角色」，默认关闭，调用必抛 CodeEE；与 GETCHARA 不同，没有第 2 个实参",
    "uncertain": false
   },
   "GETSTYLE": {
@@ -1155,9 +1155,9 @@
   "GROUPMATCH": {
    "category": "算术",
    "upstream": "所有参数必须同类型；返回第 1 个参数值与第 2 个及后续参数值相匹配的总数",
-   "desc": "返回第 1 实参的值在第 2 个起的实参中出现的次数（不含自身）",
+   "desc": "返回第 1 个实参的值在第 2 个起的实参中出现的次数（不含自身）",
    "empty_slot": "—（显式留空报 CodeEE(ArgCanNotBeNull)）",
-   "notes": "尾部实参类型必须与第 1 实参一致，混用 int/str 在检查期即报错；重复值会被重复计数",
+   "notes": "尾部实参类型必须与第 1 个实参一致，混用 int/str 在检查期即报错；重复值会被重复计数",
    "uncertain": false
   },
   "GSAVE": {
@@ -1188,7 +1188,7 @@
    "category": "图像处理相关",
    "upstream": "为指定gID设置字体名与字号，第4个样式参数（同SETFONT的4位值）为EM+EE新增；GDISPOSE前保持，成功返非0。",
    "desc": "为 gID 设置字体（名称、像素字号、可选样式），成功返回1，未创建或字体创建失败返回0",
-   "empty_slot": "第4个实参可整体省略，省略时取Regular=0；不能写成空槽",
+   "empty_slot": "第 4 个实参可整体省略，省略时取Regular=0；不能写成空槽",
    "notes": "文档参数表把fontSize误写为string；样式位1/2/4/8对应Bold/Italic/Strikeout/Underline，未知位忽略",
    "uncertain": false
   },
@@ -1540,8 +1540,8 @@
    "category": "显示操作・字体操作・显示规格参照",
    "upstream": "给数值附上已设定的货币单位（前置/后置自动处理），第 2 实参为 TOSTR 式格式指定",
    "desc": "把数值按货币单位（可选格式转换）拼成字符串返回",
-   "empty_slot": "第 2 实参省略或留空：不做格式转换，直接拼接数字与单位",
-   "notes": "单位与位置取 Config.MoneyLabel/MoneyFirst；格式串非法抛 CodeEE(InvalidFormat)；第 1 实参必填",
+   "empty_slot": "第 2 个实参省略或留空：不做格式转换，直接拼接数字与单位",
+   "notes": "单位与位置取 Config.MoneyLabel/MoneyFirst；格式串非法抛 CodeEE(InvalidFormat)；第 1 个实参必填",
    "uncertain": false
   },
   "MOUSEB": {
@@ -1596,8 +1596,8 @@
    "category": "存档数据操作",
    "upstream": "把显示日志输出成文件；EM+EE 允许用参数指定文件名.扩展名（字面量同 PRINTS），只允许子目录，v5fix 修复了父目录漏洞；页面称仅支持指令形式",
    "desc": "把当前显示内容写入日志文件（UTF-8 BOM），恒定返回 1（不反映写出失败）",
-   "empty_slot": "槽1省略→emuera.log；槽2省略→0(false)；留空抛 CodeEE",
-   "notes": "页面只列 1 个参数且称仅支持指令；代码实为式中函数，另有未文档化的第 2 参 hideInfo(1=隐藏环境信息)，且路径非法/写出失败时仍返回 1",
+   "empty_slot": "第 1 个实参默认为 emuera.log，第 2 个实参默认为 0（false）。显式留空抛出 CodeEE",
+   "notes": "页面只列 1 个参数且称仅支持指令；代码实为式中函数，另有未文档化的第 2 个实参 hideInfo(1=隐藏环境信息)，且路径非法/写出失败时仍返回 1",
    "uncertain": false
   },
   "POWER": {
@@ -1628,7 +1628,7 @@
    "category": "其他",
    "upstream": "RAND(X) 与 RAND:X 行为相同；给两个参数时第 1 个为最小值；max 必须大于 min（不能相等），max-min 超 64 位最大值会出错",
    "desc": "返回 [min, max) 内的随机整数；单参 RAND(X) 等价 RAND(0, X)，即 min 取 0",
-   "empty_slot": "省略第2实参即 min=0；两槽显式留空都报 ArgCanNotBeNull",
+   "empty_slot": "省略第 2 个实参即 min=0；两槽显式留空都报 ArgCanNotBeNull",
    "notes": "RAND(0)/RAND:0 抛 CodeEE 但消息不同；max-min 溢出时抛 ArgumentOutOfRangeException；非2的幂取余有偏",
    "uncertain": false
   },
@@ -1636,16 +1636,16 @@
    "category": "字符串操作・参照",
    "upstream": "str 符合 pattern 正则时返回匹配数量，否则返回 0；带 output 时把子表达式组数存入 RESULT:1、全部结果存入 RESULTS",
    "desc": "用正则 pattern 匹配 str 并返回匹配个数；可回填分组数与各匹配的分组内容",
-   "empty_slot": "第3实参可整省（=0，不写 RESULT:1/RESULTS）；显式留空报错",
+   "empty_slot": "第 3 个实参可整省（=0，不写 RESULT:1/RESULTS）；显式留空报错",
    "notes": "4实参须为 ref int/ref str[] 且恰好4个；组数含组0；命名组时 GetGroupNames 输出会多写；数组过小静默截断；无匹配返回0",
    "uncertain": false
   },
   "REPLACE": {
    "category": "字符串操作・参照",
    "upstream": "在目标串中按 C# 正则搜索并替换；()[]$/*+ 等元字符需转义；指令与式中函数都支持",
-   "desc": "把目标串中匹配第 2 参数正则（或字面串）的部分替换为第 3 参数后返回",
-   "empty_slot": "—（4 个槽都拒绝留空）；槽4 整体省略时取 0",
-   "notes": "槽4：0 或其它=正则替换，1=按字符串数组逐次替换（槽3 须为非 const 字符串一维数组，多出的匹配替换为空串），2=纯字面替换；正则非法抛 CodeEE",
+   "desc": "把目标串中匹配第 2 个实参正则（或字面串）的部分替换为第 3 个实参后返回",
+   "empty_slot": "第 4 个实参省略时取 0。所有实参都拒绝显式留空",
+   "notes": "第 4 个实参为 1 时按字符串数组逐次替换（第 3 个实参须为非 const 字符串一维数组，多出的匹配替换为空串），为 2 时按字面替换，其余值使用正则替换。正则非法时抛出 CodeEE",
    "uncertain": false
   },
   "RESUMETEXTBOX": {
@@ -1669,7 +1669,7 @@
    "upstream": "把文本原样写入 textXX.txt（fileNo 为第2参）；第3参非0强用 sav，第4参非0强用 UTF-8；成功非0失败0",
    "desc": "把字符串原样写入文本文件，成功返回 1，fileNo 越界、路径或扩展名非法、IO 异常时返回 0",
    "empty_slot": "—（无槽可留空；显式留空一律报 CodeEE）",
-   "notes": "实际文件名 txtXX.txt（文档写 textXX）；扩非白名单则改写为 .txt 仍写出；第4参 forceUTF8 未用，写死 UTF-8 BOM",
+   "notes": "实际文件名 txtXX.txt（文档写 textXX）；扩非白名单则改写为 .txt 仍写出；第 4 个实参 forceUTF8 未用，写死 UTF-8 BOM",
    "uncertain": false
   },
   "SETANIMETIMER": {
@@ -1852,8 +1852,8 @@
    "category": "字符串操作・参照",
    "upstream": "把字符串数组元素用分隔符连接；分隔符省略时为“,”；可指定起始下标与个数，指定个数时不可省略下标",
    "desc": "把数组（任意元素类型、任意维数）的元素用分隔符连接成一个字符串返回",
-   "empty_slot": "槽2=“,”；槽3=0；槽4=余长（一直连到数组末尾）",
-   "notes": "槽4 显式留空等同省略。起始下标允许从 0 到数组最后一维的长度，连接个数允许从 0 到余长。越界时抛 CodeEE，先检查第 3 个参数（起始下标），再检查第 4 个参数（连接个数）。字符变量的字符串数组运行时报错",
+   "empty_slot": "第 2 个实参默认为逗号，第 3 个实参默认为 0，第 4 个实参默认为剩余长度",
+   "notes": "第 4 个实参显式留空等同省略。起始下标允许从 0 到数组最后一维的长度，连接个数允许从 0 到余长。越界时抛 CodeEE，先检查第 3 个实参（起始下标），再检查第 4 个实参（连接个数）。字符变量的字符串数组运行时报错",
    "uncertain": false
   },
   "STRLENS": {
@@ -1892,7 +1892,7 @@
    "category": "算术",
    "upstream": "返回数组元素之和，合计 startIndex 以上、endIndex 未满的元素；省略 endIndex 则合计至数组末尾；仅能指定数值型1维数组",
    "desc": "返回数值数组末维 [index1, index2) 区间元素之和",
-   "empty_slot": "槽2=0；槽3=末维长度（省略与留空同义，均合计到末尾）",
+   "empty_slot": "第 2 个实参默认为 0，第 3 个实参默认为末维长度。省略与留空同义",
    "notes": "文档称不可指定多维/角色数组，代码用 RefIntArray 接受任意维；索引越界报 CodeEE，index1>index2 得 0",
    "uncertain": false
   },
@@ -1940,7 +1940,7 @@
    "category": "字符串操作・参照",
    "upstream": "把数值转成字符串；第二参数是 C# 数值格式串，可省略，格式不合适则报错",
    "desc": "按可选格式串把整数转成字符串返回，如 \"X8\"、\"#,###\"、\"0000万0000\"",
-   "empty_slot": "槽2 省略或留空 = i.ToString()，即无格式的十进制",
+   "empty_slot": "第 2 个实参省略或留空时使用 `i.ToString()`，即无格式的十进制",
    "notes": "格式串直接交给 Int64.ToString；格式非法抛 CodeEE(InvalidFormat)；格式为空串按通用格式输出",
    "uncertain": false
   },
@@ -1972,7 +1972,7 @@
    "category": "变量操作・变量参照・CSV 参照",
    "upstream": "与 VARSET 类似，用字符串变量名赋值；setAllDim 非0或省略则整个数组赋值，否则只赋最低维；from/to 指定起止（不含 to）",
    "desc": "用变量名字符串把数组的一段（或全部维度）赋为同一个值，恒返回 1",
-   "empty_slot": "省略第3参=整维、第4参=0、第5参=数组末尾；显式留空均报错",
+   "empty_slot": "省略第 3 个实参=整维、第 4 个实参=0、第 5 个实参=数组末尾；显式留空均报错",
    "notes": "越界抛 IndexOutOfRangeException，from/to 不校验不互换；3维省略 to 时 end=0；字符串数组忽略 setAllDim",
    "uncertain": false
   },
@@ -1997,7 +1997,7 @@
    "upstream": "同 XML_ADDATTRIBUTE，但目标 XmlDocument 由 xmlName 指定；指定的 XmlDocument 不存在时返回 -1",
    "desc": "以 xmlName 指定的 XmlDocument 为目标，给 xpath 匹配节点新增属性并返回新增次数",
    "empty_slot": "attrValue 省略取空串；methodType/doSetAll 省略取 0；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "第 1 实参须为字符串（变量或字面量皆可，按内容查表）；其余坑同 XML_ADDATTRIBUTE",
+   "notes": "第 1 个实参须为字符串（变量或字面量皆可，按内容查表）；其余坑同 XML_ADDATTRIBUTE",
    "uncertain": false
   },
   "XML_ADDNODE": {
@@ -2036,16 +2036,16 @@
    "category": "XML 系",
    "upstream": "按 xpath 在 XML 中检索节点；文档 ID 不存在返回 -1；doOutput 非 0 时结果写入 RESULTS，outputType 决定取值",
    "desc": "按 xpath 检索节点并返回匹配数，可写入 RESULTS 或字符串数组；文档 ID 不存在返回 -1。",
-   "empty_slot": "省略第3参=不输出，第4参=0(Value)；显式空槽报 CodeEE",
-   "notes": "第 1 参为整型才当 ID，字符串一律当 XML 文本；RESULTS 写入受长度截断，返回值仍是完整匹配数",
+   "empty_slot": "省略第 3 个实参=不输出，第 4 个实参=0(Value)；显式空槽报 CodeEE",
+   "notes": "第 1 个实参为整型才当 ID，字符串一律当 XML 文本；RESULTS 写入受长度截断，返回值仍是完整匹配数",
    "uncertain": false
   },
   "XML_GET_BYNAME": {
    "category": "XML 系",
    "upstream": "与 XML_GET 相同，但第 1 参是按名字指定的 XmlDocument；该文档不存在返回 -1",
    "desc": "以字符串名为文档 ID 按 xpath 检索节点，返回匹配数；文档不存在返回 -1。",
-   "empty_slot": "省略第3参=不输出，第4参=0(Value)；显式空槽报 CodeEE",
-   "notes": "第 1 参字符串一律按名查表，不能当作 XML 文本传入；其余语义同 XML_GET",
+   "empty_slot": "省略第 3 个实参=不输出，第 4 个实参=0(Value)；显式空槽报 CodeEE",
+   "notes": "第 1 个实参字符串一律按名查表，不能当作 XML 文本传入；其余语义同 XML_GET",
    "uncertain": false
   },
   "XML_RELEASE": {
@@ -2061,7 +2061,7 @@
    "upstream": "删除 xpath 选中的属性；多匹配须 doSetAll≠0 才能删除；返回已删除属性数，失败 0，文档不存在 -1",
    "desc": "删除 xpath 选中的属性，返回匹配（删除）次数；xpath 选中元素或无匹配返 0",
    "empty_slot": "doSetAll 省略取 0（要给满 3 个实参才读）；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "删除无方向参数，函数体读槽 3 是死代码；多匹配且 doSetAll=0 时不删却返回匹配数（与文档「失败返 0」不符）；xpath 须选属性（/xml/@a）",
+   "notes": "XPath 应选中属性，如 `/xml/@a`。匹配多项且 doSetAll=0 时保留全部属性，仍返回匹配数",
    "uncertain": false
   },
   "XML_REMOVEATTRIBUTE_BYNAME": {
@@ -2069,15 +2069,15 @@
    "upstream": "同 XML_REMOVEATTRIBUTE，但目标 XmlDocument 由 xmlName 指定；指定的 XmlDocument 不存在时返回 -1",
    "desc": "以 xmlName 指定的 XmlDocument 为目标，删除 xpath 选中的属性并返回删除次数",
    "empty_slot": "doSetAll 省略取 0（要给满 3 个实参才读）；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "第 1 实参为字符串名，按内容查表；返回类型与主名同为 int；坑同 XML_REMOVEATTRIBUTE",
+   "notes": "第 1 个实参为字符串名，按内容查表；返回类型与主名同为 int；坑同 XML_REMOVEATTRIBUTE",
    "uncertain": false
   },
   "XML_REMOVENODE": {
    "category": "XML 系",
    "upstream": "从 XML 中删除 xpath 选中的节点（根节点除外）；多匹配须 doSetAll≠0；返回删除数，失败 0，文档不存在 -1",
-   "desc": "删除 xpath 选中的节点，返回匹配（删除）次数；根节点或无匹配返 0",
+   "desc": "按 XPath 删除节点并返回匹配数。无匹配或仅选中一个没有父节点的节点时返回 0",
    "empty_slot": "doSetAll 省略取 0；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "删除无 methodType，函数内读槽 3 的局部变量是死代码；多匹配 doSetAll=0 时未删却返回匹配数；xpath 选中属性时 ParentNode 为 null 返 0",
+   "notes": "匹配多项且 doSetAll=0 时保留全部节点，仍返回匹配数。仅选中一个属性时返回 0",
    "uncertain": false
   },
   "XML_REMOVENODE_BYNAME": {
@@ -2085,7 +2085,7 @@
    "upstream": "同 XML_REMOVENODE，但目标 XmlDocument 由 xmlName 指定；指定的 XmlDocument 不存在时返回 -1",
    "desc": "以 xmlName 指定的 XmlDocument 为目标，删除 xpath 选中的节点并返回删除次数",
    "empty_slot": "doSetAll 省略取 0；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "第 1 实参为字符串名，按内容查表；删除无方向参数，坑同 XML_REMOVENODE",
+   "notes": "第 1 个实参为字符串名，按内容查表；删除无方向参数，坑同 XML_REMOVENODE",
    "uncertain": false
   },
   "XML_REPLACE": {
@@ -2093,7 +2093,7 @@
    "upstream": "2 参时把 xmlId 指定文档整体换成 newXml；3-4 参替换 xpath 选中节点；返回更新数，失败 0，不存在 -1",
    "desc": "整体替换 xmlId 文档或替换 xpath 选中的节点，返回更新次数；目标不存在返 -1",
    "empty_slot": "doSetAll 省略取 0，2 参形态无可省略槽；显式留空抛 CodeEE(ArgCanNotBeNull)",
-   "notes": "2 参时第 1 实参按名字查表（字符串变量也不回写，整体替换固定返 1）；newXml 先解析，非法 XML 先抛 CodeEE 而非返 -1",
+   "notes": "2 参时第 1 个实参按名字查表（字符串变量也不回写，整体替换固定返 1）；newXml 先解析，非法 XML 先抛 CodeEE 而非返 -1",
    "uncertain": false
   },
   "XML_REPLACE_BYNAME": {
@@ -2108,16 +2108,16 @@
    "category": "XML 系",
    "upstream": "将 xpath 选中节点的内容设为 value；多匹配须 doSetAll≠0；返回更新数，文档 ID 不存在返回 -1",
    "desc": "把 xpath 命中节点的内容设为 value，返回匹配节点数；文档 ID 不存在返回 -1。",
-   "empty_slot": "省略第4参=0(不批量)，第5参=0(Value)；显式空槽报 CodeEE",
-   "notes": "doSetAll=0 且多匹配时不更新却仍返回匹配数（文档称失败返 0）；仅匹配数>0 时回写第 1 参变量；// 提示与实测不符",
+   "empty_slot": "省略第 4 个实参=0(不批量)，第 5 个实参=0(Value)；显式空槽报 CodeEE",
+   "notes": "doSetAll=0 且多匹配时不更新却仍返回匹配数（文档称失败返 0）；仅匹配数>0 时回写第 1 个实参变量；// 提示与实测不符",
    "uncertain": false
   },
   "XML_SET_BYNAME": {
    "category": "XML 系",
    "upstream": "同 XML_SET，第 1 参为 XmlDocument 名；该文档不存在返回 -1",
    "desc": "以字符串名为文档 ID，把 xpath 命中节点内容设为 value，返回匹配节点数。",
-   "empty_slot": "省略第4参=0(不批量)，第5参=0(Value)；显式空槽报 CodeEE",
-   "notes": "第 1 参是普通字符串（可为字面量），非 ref；文档不存在返回 -1，其余同 XML_SET",
+   "empty_slot": "省略第 4 个实参=0(不批量)，第 5 个实参=0(Value)；显式空槽报 CodeEE",
+   "notes": "第 1 个实参是普通字符串（可为字面量），非 ref；文档不存在返回 -1，其余同 XML_SET",
    "uncertain": false
   },
   "XML_TOSTR": {

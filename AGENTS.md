@@ -1,31 +1,28 @@
 # AGENTS.md
 
-## 文档地图
-- 仓库布局、项目说明、构建测试命令见 [README.md](README.md)
-- 代码文档风格与规范见 [CONTRIBUTING.md](CONTRIBUTING.md)
-- 创建或拆分 GitHub Issue 时见 [议题规范](docs/issue-tracker.md)
-- 其余见 [长期文档索引](docs/README.md)
+## 项目入口
 
-## 重要须知
+- 仓库布局与构建见 [README.md](README.md)，测试见 [Emuera.Tests/README.md](Emuera.Tests/README.md)。
+- 代码风格、文档规范、commit 格式与提交前检查见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 处理 GitHub Issues 时查阅[议题规范](docs/issue-tracker.md)。
+- 查阅或维护规格、设计决策和长期文档时参考[文档索引](docs/README.md)。
 
-- 新议题在 GitHub Issues 中跟踪。现行规格放 `docs/specs/`，其余长期参考写 `docs/`。临时产物放 `.temp/`（已 gitignore，不入库）
+## 工作范围
 
-### Git
+- 默认不修改或 review `EmueraPluginExample/`。
+- 临时产物放 `.temp/`。
+- 涉及兼容性变化、架构调整、重大行为变更或需要用户取舍时，先提交方案并等待确认。
 
-1. 会话开始时，若用户没有显式说明，报告当前分支，询问用户是否在该分支继续、是否拉取远程分支
-2. 需要推送的改动在从 `develop` 切出的工作分支上做，完成后 merge/rebase 回 `develop`
-    - 触发条件：用户要求推送，或本次新增被 git 跟踪的文件
-3. 仅在用户明确要求时 commit；格式见 `CONTRIBUTING.md` 的「commit 规范」
+## Git
 
-### 代码 / 文档
+- 修改前检查当前分支和工作区状态，保留用户已有改动。
+- 默认在当前分支继续。需要推送时，使用基于 `develop` 的工作分支。
+- 仅在用户明确要求时执行 pull、commit、push 或合入 `develop`。
 
-1. 未显式说明时，代码修改与 review 都不覆盖 `EmueraPluginExample/`
-2. 改动后按需构建、测试
-    - 改 `Emuera/` 下 C# -> 构建 + 测试
-    - 改 `Emuera.Tests/`，或改动影响被测行为 -> 测试
-    - 编译或测试失败 -> 收集错误信息交用户决定是否、如何修复
-3. 修改、新增代码或文档之前应当先出方案给用户评审，用户确认后再修改文件
-    - 用户只对方案某部分提出修改，不代表对剩余部分无异议，仍需用用户确认剩余部分
-4. 注释/文档需要从用户的角度撰写
-    - 注释与文档保持精炼，不记录不可验证的来源
+## 验证
 
+- 修改 `Emuera/` 下的 C# 代码后，构建并运行测试。
+- 修改 `Emuera.Tests/` 或影响被测行为时，运行测试。
+- 测试工程不在解决方案内，常规构建与测试使用 `Debug-NAudio` 和 `x64`。
+- 验证失败时，诊断并修复本次改动引入的问题，重新验证。涉及既有问题、超出任务范围或需要调整预期行为时，征求用户意见。
+- 完成时说明验证结果，以及未验证的内容和原因。

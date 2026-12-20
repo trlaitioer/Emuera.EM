@@ -1,75 +1,85 @@
-# Emuera 架构(大图景)
+# Emuera 架构
 
-## 仓库与历史
+Emuera 在 WinForms 窗口中运行 eraBasic 脚本。`MainWindow` 承载画布和窗口交互，`EmueraConsole` 管理输入输出，`Process` 装载脚本并推进执行状态。目录布局、构建配置和项目背景见[仓库说明](../README.md)。
 
-- Emuera 更新到 `1.824` 后停止更新([License](../Readme/License/Emuera.LICENSE.txt))；私家改造版接手, 仅修正 bug, 更新到 `v24`([License](../Readme/私家改造版Emuera_readme.txt))
-- EM 在私家改造版基础上修改, EE 在 EM 基础上修改, 随后两者合并为 EM
-  - 迭代过程中项目从 `.Net Framework` 基本迁移到 `.Net`
-- 仓库若直接 clone 自 `origin`, 会缺少 `upstream` remote, 按需执行：
-    ```bash
-    git remote add upstream https://gitlab.com/EvilMask/emuera.em.git
-    git remote set-url upstream --push no-push
-    git remote set-branches upstream master
-    ```
+## 按任务查找入口
 
-## 启动链
+| 任务 | 从这里开始 | 相关约定 |
+| --- | --- | --- |
+| 调整脚本语法或加载顺序 | [ErbLoader](../Emuera/Runtime/Script/Loader/ErbLoader.cs)、[LogicalLineParser](../Emuera/Runtime/Script/Parser/LogicalLineParser.cs)、[LexicalAnalyzer](../Emuera/Runtime/Script/Parser/LexicalAnalyzer.cs) | [语法速查](csv-erb-syntax.md) |
+| 添加指令 | [FunctionIdentifier](../Emuera/Runtime/Script/Statements/FunctionIdentifier.cs)、[ArgumentBuilder](../Emuera/Runtime/Script/Statements/ArgumentBuilder.cs) | [指令分派](#指令分派) |
+| 添加内建函数 | [BuiltinMethod](../Emuera/Runtime/Script/Statements/Function/BuiltinMethod/)、[FunctionMethod](../Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs) | [实参槽](specs/argument-slots.md)、[生成契约表](README.md#生成文档与审计报告) |
+| 修改变量或存档 | [VariableData](../Emuera/Runtime/Script/Statements/Variable/VariableData.cs)、[VariableEvaluator](../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) | [读档暂存与扩展数据](specs/save-load.md) |
+| 处理脚本文件路径 | [PathUtils](../Emuera/Runtime/Utils/PathUtils/) | [游戏路径与文件名](specs/paths.md) |
+| 修改窗口和渲染 | [MainWindow](../Emuera/UI/Framework/Forms/MainWindow.cs)、[EmueraConsole](../Emuera/UI/Game/EmueraConsole.cs) | [游戏画布](specs/console-rendering.md) |
+| 修改语言或提示文本 | [Lang](../Emuera/Runtime/Utils/EvilMask/Lang.cs)、[LangManager](../Emuera/Runtime/Utils/LangManager.cs) | [语言设置](specs/language-settings.md) |
 
-启动链:`Program.Main`(CLI 解析、目录设置、配置加载)→ `MainWindow`(WinForms 宿主)→ `EmueraConsole`(终端式显示)→ `Process`(解释器引擎)。全局实例(Process、Console、VariableData 等)集中在 `GlobalStatic.cs`(位于 `Emuera/` 根)。
+## 启动与初始化
 
-## 解释器核心(`Runtime/Script/`)
+[Program.Main](../Emuera/Program.cs) 解析命令行，设置游戏目录，加载配置和语言资源，再创建主窗口。`EmueraConsole` 调用 [Process.Initialize](../Emuera/Runtime/Script/Process.cs) 建立运行时环境。共享实例集中在 [GlobalStatic](../Emuera/GlobalStatic.cs)，脱离 UI 的测试初始化见[测试工程说明](../Emuera.Tests/README.md)。
 
-脚本执行管线:**ERB 文件 → LexicalAnalyzer(词法)→ LogicalLineParser(句法)→ LogicalLine → Process.runScriptProc 主循环 → AInstruction 执行**
+```mermaid
+flowchart TD
+    A[Program.Main] --> B[MainWindow]
+    B --> C[EmueraConsole]
+    C --> D[Process.Initialize]
+    D --> E[游戏数据与变量环境]
+    E --> F[ERH 声明与宏]
+    F --> G[ERB 装载与解析]
+    G --> H[LogicalLine]
+    H --> I[Process.runScriptProc]
+    I --> J[AInstruction.DoInstruction]
+    I --> K[doFlowControlFunction]
+    I --> L[doNormalFunction]
+```
 
-> 脚本/数据文件的语法规则(行路由、表达式、FORM 字符串、CSV 格式与怪癖)另见 [`csv-erb-syntax.md`](csv-erb-syntax.md)。
+[GameBase](../Emuera/Runtime/Script/Data/GameBase.cs) 读取游戏信息，[ConstantData](../Emuera/Runtime/Script/Data/ConstantData.cs) 加载名字表和角色模板。`Process` 持有 [RenameFile.Load](../Emuera/Runtime/Script/Loader/RenameFile.cs) 生成的 `RenameReplacements`，供脚本读取器使用。插件在 ERH 头文件装载前加载。
 
-- `Parser/LexicalAnalyzer.cs` — `Analyse()` 将 `CharStream` 切成 `WordCollection`(token 流)
-- `Parser/LogicalLineParser.cs` — 生成 `LogicalLine` 子类:`InstructionLine`(带 `FunctionIdentifier`)、`FunctionLabelLine`(@标签)、`GotoLabelLine`($标签)、`NullLine`、`InvalidLine`
-- `Loader/ErbLoader.cs` — 从 erb 目录加载全部 `*.ERB`(名称中含 `#` 的目录先加载,EE 扩展的加载顺序),随后做全量语法检查(`ParseScript`);`ErhLoader.cs` 读取 CSV 头声明与 `#define` 宏
-- `Process.cs`(主文件 + 下列 partial,`GameProc` 命名空间)— 解释器引擎:
-  - `Process.ScriptProc.cs` — `runScriptProc()` 主循环:按行类型分派(SIF 跳过、流控制、普通函数);`saveCurrentState`/`loadPrevState` 实现 BACK 类功能
-  - `Process.State.cs` — `ProcessState`:行指针、历史/返回栈
-  - `Process.CalledFunction.cs` — CALL / CALLF 等函数调用
-  - `Process.SystemProc.cs` — 系统级处理(BEGIN/END、初始化流程)
-- `Statements/Instruction.cs` + `Instraction.Child.cs` — **所有命令的实现**:`AInstruction` 抽象基类,`Instraction.Child.cs` 内含全部 `*_Instruction` 指令类(PRINT、INPUT、WAIT、SAVECHARA、PLAYSOUND…)
-- `Statements/FunctionIdentifier.cs` — 命令注册表:静态构造函数调用 `addFunction(FunctionCode, ...)` 注册全部内置命令,flag 常量(PARTIAL、IS_PRINT、FLOW_CONTROL…)决定运行时分派行为
-- `Statements/Function/Creator.cs` + `Statements/Function/BuiltinMethod/` — `FunctionMethodCreator` 静态字典注册**所有式中函数/内建函数**(数值/字符串操作、数学、CSV 查询等),每个函数是一个 `FunctionMethod` 子类。名字不再手写在注册表里,而是以 `[BuiltinMethod("NAME")]` 声明在该类体内的静态工厂方法上(`BuiltinMethodAttribute.cs`);静态构造扫描这些工厂建表(重名以 `OrdinalIgnoreCase` 拒绝),「名字 ↔ 实现」因此同处一处,`BuiltinMethod/` 目录按来源 region 大致分组(`Graphics.cs`/`ArrayOperations.cs`/`GeneralPurpose.cs`/`StringOperations.cs` 各由多个来源 region 合并而成;该目录同时放着图形实参读取器 `BuiltinArgReaders`;某注册名的实现与工厂位置 = `grep -rnF '[BuiltinMethod("NAME")]'` 的命中处)
-- `Statements/Variable/` — 变量系统:`VariableEvaluator`(变量存储与求值)、`VariableParser`(解析 `A[1]:B[2]` 类变量引用)、`VariableCode`/`VariableTerm`
-- `Statements/Expression/` — 表达式:`ExpressionParser` 生成 `AExpression` 树,`Term` 为叶节点,`OperatorMethod.cs`(+`OperatorCode.cs`)实现运算符
-- `Statements/Expression/ArgumentListExtensions.cs` — 提供参数槽位的具名非空读取 `Required(i)`(担保只对该槽被规则表标为必填时成立:无 `OmitStart` 的块、`i < OmitStart`、`ArgType.NotNull`,以及 `SameAsFirst` 块里 `OmitStart == 0` 时被要求必填的 0 号槽;数量省略只让实参表更短、不产生 null,而显式空槽以 null 元素进入函数体,`i >= OmitStart` 的槽须由函数体自行判空)。
-- `Statements/Function/FunctionMethod.cs` — 内建函数的规则表检查、槽位角色与取值入口。实参快照、折叠和访问器约定见[内建函数实参槽](specs/argument-slots.md)。
-- `Statements/ArgumentParser.cs` + `Statements/ArgumentBuilder.cs` — 指令实参解析;50 个 `ArgumentBuilder` 子类里 28 个带一份声明(逐槽类型位 `argumentTypeArray` + 最少实参数 `minArg` + 数量不限 `argAny`)交由 `checkArgumentType` 校验,另 22 个在 `CreateArgument` 里自建解析、不读该声明(其中若干把 `argumentTypeArray` 置为 `null!`,若干连类型表都不设)。**与式中函数的规则表极性相反**:类型位为 `null!` 才放行显式空槽(该槽同时不做类型检查),`typeof(void)` 与具体类型一律拒绝;指令实参的省略由 builder 在**实参构建期**(默认配置下即首次执行该行时,与内建函数同一个落点)三选一处置(代入默认值 / `CanNotOmitArg` / 缺席即合法)。`CircularBuffer.cs` 实现 `GETCHARAMARK` 等循环缓冲
-- `Statements/MemoryLineEntry.cs` — **单行执行入口的共用校验**:调试命令与 `PluginManager.ExecuteLine` 都只跑一行,该类型统一拒绝非指令行、流控制、输入等待、非 `METHOD_SAFE`、`PARTIAL`、`PUTFORM`/`UPCHECK`/`CUPCHECK`/`SAVEDATA`、实参解析失败以及非 `-Debug` 下的 Debug 系指令,并构建实参(此前两处各写一份,`ExecuteLine` 那份缺失)
-- `Statements/LineLocationText.cs` — 错误报告与调试输出的行位置文本(`file:line@label`、当前函数、调用栈一项、跳转回溯);内存行(调试命令/插件构造的行)没有父标签、`Position` 又是 `ScriptPosition` 的默认值,故按可用部分降级,无法构成时返回 null 由调用方跳过
-- `ErrorReport.cs` — 异常报出的分级(`Code`/`Emuera`/`SaveData`/`Unexpected`):`Process.handleException` 与 `handleExceptionInSystemProc` 先按它分流再选抬头文案,前三档只打可读消息,`Unexpected`(编程错误)才连 CLR 堆栈打印。`FileEE` 是 `EmueraException` 的直接子类、既非 `CodeEE` 也非 `ExeEE`,漏判会让存档损坏(预检看不见的数据区截断一类)落进予期せぬエラー;**另一半在读取出口**:二进制档的 `EraBinaryDataReader` 有两个漏斗——包装 `SaveDataReader` 收**基元读**(读越界、不可解码的值、读取期 I/O 故障)转 `FileEE`,内容级失败(重复键、非法 XML、不可用的 DataTable schema)由 `GuardedContent` 转 `FileEE(CorruptedSaveData (类型名: 细节))`;`Read*Array` 另有显式的形状与游标判据(`ValidateShape`/`ThrowIfOutOfRange`,越界报 `FileEE(AbnormalBinaryData)`),因为那类失败发生在**写数组**而不是读流时——分配前拒绝负长度、单维超 `Array.MaxLength` 与分配形状的元素总数超上限(重分配路径按逐维取大的实际形状验证),游标越过**分配长度**即拒绝(不是重叠长度 `length0`,故「存档数组比当前变量大」的重分配路径不受影响;零串计数在 long 域比较,不先窄化成 `int`——`Ebdb.Int64` 标记可携带任意 64 位值);`OutOfMemoryException` 两个漏斗都放行(资源不足仍按资源不足处理);文本档 `EraDataReader` 则在每处 `ReadLine()` 为 null 的 EOF 检查里抛同文案的 `FileEE`。`CreateReader` 只对「不是二进制档」返回 null(长度不足 8 字节、头不是本格式、以及头本身读不出来这类介质故障;调用方据此回退文本档);一旦头部认出来,读不出来即抛 `FileEE`——此前一律返回 null,调用方只能把它理解成前者。`Reason(Exception)` 是存档失败的「细节」文本:`EmueraException` 取消息,其余带 CLR 类型名,因为那行没有堆栈;自己打印失败的链(`SAVEDATA` 族与 `LOADGLOBAL`/`LOADCHARA`)与经 handler 报出的写入失败(`AsSaveDataError` 把它包成 `FileEE`)共用它
-- [Statements/Variable/VariableEvaluator.cs](../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) 的存档入口(`SaveTo`/`SaveToFile` 写,`LoadGlobal`/`LoadChara` 读) — 失败的报出与带回原因,由调用点打「抬头 + 细节」而不是只报一句予期しないエラー;`SaveTo`/`SaveToFile`/`LoadGlobal` 以 `[NotNullWhen(false)] out string? errorReason` 报失败而不抛(自动存档的调用点有状态机要继续),路径解析(读 `Config.SavDir`)也在各自的 try 里。四条写入路径都走 `TempFileWriter`(见下),`SaveChara`/`SaveVariable` 的失败另包成 `FileEE` 归入存档档(此前是裸 BCL 异常,落 `Unexpected` 档连堆栈打印;`CodeEE` 除外——它是脚本自身的错误,保持 Code 档与该档打出的脚本侧调用栈);`SaveGlobal` 的失败同样归存档档并带原因(`FileEE(ErrorSavingGlobalData + Reason)`;此前是 `CodeEE`,而 `IOException` 属 `SystemException`,介质故障因此被报成脚本错误)。`LoadChara` 的 catch 用 `when (e is not CodeEE)` 与 `SaveChara`/`SaveVariable` 同判据;该判据在 `SAVEDATA`/`SaveChara`/`LoadChara` 上今天都无活分支(参照型变量不进任何存档列表),唯一有实际主体的是 `SAVEVAR`(未实现),故普通存档的 `SaveToFile` 保持宽 catch——给它加过滤器只会让两个系统流程调用点各多一处不可达守卫
-- [`EMDataLoadScope`](../Emuera/Runtime/Script/Statements/Variable/EMDataLoadScope.cs) — 管理 `LOADDATA` 和 `LOADGLOBAL` 的 MAP/XML/DT 暂存与提交。参见[读档暂存与扩展数据](specs/save-load.md)。
-- `Data/` — 运行时数据:`ConstantData`(定数)、`GameBase`(角色/CSV 数据)、`LabelDictionary`/`IdentifierDictionary`、`UserDefinedFunction`/`UserDefinedVariable`(用户定义函数与变量)、`DefineMacro`(`#define` 宏)、`StrForm`(FORM 字符串格式化)、`ParserMediator`(静态中介:警告列表、RenameDic)
-- `Runtime/Utils/PathUtils/` — 游戏路径的词法规范化、根目录约束和枚举模式校验。参见[游戏路径与文件名](specs/paths.md)。
-- 其他:`KeyMacro.cs`(按键宏);`InputRequest.cs` 位于 `Runtime/` 根;`AssemblyData.cs`(`Runtime/Utils/`,exe 路径与版本文本);`Runtime/Utils/TempFileWriter.cs` 的 `Write`(写入经临时兄弟文件再替换:写失败不毁已有存档——`FileMode.Create` 在写入前就截断目标档,旧写法下「写到一半失败」会同时毁掉旧存档并留下半截文件)
+## 脚本装载与执行
 
-## UI 层(`UI/`)
+1. [ErhLoader](../Emuera/Runtime/Script/Loader/ErhLoader.cs) 读取 ERH 的宏和全局变量声明。`ErbLoader` 按[文件装载规则](csv-erb-syntax.md#文件类型与装载顺序)处理脚本、标签和预处理指令。
+2. [EraStreamReader](../Emuera/Runtime/Utils/EraStreamReader.cs) 提供有效行。`LogicalLineParser` 按行类型生成 [LogicalLine](../Emuera/Runtime/Script/Statements/LogicalLine.cs) 子类。词法分析将字符流转换为 `WordCollection`，供标签、表达式和实参等解析器使用。
+3. `ErbLoader.ParseScript` 处理标签调用关系和语法检查。[ParserMediator](../Emuera/Runtime/Script/Data/ParserMediator.cs) 将诊断转交当前解析上下文，装载结果包含本次诊断。
+4. [Process.runScriptProc](../Emuera/Runtime/Script/Process.ScriptProc.cs) 根据行类型推进执行。[ProcessState](../Emuera/Runtime/Script/Process.State.cs) 保存行位置和返回状态，[CalledFunction](../Emuera/Runtime/Script/Process.CalledFunction.cs) 表示函数调用，[系统流程](../Emuera/Runtime/Script/Process.SystemProc.cs) 处理阶段切换。
 
-- `UI/Game/EmueraConsole.cs` — 核心显示类:屏幕缓冲、按钮生成、样式、滚动画布;`EmueraConsole.Print.cs` 为输出 partial
-- `UI/Game/HtmlManager.cs` — era 的 PRINT HTML 语法解析与渲染
-- `UI/Game/GraphicsTextRenderer.cs` — `GRAPHICS` 档的文本度量和绘制，参见[游戏画布](specs/console-rendering.md#文本度量与绘制)。
-- `UI/Game/Image/` — 资源图像系统:`AppContents`(resources/ 目录装载)、`AImage` 层级(WebP 支持在 `Runtime/Utils/WebPWrapper.cs`)
-- `UI/Game/Rikaichan.cs` — 辞典弹窗
-- `UI/Framework/Forms/` — 各窗体:`MainWindow`(宿主)、`ConfigDialog`、`DebugConfigDialog`、`DebugDialog`、`RikaiDialog`、`ClipBoardDialog`,以及 `ColorBox`、`EraPictureBox` 控件
-- `UI/` 根:`Dialog.cs`、`FontFactory.cs`、`FontMetrics.cs`(字体度量)、`WindowZoom.cs`(运行时窗口缩放的几何计算)
-- `MainWindow` 管理画布尺寸、缩放预览与退出时的配置保存。参见[游戏画布](specs/console-rendering.md#缩放与坐标)。
-- `UI/Game/` 附带 `HOTKEY.ERB.example.txt`
+[ArgumentParser.SetArgumentTo](../Emuera/Runtime/Script/Statements/ArgumentParser.cs) 将原始实参构建为可执行对象。默认 `ReduceArgumentOnLoad=NO`，普通指令首次执行时才构建。分析模式、`YES`、`ONCE` 且启动时检测到 ERB 或 CSV 更新、带 `FORCE_SETARG` 标志的指令以及 `FOR` 行会提前检查。
+
+### 指令分派
+
+定位某条指令时先查 `FunctionIdentifier` 的注册项。主循环按以下顺序选择执行路径。
+
+| 条件 | 执行路径 |
+| --- | --- |
+| 注册了 [AInstruction](../Emuera/Runtime/Script/Statements/Instruction.cs) | 调用 `DoInstruction`，具体指令见 [Instraction.Child.cs](../Emuera/Runtime/Script/Statements/Instraction.Child.cs) |
+| 没有指令对象且带流控标志 | `doFlowControlFunction` |
+| 其余普通指令 | `doNormalFunction`，如 `PRINTPLAIN`、`PRINTBUTTON` |
+
+### 表达式与内建函数
+
+[ExpressionParser](../Emuera/Runtime/Script/Statements/Expression/ExpressionParser.cs) 构建 `AExpression` 表达式树。[IdentifierDictionary](../Emuera/Runtime/Script/Data/IdentifierDictionary.cs) 查找变量、用户函数和内建函数。[StrForm](../Emuera/Runtime/Script/Data/StrForm.cs) 负责 FORM 插值与折叠。
+
+[FunctionMethodCreator](../Emuera/Runtime/Script/Statements/Function/Creator.cs) 扫描带 `[BuiltinMethod("NAME")]` 的静态工厂，按 `OrdinalIgnoreCase` 拒绝重名。按注册名搜索该特性即可定位实现。`FunctionMethod` 匹配实参规则，[FunctionMethodTerm](../Emuera/Runtime/Script/Statements/Function/FunctionMethodTerm.cs) 负责求值和折叠。具体签名见[内建函数索引](builtin-functions.md#注册名索引)。
+
+### 错误报告
+
+[ErrorReport](../Emuera/Runtime/Script/ErrorReport.cs) 区分脚本错误 `CodeEE`、引擎错误 `ExeEE`、存档错误 `FileEE` 和意外异常。只有意外异常打印 CLR 堆栈。[LineLocationText](../Emuera/Runtime/Script/Statements/LineLocationText.cs) 为脚本位置、调用栈和跳转记录生成文本，内存行缺少文件或父标签时只显示可用信息。存档入口各自的失败结果见[存档规格](specs/save-load.md#读档结果)。
+
+## UI 与资源
+
+- [窗体与控件](../Emuera/UI/Framework/Forms/) 负责窗口、设置和调试交互。`MainWindow` 管理画布尺寸、缩放预览和退出时的配置保存。几何计算与绘制见[游戏画布](specs/console-rendering.md)。
+- `EmueraConsole` 管理屏幕缓冲、按钮和滚动。[输出逻辑](../Emuera/UI/Game/EmueraConsole.Print.cs) 与 [HtmlManager](../Emuera/UI/Game/HtmlManager.cs) 处理文本、样式和 HTML。[InputRequest](../Emuera/Runtime/InputRequest.cs) 描述待处理的输入请求。
+- [AppContents](../Emuera/UI/Game/Image/AppContents.cs) 加载图像资源。[WebPWrapper](../Emuera/Runtime/Utils/WebPWrapper.cs) 调用[原生 WebP 库](../Emuera/Libs/Webp/)。[Rikaichan](../Emuera/UI/Game/Rikaichan.cs) 提供辞典弹窗。
 
 ## 配置与多语言
 
-- `Runtime/Config/ConfigData.cs` 解析 `emuera.config`(键值对),`Config.cs` 为全局配置访问器(`Config.Xxx` 静态属性);`Runtime/Config/JSON/` 为 EE 的 JSON 配置(`JSONConfig`)
-- 启动时 `Program` 调用 `JSONConfig.Load`；加载失败时由 `Program` 显示本地化提示并停止启动，`JSONConfig` 不依赖 UI。
-- **多语言系统(EM 分支核心)**:`Runtime/Utils/EvilMask/Lang.cs` 中 `Lang.UI.*` 层级访问器类用 `[Translate("…")]` 标注默认日语文本,由 `Properties/lang/emuera-eng.xml`、`emuera-zhs.xml`(嵌入式资源)按语言覆盖。系统消息经 `trerror`/`trmb`/`trsl` 别名引用。**新增或修改 UI 文本时必须走 `Lang.UI` 或 `Lang.Error`/`Lang.MessageBox`/`Lang.SystemLine`,不要硬编码字符串**
+[ConfigData](../Emuera/Runtime/Config/ConfigData.cs) 读取键值配置，向 [Config](../Emuera/Runtime/Config/Config.cs) 提供运行时设置。[JSONConfig](../Emuera/Runtime/Config/JSON/JSONConfig.cs) 负责 JSON 配置。加载失败时，`Program` 显示本地化提示并停止启动。
 
-## 插件系统
+界面和诊断文本通过 `Lang.UI`、`Lang.Error`、`Lang.MessageBox` 或 `Lang.SystemLine` 提供。`[Translate]` 声明默认日语文本，[语言资源](../Emuera/Properties/lang/) 提供翻译。界面语言、脚本字符串处理和文件编码各自独立，详见[语言设置](specs/language-settings.md)。
 
-`Runtime/Utils/PluginSystem/` — .dll 插件 API(`PluginManager`、`IPluginMethod`、`BasePluginManifest`),脚本侧通过 `CALLSHARP` 调用插件方法。`EmueraPluginExample/Plugin.cs` 是最小示例。
+## 插件与调试命令
 
-`PluginManager.ExecuteLine` 是**单行执行入口**:只接受 `METHOD_SAFE`、非流控、非输入等待、非 `PARTIAL`、非 `PUTFORM`/`UPCHECK`/`CUPCHECK`/`SAVEDATA`、实参可解析的单行指令(Debug 系指令仅 `-Debug` 下可用),其余抛 `CodeEE`;规则与调试命令共用(`Runtime/Script/Statements/MemoryLineEntry.cs`)。`ExecuteLine` 的分派走 `Process.DoDebugNormalFunction`,故 `PRINTPLAIN`/`PRINTBUTTON` 这类由 `ArgumentBuilder` 注册、没有 `AInstruction` 的命令同样可用。
+[插件 API](../Emuera/Runtime/Utils/PluginSystem/) 通过 `BasePluginManifest` 和 `IPluginMethod` 描述插件，脚本用 `CALLSHARP` 调用插件方法。
 
-## 杂项
-- `Libs/Webp/{x86,x86_64}`(WebP 解码): libwebp `1.5.0` + libsharpyuv `0.4.1`
+`PluginManager.ExecuteLine` 和调试命令共用 [MemoryLineEntry](../Emuera/Runtime/Script/Statements/MemoryLineEntry.cs)。入口要求指令带 `METHOD_SAFE` 且实参可解析，拒绝流控、等待输入、`PARTIAL` 以及 `PUTFORM`、`UPCHECK`、`CUPCHECK`、`SAVEDATA`。调试指令仅在调试模式下可用。
+
+`ExecuteLine` 对拒绝的行抛出 `CodeEE`。通过检查的行交给 `Process.DoDebugNormalFunction`，可执行带指令对象的命令和由 `doNormalFunction` 处理的普通命令。

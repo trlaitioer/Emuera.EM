@@ -4,6 +4,15 @@
 
 文档分层与单一真相见 [docs/README.md](docs/README.md) 的「文档分层」。
 
+## 上游仓库
+
+需要跟踪 [EM 上游](https://gitlab.com/EvilMask/emuera.em) 且本地尚无 `upstream` 时，可添加只跟踪 `master` 的远程仓库，并禁用向该地址推送。
+
+```bash
+git remote add -t master upstream https://gitlab.com/EvilMask/emuera.em.git
+git remote set-url upstream --push no-push
+```
+
 ## 代码风格
 
 ### 格式化
