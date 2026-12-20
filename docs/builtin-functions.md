@@ -365,7 +365,7 @@
 | `STRFIND` | int | str, str, int?- | 2–3 | start 省略/留空取 0 | 在目标串中从 start 起查找子串，按编码字节数返回其 0 起索引，未找到返回 -1；字节基准随 useLanguage（默认 SHIFT-JIS）；start<0 变 0、≥目标长度直接 -1；查找串为空返回 start（目标为空则 -1） |
 | `STRFINDU` | int | str, str, int?- | 2–3 | start 省略/留空取 0 | 同 STRFIND，但 start 与返回索引按 UTF-16 代码单元（字符）计；start<0 直接返回 -1（与 STRFIND 变 0 不同）；start≥目标长度也 -1；代理对算 2 个 |
 | `STRFORM` | str | str | 恰好 1 | —（无可省略槽；省略→个数错，留空→ArgCanNotBeNull） | 把参数串按 PRINTFORM 的格式化规则展开，返回展开后的字符串；实参须为 string；展开失败抛 CodeEE(InvalidFormString)；常量实参解析期折叠；指令形式结果入 RESULTS |
-| `STRJOIN` | str | ref* any[…], str?-, int?-, int?- | 1–4 | 槽2=“,”；槽3=0；槽4=余长（一直连到数组末尾） | 把数组（任意元素类型、任意维数）的元素用分隔符连接成一个字符串返回；槽4 显式留空等同省略；省略算出的余长为负时也抛 CodeEE 且报“第4引数”；字符变量的字符串数组运行时报错 |
+| `STRJOIN` | str | ref* any[…], str?-, int?-, int?- | 1–4 | 槽2=“,”；槽3=0；槽4=余长（一直连到数组末尾） | 把数组（任意元素类型、任意维数）的元素用分隔符连接成一个字符串返回；槽4 显式留空等同省略。起始下标允许从 0 到数组最后一维的长度，连接个数允许从 0 到余长。越界时抛 CodeEE，先检查第 3 个参数（起始下标），再检查第 4 个参数（连接个数）。字符变量的字符串数组运行时报错 |
 | `STRLENS` | int | str | 恰好 1 | —（少写或留空均报错） | 按脚本处理语言计算并返回字符串的字节长度；ASCII 字符按 1 字节计。其他字符的编码与回退规则见[脚本处理语言](specs/language-settings.md#脚本处理语言) |
 | `STRLENSU` | int | str | 恰好 1 | —（少写或留空均报错） | 返回字符串的 UTF-16 码元个数（str.Length），全角字符计 1；按 .NET UTF-16 码元计数，代理对（如 emoji）算 2 而非 1 |
 | `SUBSTRING` | str | str, int?-, int?- | 1–3 | start 省略/留空取 0；length 省略/留空取 -1（取到末尾） | 按当前编码的字节数从 start 起截取 length 字节，返回截得的子串；字节基准随 useLanguage（默认 932），非固定 SHIFT-JIS；start<0 视为 0；切口向后取整可能多出 1 个字符 |
