@@ -1052,7 +1052,7 @@ internal sealed class JoinMethod : FunctionMethod
 	{
 		ReturnType = typeof(string);
 		// argumentTypeArray = null;
-		// Empty slots 1/2/3 mean separator = ",", index1 = 0 and index2 = the remainder.
+		// Empty slots 1/2/3 mean separator = ",", start = 0 and length = the remainder.
 		argumentTypeArrayEx =
 		[
 			new ArgTypeList { ArgTypes = { ArgType.RefAnyArray | ArgType.AllowConstRef, ArgType.String, ArgType.Int, ArgType.Int }, OmitStart = 1 }
@@ -1092,19 +1092,30 @@ internal sealed class JoinMethod : FunctionMethod
 	{
 		VariableTerm varTerm = slots.Var(0);
 		string delimiter = slots.Has(1) ? slots.Str(exm, 1) : ",";
-		long index1 = slots.Has(2) ? slots.Int(exm, 2) : 0;
-		long index2 = slots.Count == 4 && slots.Has(3) ? slots.Int(exm, 3) : varTerm.GetLastLength() - index1;
-
+		long start = slots.Has(2) ? slots.Int(exm, 2) : 0;
+		long? requestedLength = slots.Has(3) ? slots.Int(exm, 3) : null;
+		int arrayLength = varTerm.GetLastLength();
 		FixedVariableTerm p = varTerm.GetFixedVariableTerm(exm);
 
-		if (index2 < 0)
-		// throw new CodeEE("STRJOINの第4引数(" + index2.ToString()+ ")が負の値になっています");
+		if (start < 0 || start > arrayLength)
 		{
-			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 4, index2));
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 3, start, 0, arrayLength));
 		}
 
-		p.IsArrayRangeValid(index1, index1 + index2, Name, 2L, 3L);
-		return VariableEvaluator.GetJoinedStr(p, delimiter, index1, index2);
+		long remaining = arrayLength - start;
+		long length = requestedLength ?? remaining;
+		if (length < 0)
+		{
+			throw new CodeEE(string.Format(TrError.ArgIsNegative.Text, Name, 4, length));
+		}
+		if (length > remaining)
+		{
+			throw new CodeEE(string.Format(TrError.ArgIsOutOfRange.Text, Name, 4, length, 0, remaining));
+		}
+
+		// The token also validates the array reference and its subscripts.
+		p.IsArrayRangeValid(start, start + length, Name, 3L, 4L);
+		return VariableEvaluator.GetJoinedStr(p, delimiter, start, length);
 	}
 
 	public override bool UniqueRestructure(ExpressionMediator exm, List<AExpression?> arguments)

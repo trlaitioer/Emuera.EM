@@ -1,4 +1,5 @@
 using MinorShift.Emuera;
+using MinorShift.Emuera.Runtime.Script.Statements.Expression;
 using MinorShift.Emuera.Runtime.Script.Statements.Function;
 using MinorShift.Emuera.Runtime.Utils;
 using Xunit;
@@ -27,13 +28,79 @@ public class BuiltinDiagnosticNameTests
 		Assert.Equal(string.Format(TrError.OoRInstructionArg.Text, name, argument, -1, "DAY"), error.Message);
 	}
 
-	[Fact]
-	public void StrJoin_InvalidStart_ReportsRegisteredName()
-	{
-		CodeEE error = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", "SAVESTR:0,\",\",-1,1"));
+	private static int SaveStrLength => GlobalStatic.VariableData.GetSystemVariableToken("SAVESTR").GetLength();
 
-		// STRJOIN 的起点在第 3 个实参，当前范围诊断沿用第 2 个实参的序号。
-		Assert.Equal(string.Format(TrError.OoRInstructionArg.Text, "STRJOIN", 2, -1, "SAVESTR"), error.Message);
+	[Theory]
+	[InlineData(-1L, 1L)]
+	[InlineData(-1L, -1L)]
+	[InlineData(long.MinValue, null)]
+	[InlineData(long.MaxValue, 0L)]
+	public void StrJoin_InvalidStart_TakesPriorityOverLength(long start, long? length)
+	{
+		var args = Args("SAVESTR:0,\",\"");
+		args.Add(new SingleLongTerm(start));
+		if (length.HasValue)
+		{
+			args.Add(new SingleLongTerm(length.Value));
+		}
+
+		CodeEE error = Assert.Throws<CodeEE>(() => Invoke(Method("STRJOIN"), args));
+
+		Assert.Equal(string.Format(TrError.ArgIsOutOfRange.Text, "STRJOIN", 3, start, 0, SaveStrLength), error.Message);
+	}
+
+	[Theory]
+	[InlineData("")]   // 省略长度
+	[InlineData(",,")] // 显式留空
+	public void StrJoin_StartPastEnd_ReportsStartInsteadOfComputedLength(string suffix)
+	{
+		int start = SaveStrLength + 1;
+		CodeEE error = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", $"SAVESTR:0,,{start}{suffix}"));
+
+		Assert.Equal(string.Format(TrError.ArgIsOutOfRange.Text, "STRJOIN", 3, start, 0, SaveStrLength), error.Message);
+	}
+
+	[Theory]
+	[InlineData(3L)]
+	[InlineData(long.MaxValue)]
+	public void StrJoin_ExcessLength_ReportsSuppliedCountAndRemainingCapacity(long length)
+	{
+		int start = SaveStrLength - 2;
+		CodeEE error = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", $"SAVESTR:0,,{start},{length}"));
+
+		Assert.Equal(string.Format(TrError.ArgIsOutOfRange.Text, "STRJOIN", 4, length, 0, 2), error.Message);
+	}
+
+	[Fact]
+	public void StrJoin_NegativeLength_ReportsFourthArgument()
+	{
+		CodeEE error = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", "SAVESTR:0,,0,-1"));
+
+		Assert.Equal(string.Format(TrError.ArgIsNegative.Text, "STRJOIN", 4, -1), error.Message);
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData(",0")]
+	[InlineData(",,")]
+	public void StrJoin_StartAtEnd_AllowsEmptyRange(string suffix)
+	{
+		Assert.Equal("", Invoke("STRJOIN", $"SAVESTR:0,,{SaveStrLength}{suffix}"));
+	}
+
+	[Fact]
+	public void StrJoin_TwoDimensionalArray_ChecksLastDimensionAndRowIndex()
+	{
+		var array = GlobalStatic.VariableData.GetSystemVariableToken("DA");
+		int rows = array.GetLength(0);
+		int columns = array.GetLength(1);
+
+		Assert.Equal("", Invoke("STRJOIN", $"DA:0:0,,{columns},0"));
+		CodeEE lengthError = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", $"DA:0:0,,{columns},1"));
+		Assert.Equal(string.Format(TrError.ArgIsOutOfRange.Text, "STRJOIN", 4, 1, 0, 0), lengthError.Message);
+
+		CodeEE rowError = Assert.Throws<CodeEE>(() => Invoke("STRJOIN", $"DA:{rows}:0,,0,0"));
+		Assert.Equal(string.Format(TrError.OoRVarArg.Text, "DA", 1, rows), rowError.Message);
 	}
 
 	[Theory]
