@@ -64,35 +64,30 @@ internal sealed class ErbLoader(
 					output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, filename));
 #endif
 				}
-				await Task.Run(() => loadErb(file, filename, isOnlyEvent, diagnostics));
+				await Task.Run(() =>
+				{
+					Preload.TryGetFileLines(file, out string[]? lines);
+					loadErb(filename, lines, isOnlyEvent, diagnostics);
+				});
 			}
 		});
 	}
 
 	public Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary, ErbPreloadMode preloadMode)
 	{
-		List<(string OriginalPath, string FullPath)> files = [];
+		List<(string Filename, string[]? Lines)> files = [];
 		return LoadAsync(labelDictionary, displayReport: false, startTime: null, async diagnostics =>
 		{
 			await Task.Run(() =>
 			{
 				List<string> isOnlyEvent = [];
-				PurePath erbRoot = Program.ErbRoot;
-				foreach ((string originalPath, string fullPath) in files)
+				foreach ((string filename, string[]? lines) in files)
 				{
-					string fname = originalPath;
-					// An analyzed file may live outside erb, so its own path is the name to show.
-					if (!Program.AnalysisMode
-						&& PurePath.TryFrom(originalPath, out PurePath? filePath, out _)
-						&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
-					{
-						fname = relative.ToString();
-					}
 					if (Program.AnalysisMode)
 					{
-						output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, fname));
+						output?.PrintSystemLine(string.Format(TrSystemLine.LoadingFile.Text, filename));
 					}
-					loadErb(fullPath, fname, isOnlyEvent, diagnostics);
+					loadErb(filename, lines, isOnlyEvent, diagnostics);
 				}
 			});
 			if (Program.AnalysisMode)
@@ -101,19 +96,49 @@ internal sealed class ErbLoader(
 			}
 		}, PreloadFiles);
 
-		Task PreloadFiles()
+		async Task<bool> PreloadFiles(ParserDiagnostics diagnostics)
 		{
+			List<(string OriginalPath, string FullPath)> uniquePaths = [];
 			HashSet<string> seenPaths = new(StringComparer.OrdinalIgnoreCase);
 			foreach (string path in paths)
 			{
 				string fullPath = Path.GetFullPath(path);
 				if (seenPaths.Add(fullPath))
 				{
-					files.Add((path, fullPath));
+					uniquePaths.Add((path, fullPath));
 				}
 			}
-			IEnumerable<string> fullPaths = files.Select(static file => file.FullPath);
-			return preloadMode == ErbPreloadMode.MissingOnly ? Preload.LoadMissingFiles(fullPaths) : Preload.Load(fullPaths);
+			if (preloadMode == ErbPreloadMode.MissingOnly)
+			{
+				await Preload.LoadMissingFiles(uniquePaths.Select(static file => file.FullPath));
+			}
+
+			// Refresh must have the entire batch available before changing any live labels.
+			bool ready = true;
+			PurePath erbRoot = Program.ErbRoot;
+			foreach ((string originalPath, string fullPath) in uniquePaths)
+			{
+				string filename = originalPath;
+				// An analyzed file may live outside erb, so its own path is the name to show.
+				if (!Program.AnalysisMode
+					&& PurePath.TryFrom(originalPath, out PurePath? filePath, out _)
+					&& filePath.TryRelativeTo(erbRoot, out PurePath? relative))
+				{
+					filename = relative.ToString();
+				}
+				// Record each failed read before a later file can throw during preload.
+				if (preloadMode == ErbPreloadMode.Refresh)
+				{
+					await Preload.Load(fullPath);
+				}
+				if (!Preload.TryGetFileLines(fullPath, out string[]? lines) && preloadMode == ErbPreloadMode.Refresh)
+				{
+					diagnostics.Add(FileReadError(filename));
+					ready = false;
+				}
+				files.Add((filename, lines));
+			}
+			return ready;
 		}
 	}
 
@@ -122,7 +147,7 @@ internal sealed class ErbLoader(
 		bool displayReport,
 		DateTime? startTime,
 		Func<ParserDiagnostics, Task> loadFiles,
-		Func<Task>? preloadFiles = null)
+		Func<ParserDiagnostics, Task<bool>>? preloadFiles = null)
 	{
 		noError = true;
 		enabledLineCount = 0;
@@ -138,15 +163,18 @@ internal sealed class ErbLoader(
 		{
 			using (ParserMediator.Capture(pending))
 			{
-				if (preloadFiles is not null)
+				if (preloadFiles is null || await preloadFiles(pending))
 				{
-					await preloadFiles();
+					labelDic.Initialized = false;
+					startedReadingScripts = true;
+					await loadFiles(pending);
 				}
-				labelDic.Initialized = false;
-				startedReadingScripts = true;
-				await loadFiles(pending);
 			}
 			CompleteStage();
+			if (!startedReadingScripts)
+			{
+				return new ErbLoadResult(false, collected.Snapshot(), collected.SnapshotErrorLines(), null, false);
+			}
 
 			if (displayReport)
 			{
@@ -379,18 +407,17 @@ internal sealed class ErbLoader(
 		}
 	}
 
-	/// <summary>
-	/// ファイル一つを読む
-	/// </summary>
-	private void loadErb(string filepath, string filename, List<string> isOnlyEvent, ParserDiagnostics diagnostics)
-	{
-		//一部ファイルの再読み込み時の処理用
-		labelDic.IfFileLoadClearLabelWithPath(filename);
+	private static ParserDiagnostic FileReadError(string filename) =>
+		new(string.Format(TrError.FailedOpenFile.Text, filename), new ScriptPosition(filename, -1), 2, Kind: ParserDiagnosticKind.FileReadError);
 
-		if (!Preload.TryGetFileLines(filepath, out string[]? lines))
+	private void loadErb(string filename, string[]? lines, List<string> isOnlyEvent, ParserDiagnostics diagnostics)
+	{
+		// Directory and analysis loads reserve file order even for unreadable files.
+		// Refresh batches reach this point only after every file was read successfully.
+		labelDic.IfFileLoadClearLabelWithPath(filename);
+		if (lines is null)
 		{
-			diagnostics.Add(new ParserDiagnostic(string.Format(TrError.FailedOpenFile.Text, filename),
-				new ScriptPosition(filename, -1), 2, Kind: ParserDiagnosticKind.FileReadError));
+			diagnostics.Add(FileReadError(filename));
 			return;
 		}
 
