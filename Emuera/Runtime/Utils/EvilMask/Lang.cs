@@ -1328,6 +1328,8 @@ internal sealed partial class Lang
 	public sealed class MessageBox
 	{
 		[Managed] public static TranslatableString ConfigError { get; } = new("設定のエラー");
+		[Managed] public static TranslatableString ConfigSaveFailed { get; } = new("設定ファイル「{0}」を保存できませんでした。書き込み権限やファイルの使用状況を確認し、再度保存してください。");
+		[Managed] public static TranslatableString ConfigPartiallySaved { get; } = new("emuera.config は保存されましたが、setting.json を保存できませんでした。書き込み権限やファイルの使用状況を確認し、再度保存してください。");
 		[Managed] public static TranslatableString LanguagePackUnavailable { get; } = new("表示言語「{0}」を読み込めないため、日本語を使用します。");
 		[Managed]
 		public static TranslatableString InvalidJsonConfig { get; } = new(

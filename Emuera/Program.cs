@@ -137,7 +137,7 @@ internal static class Program
 
 		#endregion
 
-		ConfigData.Instance.LoadConfig();
+		bool configSaved = ConfigData.Instance.LoadConfig();
 
 		#region EM_私家版_Emuera多言語化改造
 
@@ -146,9 +146,22 @@ internal static class Program
 
 		#endregion
 
-		if (!JSONConfig.Load())
+		if (!configSaved)
 		{
-			Dialog.Show(Lang.MessageBox.ConfigError.Text, Lang.MessageBox.InvalidJsonConfig.Text);
+			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
+		}
+
+		try
+		{
+			if (!JSONConfig.Load())
+			{
+				Dialog.Show(Lang.MessageBox.ConfigError.Text, Lang.MessageBox.InvalidJsonConfig.Text);
+				return;
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			Dialog.Show(Lang.MessageBox.ConfigError.Text, JSONConfig.ConfigFilePath.FullName + Environment.NewLine + ex.Message);
 			return;
 		}
 

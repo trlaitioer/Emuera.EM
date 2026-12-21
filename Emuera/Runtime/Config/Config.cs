@@ -330,7 +330,7 @@ internal static class Config
 		ScriptLanguage = language;
 	}
 
-	public static bool SetLanguageSetting(ConfigData instance, string lang)
+	public static bool SetLanguageSetting(ConfigData instance, string lang, Action? onSaveFailed = null)
 	{
 		ConfigItem<string> item = instance.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
 		if (item.Fixed || item.Value == lang)
@@ -343,6 +343,7 @@ internal static class Config
 		if (!instance.SaveConfig())
 		{
 			item.Value = previous;
+			onSaveFailed?.Invoke();
 			return false;
 		}
 

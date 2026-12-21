@@ -8,7 +8,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 
 namespace MinorShift.Emuera.Runtime.Config;
@@ -23,11 +22,11 @@ internal sealed class ConfigData
 	#region eee_カレントディレクトリー
 
 	// Resolved on every read: the game directory is only known once SetDirPaths has run.
-	private static GamePath ConfigPath => Program.GameRoot.CombineName("emuera.config");
+	internal static GamePath ConfigPath => Program.GameRoot.CombineName("emuera.config");
 
 	#endregion
 
-	private static GamePath ConfigDebugPath => Program.DebugRoot.CombineName("debug.config");
+	internal static GamePath ConfigDebugPath => Program.DebugRoot.CombineName("debug.config");
 
 	public static ConfigData Instance { get; } = new();
 
@@ -282,14 +281,7 @@ internal sealed class ConfigData
 			}
 		}
 
-		//for (int i = 0; i < configArray.Length; i++)
-		for (int i = 0; i < debugArray.Count; i++)
-		{
-			if (debugArray[i] != null && config.debugArray[i] != null)
-			{
-				debugArray[i].CopyTo(config.debugArray[i]);
-			}
-		}
+		CopyDebugTo(config);
 
 		//for (int i = 0; i < replaceArray.Length; i++)
 		for (int i = 0; i < replaceArray.Count; i++)
@@ -573,75 +565,49 @@ internal sealed class ConfigData
 	#endregion
 
 
-	public bool SaveConfig()
+	public bool SaveConfig() => SaveItems(ConfigPath, configArray);
+
+	public bool SaveDebugConfig() => SaveItems(ConfigDebugPath, debugArray);
+
+	internal void CopyDebugTo(ConfigData config)
+	{
+		for (int i = 0; i < debugArray.Count; i++)
+		{
+			debugArray[i].CopyTo(config.debugArray[i]);
+		}
+	}
+
+	private static bool SaveItems(GamePath path, List<AConfigItem> items)
 	{
 		try
 		{
-			#region EM_私家版_Emuera多言語化改造
-
-			using StreamWriter writer = new(ConfigPath.FullName, false, Config.Encode);
-			foreach (var item in configArray)
-
-			#endregion
-
+			TempFileWriter.Write(path.FullName, stream =>
 			{
-				if (item == null)
+				using StreamWriter writer = new(stream, Config.Encode);
+				foreach (AConfigItem item in items)
 				{
-					continue;
-				}
-
-				switch (item.Code)
-				{
-					//1806beta001 CompatiDRAWLINEの廃止、CompatiLinefeedAs1739へ移行
-					case ConfigCode.CompatiDRAWLINE:
-					case ConfigCode.ChangeMasterNameIfDebug when item.GetValue<bool>():
-					case ConfigCode.LastKey when item.GetValue<long>() == 0:
-						continue;
-
-					#region EM_私家版_LoadText＆SaveText機能拡張
-
-					case ConfigCode.ValidExtension:
+					switch (item.Code)
 					{
-						ConfigItem<List<string>> ex = (ConfigItem<List<string>>)item;
-						StringBuilder sb = new();
-
-						#region EM_私家版_Emuera多言語化改造
-
-						// sb.Append(ex.Text).Append(":");
-						sb.Append(ex.WrittenKey).Append(':');
-
-						#endregion
-
-						foreach (string str in ex.Value)
-						{
-							sb.Append(str).Append(',');
-						}
-
-						sb.Remove(sb.Length - 1, 1);
-						writer.WriteLine(sb.ToString());
-						continue;
+						case ConfigCode.CompatiDRAWLINE:
+						case ConfigCode.ChangeMasterNameIfDebug when item.GetValue<bool>():
+						case ConfigCode.LastKey when item.GetValue<long>() == 0:
+							continue;
+						case ConfigCode.ValidExtension:
+							List<string> extensions = item.GetValue<List<string>>();
+							writer.WriteLine(extensions.Count == 0 ? item.WrittenKey : item.WrittenKey + ":" + string.Join(',', extensions));
+							break;
+						default:
+							writer.WriteLine(item.ToString());
+							break;
 					}
-
-					#endregion
-
-					//if (item.Code == ConfigCode.IgnoreWarningFiles)
-					//{
-					//    List<string> files = item.GetValue<List<string>>();
-					//    foreach (string filename in files)
-					//        writer.WriteLine(item.Text + ":" + filename.ToString());
-					//    continue;
-					//}
 				}
-
-				writer.WriteLine(item.ToString());
-			}
+			});
+			return true;
 		}
 		catch (Exception)
 		{
 			return false;
 		}
-
-		return true;
 	}
 
 	public bool ReLoadConfig()
@@ -652,8 +618,7 @@ internal sealed class ConfigData
 			item.Fixed = false;
 		}
 
-		LoadConfig();
-		return true;
+		return LoadConfig();
 	}
 
 	public bool LoadConfig()
@@ -683,12 +648,7 @@ internal sealed class ConfigData
 			needSave = true;
 		}
 
-		if (needSave)
-		{
-			SaveConfig();
-		}
-
-		return true;
+		return !needSave || SaveConfig();
 	}
 
 	internal bool loadConfig(string confPath, bool fix)
@@ -847,36 +807,6 @@ internal sealed class ConfigData
 	#endregion
 
 	#region debug
-
-	public bool SaveDebugConfig()
-	{
-		try
-		{
-			#region EM_私家版_Emuera多言語化改造
-
-			using StreamWriter writer = new(ConfigDebugPath.FullName, false, Config.Encode);
-
-			// for (int i = 0; i < debugArray.Length; i++)
-			foreach (var item in debugArray)
-
-			#endregion
-
-			{
-				if (item == null)
-				{
-					continue;
-				}
-
-				writer.WriteLine(item.ToString());
-			}
-		}
-		catch (Exception)
-		{
-			return false;
-		}
-
-		return true;
-	}
 
 	public bool LoadDebugConfig()
 	{

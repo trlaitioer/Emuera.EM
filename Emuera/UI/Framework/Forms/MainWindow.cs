@@ -1520,9 +1520,9 @@ internal sealed partial class MainWindow : Form
 		changed |= setConfigValue(instance, ConfigCode.WindowY, mainPicBox.Height + Config.LineHeight);
 		changed |= setConfigValue(instance, ConfigCode.FontSize, Config.FontSize);
 		changed |= setConfigValue(instance, ConfigCode.LineHeight, Config.LineHeight);
-		if (changed)
+		if (changed && !instance.SaveConfig())
 		{
-			instance.SaveConfig();
+			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
 		}
 	}
 
@@ -2141,7 +2141,10 @@ internal sealed partial class MainWindow : Form
 
 		ConfigData.Instance.GetRequiredConfigItem(ConfigCode.CBUseClipboard).SetValue(クリップボードにコピーToolStripMenuItem.Checked);
 		Config.UpdateClipboardSetting(ConfigData.Instance);
-		ConfigData.Instance.SaveConfig();
+		if (!ConfigData.Instance.SaveConfig())
+		{
+			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
+		}
 	}
 
 	#region EM_私家版_多言語化改造
@@ -2176,7 +2179,7 @@ internal sealed partial class MainWindow : Form
 
 	private void SelectUiLanguage(string language)
 	{
-		if (Config.SetLanguageSetting(ConfigData.Instance, language))
+		if (Config.SetLanguageSetting(ConfigData.Instance, language, () => Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName)))
 		{
 			RefreshUiLanguage();
 		}
