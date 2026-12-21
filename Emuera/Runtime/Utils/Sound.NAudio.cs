@@ -192,6 +192,7 @@ internal class RepeatStream : WaveStream
 
 	public RepeatStream(WaveStream source, int count)
 	{
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
 		sourceStream = source;
 		total_count = count;
 		remaining_count = count;
@@ -199,15 +200,27 @@ internal class RepeatStream : WaveStream
 
 	public override WaveFormat WaveFormat => sourceStream.WaveFormat;
 
-	public override long Length => sourceStream.Length * total_count;
+	public override long Length => checked(sourceStream.Length * total_count);
 
 	public override long Position
 	{
 		get => ((total_count - remaining_count) * sourceStream.Length) + sourceStream.Position;
 		set
 		{
-			remaining_count = (int)(value / sourceStream.Length);
-			sourceStream.Position = value % sourceStream.Length;
+			long length = Length;
+			ArgumentOutOfRangeException.ThrowIfNegative(value);
+			ArgumentOutOfRangeException.ThrowIfGreaterThan(value, length);
+			if (value == length)
+			{
+				// Match the state after reading the last repetition, including an empty source.
+				sourceStream.Position = sourceStream.Length;
+				remaining_count = 1;
+				return;
+			}
+
+			long completed = Math.DivRem(value, sourceStream.Length, out long offset);
+			sourceStream.Position = offset;
+			remaining_count = total_count - (int)completed;
 		}
 	}
 
@@ -223,28 +236,27 @@ internal class RepeatStream : WaveStream
 
 	public override int Read(Span<byte> buffer)
 	{
-		int total_read = 0;
-		while (total_read < buffer.Length)
+		int totalRead = 0;
+		while (totalRead < buffer.Length)
 		{
-			Span<byte> remaining = buffer[total_read..];
-			int read = sourceStream.Read(remaining);
-			if (read < remaining.Length || sourceStream.Position >= sourceStream.Length)
+			int read = sourceStream.Read(buffer[totalRead..]);
+			totalRead += read;
+			long position = sourceStream.Position;
+			if (read > 0 && position < sourceStream.Length)
 			{
-				if (remaining_count > 1)
-				{
-					remaining_count--;
-					sourceStream.Position = 0;
-				}
-				else
-				{
-					return total_read + read;
-				}
+				continue;
 			}
 
-			total_read += read;
+			if (remaining_count == 1 || (read == 0 && position == 0))
+			{
+				break;
+			}
+
+			sourceStream.Position = 0;
+			remaining_count--;
 		}
 
-		return total_read;
+		return totalRead;
 	}
 
 	protected override void Dispose(bool disposing)
