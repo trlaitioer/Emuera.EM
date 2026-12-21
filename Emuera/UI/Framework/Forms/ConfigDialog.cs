@@ -310,15 +310,22 @@ internal sealed partial class ConfigDialog : Form
 
 	private void buttonSave_Click(object sender, EventArgs e)
 	{
-		SaveConfig();
-		Result = ConfigDialogResult.Save;
-		Close();
+		SaveAndClose(ConfigDialogResult.Save);
 	}
 
 	private void buttonReboot_Click(object sender, EventArgs e)
 	{
-		SaveConfig();
-		Result = ConfigDialogResult.SaveReboot;
+		SaveAndClose(ConfigDialogResult.SaveReboot);
+	}
+
+	private void SaveAndClose(ConfigDialogResult result)
+	{
+		if (!SaveConfig())
+		{
+			return;
+		}
+
+		Result = result;
 		Close();
 	}
 
@@ -630,7 +637,7 @@ internal sealed partial class ConfigDialog : Form
 		setCheckBox(checkBox27, ConfigCode.Ctrl_Z_Enabled);
 	}
 
-	private void SaveConfig()
+	private bool SaveConfig()
 	{
 		ConfigData config = ConfigData.Instance.Copy();
 		config.GetRequiredConfigItem(ConfigCode.IgnoreCase).SetValue(checkBox1.Checked);
@@ -848,14 +855,26 @@ internal sealed partial class ConfigDialog : Form
 
 		config.GetRequiredConfigItem(ConfigCode.PluginAvailableWarn).SetValue(checkBox36.Checked);
 
-		if (config.SaveConfig())
+		if (!config.SaveConfig())
 		{
-			ConfigData instance = ConfigData.Instance;
-			instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(config.GetConfigValue<string>(ConfigCode.EmueraLang));
-			Config.UpdateLangSetting(instance);
+			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
+			return false;
 		}
 
-		JSONConfig.Save();
+		ConfigData instance = ConfigData.Instance;
+		instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(config.GetConfigValue<string>(ConfigCode.EmueraLang));
+		Config.UpdateLangSetting(instance);
+
+		try
+		{
+			JSONConfig.Save();
+			return true;
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.ConfigPartiallySaved.Text);
+			return false;
+		}
 	}
 
 

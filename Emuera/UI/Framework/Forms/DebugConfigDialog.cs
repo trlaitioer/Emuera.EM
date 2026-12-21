@@ -50,7 +50,12 @@ internal sealed partial class DebugConfigDialog : Form
 
 	private void buttonSave_Click(object sender, EventArgs e)
 	{
-		SaveConfig();
+		if (!SaveConfig())
+		{
+			Dialog.ShowConfigSaveError(ConfigData.ConfigDebugPath.FullName);
+			return;
+		}
+
 		Result = ConfigDialogResult.Save;
 		Close();
 	}
@@ -102,10 +107,9 @@ internal sealed partial class DebugConfigDialog : Form
 		setNumericUpDown(numericUpDownDWY, ConfigCode.DebugWindowPosY);
 	}
 
-	private void SaveConfig()
+	private bool SaveConfig()
 	{
-		//ConfigData config = ConfigData.Instance.Copy();
-		ConfigData config = ConfigData.Instance;
+		ConfigData config = ConfigData.Instance.Copy();
 		config.GetRequiredDebugItem(ConfigCode.DebugShowWindow).SetValue(checkBoxShowDW.Checked);
 		config.GetRequiredDebugItem(ConfigCode.DebugWindowTopMost).SetValue(checkBoxDWTM.Checked);
 		config.GetRequiredDebugItem(ConfigCode.DebugSetWindowPos).SetValue(checkBoxSetDWPos.Checked);
@@ -113,7 +117,13 @@ internal sealed partial class DebugConfigDialog : Form
 		config.GetRequiredDebugItem(ConfigCode.DebugWindowHeight).SetValue((int)numericUpDownDWH.Value);
 		config.GetRequiredDebugItem(ConfigCode.DebugWindowPosX).SetValue((int)numericUpDownDWX.Value);
 		config.GetRequiredDebugItem(ConfigCode.DebugWindowPosY).SetValue((int)numericUpDownDWY.Value);
-		config.SaveDebugConfig();
+		if (!config.SaveDebugConfig())
+		{
+			return false;
+		}
+
+		config.CopyDebugTo(ConfigData.Instance);
+		return true;
 	}
 
 
