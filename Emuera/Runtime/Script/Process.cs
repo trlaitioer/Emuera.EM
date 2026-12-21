@@ -304,6 +304,10 @@ internal sealed partial class Process(EmueraConsole view)
 			}
 			return false;
 		}
+		if (!result.Succeeded && !result.StartedReadingScripts)
+		{
+			return false;
+		}
 
 		saveCurrentState(false);
 		try
