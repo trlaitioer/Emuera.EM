@@ -72,21 +72,21 @@ public class LoopStream : WaveStream
 	public override int Read(Span<byte> buffer)
 	{
 		int read = 0;
+		bool rewound = false;
 		while (read < buffer.Length)
 		{
-			Span<byte> remaining = buffer[read..];
-			int readThisTime = sourceStream.Read(remaining);
-			if (readThisTime < remaining.Length)
+			int readThisTime = sourceStream.Read(buffer[read..]);
+			if (readThisTime == 0 && rewound)
 			{
-				sourceStream.Position = 0;
-			}
-
-			if (sourceStream.Position >= sourceStream.Length)
-			{
-				sourceStream.Position = 0;
+				break;
 			}
 
 			read += readThisTime;
+			rewound = readThisTime == 0 || sourceStream.Position >= sourceStream.Length;
+			if (rewound)
+			{
+				sourceStream.Position = 0;
+			}
 		}
 
 		return read;
