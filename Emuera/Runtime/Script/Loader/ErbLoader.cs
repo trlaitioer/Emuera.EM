@@ -48,11 +48,11 @@ internal sealed class ErbLoader(
 	public Task<ErbLoadResult> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary)
 	{
 		DateTime startTime = DateTime.Now;
+		FileEnumerationOptions options = new(Config.Config.SearchSubdirectory, Config.Config.SortWithFilename, PrioritizeHashDirectories: true);
+		List<KeyValuePair<string, string>> erbFiles = [];
 		return LoadAsync(labelDictionary, displayReport, startTime, async diagnostics =>
 		{
 			List<string> isOnlyEvent = [];
-			FileEnumerationOptions options = new(Config.Config.SearchSubdirectory, Config.Config.SortWithFilename, PrioritizeHashDirectories: true);
-			List<KeyValuePair<string, string>> erbFiles = FileEnumeration.Enumerate(erbDir, erbDir, "*.ERB", options);
 			labelDic.RemoveAll();
 			foreach ((string filename, string file) in erbFiles)
 			{
@@ -70,7 +70,12 @@ internal sealed class ErbLoader(
 					loadErb(filename, lines, isOnlyEvent, diagnostics);
 				});
 			}
-		});
+		}, _ => Task.Run(() =>
+		{
+			erbFiles = FileEnumeration.Enumerate(erbDir, erbDir, "*.ERB", options);
+			Preload.LoadFiles(erbFiles.Select(static file => file.Value));
+			return true;
+		}));
 	}
 
 	public Task<ErbLoadResult> LoadErbList(List<string> paths, LabelDictionary labelDictionary, ErbPreloadMode preloadMode)
@@ -113,7 +118,8 @@ internal sealed class ErbLoader(
 				await Preload.LoadMissingFiles(uniquePaths.Select(static file => file.FullPath));
 			}
 
-			// Refresh must have the entire batch available before changing any live labels.
+			// The cached source must stay in sync with the live labels if a later read fails.
+			List<(string FullPath, string[]? Lines)> batch = [];
 			bool ready = true;
 			PurePath erbRoot = Program.ErbRoot;
 			foreach ((string originalPath, string fullPath) in uniquePaths)
@@ -126,17 +132,27 @@ internal sealed class ErbLoader(
 				{
 					filename = relative.ToString();
 				}
-				// Record each failed read before a later file can throw during preload.
+				string[]? lines;
 				if (preloadMode == ErbPreloadMode.Refresh)
 				{
-					await Preload.Load(fullPath);
+					lines = Preload.ReadFile(fullPath);
+					if (lines is null)
+					{
+						// Record each failed read before a later file can throw during preload.
+						diagnostics.Add(FileReadError(filename));
+						ready = false;
+					}
+					batch.Add((fullPath, lines));
 				}
-				if (!Preload.TryGetFileLines(fullPath, out string[]? lines) && preloadMode == ErbPreloadMode.Refresh)
+				else
 				{
-					diagnostics.Add(FileReadError(filename));
-					ready = false;
+					Preload.TryGetFileLines(fullPath, out lines);
 				}
 				files.Add((filename, lines));
+			}
+			if (ready && preloadMode == ErbPreloadMode.Refresh)
+			{
+				Preload.CacheFiles(batch);
 			}
 			return ready;
 		}
@@ -147,7 +163,7 @@ internal sealed class ErbLoader(
 		bool displayReport,
 		DateTime? startTime,
 		Func<ParserDiagnostics, Task> loadFiles,
-		Func<ParserDiagnostics, Task<bool>>? preloadFiles = null)
+		Func<ParserDiagnostics, Task<bool>> preloadFiles)
 	{
 		noError = true;
 		enabledLineCount = 0;
@@ -163,7 +179,7 @@ internal sealed class ErbLoader(
 		{
 			using (ParserMediator.Capture(pending))
 			{
-				if (preloadFiles is null || await preloadFiles(pending))
+				if (await preloadFiles(pending))
 				{
 					labelDic.Initialized = false;
 					startedReadingScripts = true;

@@ -24,7 +24,7 @@ public class ConstantDataTests
 			foreach (var (file, content) in files)
 				File.WriteAllText(Path.Combine(dir, file), content);
 			// 与游戏启动一致,先预读供 ConstantData 取行。
-			await Preload.Load(dir);
+			await Preload.LoadNonErbFiles(dir);
 			return new ConstantData(dir, null, false);
 		}
 		finally

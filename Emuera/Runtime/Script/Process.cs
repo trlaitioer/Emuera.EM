@@ -17,6 +17,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
+using System.Text;
 using System.Threading.Tasks;
 using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
@@ -253,7 +254,14 @@ internal sealed partial class Process(EmueraConsole view)
 			}
 			else
 			{
-				noError = ReportErbLoadResult(await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic));
+				ErbLoadResult result = await loader.LoadErbDir(Program.ErbRoot.FullName, Config.DisplayReport, labelDic);
+				noError = ReportErbLoadResult(result);
+				if (!result.StartedReadingScripts)
+				{
+					// The title handler is not registered until initSystemProcess succeeds.
+					console.ThrowTitleError(true);
+					return false;
+				}
 			}
 
 			logWriter?.WriteLine($"Proc:Init:ERB:End {stopWatch.ElapsedMilliseconds}ms");
@@ -279,33 +287,30 @@ internal sealed partial class Process(EmueraConsole view)
 		return true;
 	}
 
-	public async Task ReloadErb()
+	public async Task<bool> ReloadErb()
 	{
-		await Preload.Load(Program.ErbRoot.FullName);
-		await Preload.Load(Program.CsvRoot.FullName);
-		saveCurrentState(false);
-		state.SystemState = SystemStateCode.System_Reloaderb;
-		ReportErbLoadResult(await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic));
-		console.ReadAnyKey();
+		await Preload.LoadNonErbFiles();
+		ErbLoadResult result = await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic);
+		return FinishErbReload(result);
 	}
 
 	public async Task<bool> ReloadPartialErb(List<string> paths)
 	{
 		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic, ErbPreloadMode.Refresh);
-		if (result.Failure is { } failure)
+		return FinishErbReload(result);
+	}
+
+	private bool FinishErbReload(ErbLoadResult result)
+	{
+		// A rejected preload leaves the running script intact. Once parsing starts, labels may already have changed.
+		if (!result.StartedReadingScripts)
 		{
-			if (result.StartedReadingScripts)
-			{
-				handleException(failure, null, true);
-			}
-			else
-			{
-				ReportErbLoadResult(result);
-			}
+			ReportErbLoadResult(result);
 			return false;
 		}
-		if (!result.Succeeded && !result.StartedReadingScripts)
+		if (result.Failure is { } failure)
 		{
+			handleException(failure, null, true);
 			return false;
 		}
 
@@ -775,19 +780,36 @@ internal sealed partial class Process(EmueraConsole view)
 
 	public static string getRawTextFormFilewithLine(ScriptPosition? position)
 	{
-		if (position is not { } pos || pos.LineNo <= 0
-									|| !Program.TryResolvePositionFile(pos, out string? path)
-									|| !(Path.GetExtension(path).Equals(".erb", StringComparison.OrdinalIgnoreCase)
-										 || Path.GetExtension(path).Equals(".csv", StringComparison.OrdinalIgnoreCase)))
+		if (position is not { } pos || pos.LineNo <= 0 || !Program.TryResolvePositionFile(pos, out string? path))
 		{
 			return "";
 		}
 
-		if (!File.Exists(path))
+		string extension = Path.GetExtension(path);
+		bool isErb = extension.Equals(".erb", StringComparison.OrdinalIgnoreCase);
+		if (!isErb && !extension.Equals(".csv", StringComparison.OrdinalIgnoreCase))
 		{
 			return "";
 		}
 
-		return File.ReadLines(path, EncodingHandler.DetectEncoding(path)).Skip(pos.LineNo - 1).First();
+		try
+		{
+			// Show the source used by the parser, even if an editor has since replaced the file.
+			if (isErb && Preload.TryGetCachedFile(path, out string[]? lines))
+			{
+				return lines?.ElementAtOrDefault(pos.LineNo - 1) ?? "";
+			}
+
+			if (!File.Exists(path))
+			{
+				return "";
+			}
+			return EncodingHandler.ReadLines(path).ElementAtOrDefault(pos.LineNo - 1) ?? "";
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+		{
+			// A missing source excerpt must not suppress the original diagnostic.
+			return "";
+		}
 	}
 }

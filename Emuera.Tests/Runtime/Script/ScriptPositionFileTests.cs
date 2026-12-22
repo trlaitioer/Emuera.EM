@@ -74,6 +74,55 @@ public class ScriptPositionFileTests
 	}
 
 	[Fact]
+	public void GetRawTextFormFilewithLine_UsesPreloadedErbEvenIfTheFileChanged()
+	{
+		string root = GameRootScope.UseTempRoot("rawtext-cached");
+		string path = Path.Combine(root, "erb", "cached.erb");
+		WriteLines(path);
+		Preload.LoadFiles([path]);
+		File.WriteAllLines(path, ["new first", "new second", "new third"]);
+
+		Assert.Equal(SecondLine, Process.getRawTextFormFilewithLine(new ScriptPosition("cached.erb", 1)));
+		Assert.Empty(Process.getRawTextFormFilewithLine(new ScriptPosition("cached.erb", 2)));
+	}
+
+	[Fact]
+	public void GetRawTextFormFilewithLine_FailedPreloadDoesNotReadReplacementText()
+	{
+		string root = GameRootScope.UseTempRoot("rawtext-invalid");
+		string path = Path.Combine(root, "erb", "invalid.erb");
+		Directory.CreateDirectory(Program.ErbRoot.FullName);
+		File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, 0xFF]);
+		Preload.LoadFiles([path]);
+		WriteLines(path);
+
+		Assert.Empty(Process.getRawTextFormFilewithLine(new ScriptPosition("invalid.erb", 0)));
+	}
+
+	[Fact]
+	public void GetRawTextFormFilewithLine_UncachedLockedOrTruncatedFileIsEmpty()
+	{
+		string root = GameRootScope.UseTempRoot("rawtext-uncached");
+		string path = Path.Combine(root, "erb", "uncached.erb");
+		WriteLines(path);
+		Assert.Empty(Process.getRawTextFormFilewithLine(new ScriptPosition(path, 2)));
+		using var held = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None);
+		Assert.Empty(Process.getRawTextFormFilewithLine(new ScriptPosition(path, 0)));
+	}
+
+	[Fact]
+	public void GetRawTextFormFilewithLine_SharedCsv_ReadsUtf8WithoutBom()
+	{
+		string root = GameRootScope.UseTempRoot("rawtext-shared-csv");
+		string path = Path.Combine(root, "csv", "Chara.csv");
+		Directory.CreateDirectory(Program.CsvRoot.FullName);
+		File.WriteAllText(path, "NO,1\r\n名前,あ", EncodingHandler.UTF8Encoding);
+		using var editor = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+
+		Assert.Equal("名前,あ", Process.getRawTextFormFilewithLine(new ScriptPosition("Chara.csv", 1)));
+	}
+
+	[Fact]
 	public void GetRawTextFormFilewithLine_RelativeCsvName_ReadsTheLine()
 	{
 		string root = GameRootScope.UseTempRoot("rawtext-csv");

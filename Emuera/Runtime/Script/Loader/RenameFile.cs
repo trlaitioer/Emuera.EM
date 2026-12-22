@@ -2,6 +2,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace MinorShift.Emuera.Runtime.Script.Loader;
@@ -15,7 +16,7 @@ internal static partial class RenameFile
 			return null;
 		}
 
-		string[] lines = File.ReadAllLines(path, EncodingHandler.DetectEncoding(path));
+		string[] lines = EncodingHandler.ReadLines(path).ToArray();
 		Dictionary<string, string> replacements = [];
 		Regex separator = UnescapedComma();
 		ScriptPosition? position = null;

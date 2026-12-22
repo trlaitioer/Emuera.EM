@@ -7,6 +7,7 @@ namespace MinorShift.Emuera;
 internal enum ParserDiagnosticKind
 {
 	Warning,
+	EncodingError,
 	FileReadError,
 	UndefinedFunction,
 	UndefinedExpressionFunction,
