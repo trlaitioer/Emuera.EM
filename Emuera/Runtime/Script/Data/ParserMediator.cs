@@ -99,11 +99,11 @@ internal static class ParserMediator
 
 	private static readonly Lock warningListLock = new();
 
-	public static void Warn(string str, ScriptPosition? pos, int level, string? stack = null)
+	public static void Warn(string str, ScriptPosition? pos, int level, string? stack = null, ParserDiagnosticKind kind = ParserDiagnosticKind.Warning)
 	{
 		if (currentDiagnostics.Value is { } diagnostics)
 		{
-			diagnostics.Add(new ParserDiagnostic(str, pos, level, stack));
+			diagnostics.Add(new ParserDiagnostic(str, pos, level, stack, Kind: kind));
 			return;
 		}
 
@@ -119,7 +119,7 @@ internal static class ParserMediator
 
 		lock (warningListLock)
 		{
-			warningList.Add(new ParserDiagnostic(str, pos, level, stack));
+			warningList.Add(new ParserDiagnostic(str, pos, level, stack, Kind: kind));
 		}
 	}
 

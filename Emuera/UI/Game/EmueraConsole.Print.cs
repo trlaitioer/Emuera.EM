@@ -496,7 +496,8 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	internal void PrintParserWarning(ParserDiagnostic warning)
 	{
-		PrintWarning(warning.Message, warning.Position, warning.Level);
+		// A rejected refresh may still have the previous script's source in the cache.
+		PrintWarning(warning.Message, warning.Position, warning.Level, warning.Kind != ParserDiagnosticKind.EncodingError);
 		if (warning.StackTrace is { } stackTrace)
 		{
 			foreach (string line in stackTrace.Split('\n'))
@@ -512,7 +513,8 @@ internal sealed partial class EmueraConsole : IDisposable
 	/// <param name="str"></param>
 	/// <param name="position"></param>
 	/// <param name="level">警告レベル.0:軽微なミス.1:無視できる行.2:行が実行されなければ無害.3:致命的</param>
-	public void PrintWarning(string str, ScriptPosition? position, int level)
+	/// <param name="showSource">Whether the reported file has a readable source line.</param>
+	private void PrintWarning(string str, ScriptPosition? position, int level, bool showSource)
 	{
 		if (level < Config.DisplayWarningLevel && !Program.AnalysisMode)
 		{
@@ -527,7 +529,10 @@ internal sealed partial class EmueraConsole : IDisposable
 			if (position.Value.LineNo >= 0)
 			{
 				PrintErrorButton(string.Format(TrError.Warning1.Text, level, position.Value.Filename, position.Value.LineNo, str), position, level);
-				GlobalStatic.Process.printRawLine(position);
+				if (showSource)
+				{
+					GlobalStatic.Process.printRawLine(position);
+				}
 			}
 			else
 			{

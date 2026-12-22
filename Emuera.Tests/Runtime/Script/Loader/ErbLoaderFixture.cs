@@ -44,13 +44,9 @@ internal static class ErbLoaderFixture
 	public static async Task<bool> LoadErbFiles(List<string> paths, string? directory = null)
 		=> (await LoadErbResult(paths, directory)).Succeeded;
 
-	public static async Task<ErbLoadResult> LoadErbResult(List<string> paths, string? directory = null)
+	public static async Task<ErbLoadResult> LoadErbResult(List<string> paths, string? directory = null,
+		Action<IReadOnlyList<ParserDiagnostic>, int>? reportDiagnostics = null)
 	{
-		if (directory is not null)
-		{
-			await Preload.Load(paths);
-		}
-
 		// scaningLine 的占位值由 TestBootstrap 设置,装载结束时会被清掉;用例必须还原,
 		// 否则后续用例的 GetScaningLine 会解引用未初始化的 Process.state。
 		Process process = GlobalStatic.Process;
@@ -60,7 +56,7 @@ internal static class ErbLoaderFixture
 		try
 		{
 			processLabels.SetValue(process, labels);
-			var loader = new ErbLoader(null, GlobalStatic.EMediator, process);
+			var loader = new ErbLoader(null, GlobalStatic.EMediator, process, reportDiagnostics);
 			ErbPreloadMode preloadMode = Program.AnalysisMode ? ErbPreloadMode.MissingOnly : ErbPreloadMode.Refresh;
 			return directory is null
 				? await loader.LoadErbList(paths, labels, preloadMode)

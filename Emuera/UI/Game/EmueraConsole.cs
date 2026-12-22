@@ -614,8 +614,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			_genericTimerStopwatch.Restart();
 
 			Preload.Clear();
-			await Preload.Load(Program.ErbRoot.FullName);
-			await Preload.Load(Program.CsvRoot.FullName);
+			await Preload.LoadNonErbFiles();
 
 			logWriter?.WriteLine("File:Preload:End " + boottimeDebugStopwatch.ElapsedMilliseconds + "ms");
 
@@ -3468,49 +3467,9 @@ internal sealed partial class EmueraConsole : IDisposable
 	// saved by ReloadErb and restored by ReloadErbFinished
 	private InputRequest prevReq = null!;
 
-	public async Task ReloadErb()
-	{
-		if (state == ConsoleState.Error)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenError.Text);
-			return;
-		}
+	public Task ReloadErb() => ReloadScripts(() => process.ReloadErb());
 
-		if (state == ConsoleState.Initializing)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
-			return;
-		}
-
-		bool notRedraw = false;
-		if (redraw == ConsoleRedraw.None)
-		{
-			notRedraw = true;
-			redraw = ConsoleRedraw.Normal;
-		}
-
-		if (genericTimer.Enabled)
-		{
-			genericTimer.Enabled = false;
-			timer_suspended = true;
-		}
-
-		prevState = state;
-		prevReq = inputReq;
-		state = ConsoleState.Initializing;
-		PrintSingleLine(TrSystemLine.ReloadingErb.Text, true);
-		force_temporary = true;
-		await process.ReloadErb();
-		force_temporary = false;
-		PrintSingleLine(TrSystemLine.ReloadCompleted.Text, true);
-		RefreshStrings(true);
-		//強制的にボタン世代が切り替わるのを防ぐ
-		updatedGeneration = true;
-		if (notRedraw)
-		{
-			redraw = ConsoleRedraw.None;
-		}
-	}
+	public Task ReloadPartialErb(List<string> paths) => ReloadScripts(() => process.ReloadPartialErb(paths));
 
 	public void ReloadErbFinished()
 	{
@@ -3530,7 +3489,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 	}
 
-	public async Task ReloadPartialErb(List<string> path)
+	private async Task ReloadScripts(Func<Task<bool>> reload)
 	{
 		if (state == ConsoleState.Error)
 		{
@@ -3566,7 +3525,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			{
 				PrintSingleLine(TrSystemLine.ReloadingErb.Text, true);
 				force_temporary = true;
-				waitingForKey = await process.ReloadPartialErb(path);
+				waitingForKey = await reload();
 			}
 			finally
 			{

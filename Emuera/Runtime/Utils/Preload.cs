@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -16,97 +15,85 @@ internal static class Preload
 	private static readonly Dictionary<string, string[]?> files = new(StringComparer.OrdinalIgnoreCase);
 
 	public static bool TryGetFileLines(string path, [NotNullWhen(true)] out string[]? lines)
+		=> TryGetCachedFile(path, out lines) && lines is not null;
+
+	// Diagnostics must distinguish a failed preload (cached null) from a file we never read.
+	public static bool TryGetCachedFile(string path, out string[]? lines)
 	{
 		string fullPath = Path.GetFullPath(path);
 		lock (files)
 		{
-			return files.TryGetValue(fullPath, out lines) && lines is not null;
+			return files.TryGetValue(fullPath, out lines);
 		}
 	}
 
-	// Opens as UTF8BOM if starts with BOM, else use DetectEncoding
-	private static string[]? readAllLinesDetectEncoding(string path)
+	private static string[]? ReadLines(string path)
 	{
 		try
 		{
-			using FileStream file = File.Open(path, FileMode.Open);
-			Span<byte> bom = stackalloc byte[3];
-			_ = file.Read(bom);
-			file.Close();
-			try
-			{
-				if (bom.SequenceEqual<byte>([0xEF, 0xBB, 0xBF]))
-				{
-					return File.ReadAllLines(path, EncodingHandler.UTF8BOMEncoding);
-				}
-				else
-				{
-					return File.ReadAllLines(path, EncodingHandler.DetectEncoding(path));
-				}
-			}
-			catch
-			{
-				ParserMediator.Warn(TrError.AbnormalEncode.Text, new ScriptPosition(path, 0), 0, "");
-				return null;
-			}
+			return EncodingHandler.ReadLines(path).ToArray();
 		}
-		catch (IOException)
+		catch (DecoderFallbackException)
 		{
-			ParserMediator.Warn(string.Format(TrError.FileUsingOtherProcess.Text, path), new ScriptPosition(path, 0), 0, "");
-			return File.ReadAllLines(path, EncodingHandler.UTF8BOMEncoding);
+			return null;
 		}
 	}
 
-	public static async Task Load(string path)
+	private static void WarnIfInvalidEncoding(string fullPath, string[]? lines)
 	{
-		DateTime startTime = DateTime.Now;
-		Debug.WriteLine($"Load: {path} : Start");
-
-		string fullPath = Path.GetFullPath(path);
-		DirectoryInfo dir = new(fullPath);
-		if (dir.Exists)
+		if (lines is null)
 		{
-			await Task.Run(() =>
-			{
-				dir.EnumerateFiles("*", SearchOption.AllDirectories)
-					.AsParallel()
-					.Where(x =>
-					{
-						string ext = x.Extension;
-						return ext.Equals(".csv", StringComparison.OrdinalIgnoreCase) ||
-							   ext.Equals(".erb", StringComparison.OrdinalIgnoreCase) ||
-							   ext.Equals(".erh", StringComparison.OrdinalIgnoreCase) ||
-							   ext.Equals(".erd", StringComparison.OrdinalIgnoreCase) ||
-							   ext.Equals(".als", StringComparison.OrdinalIgnoreCase);
-					}).ForAll((childPath) =>
-					{
-						string key = childPath.FullName;
-						string[]? value = readAllLinesDetectEncoding(key);
-						lock (files)
-						{
-							files[key] = value;
-						}
-					});
-			});
+			ParserMediator.Warn(TrError.AbnormalEncode.Text, new ScriptPosition(fullPath, 0), 0, "", ParserDiagnosticKind.EncodingError);
 		}
-		else
-		{
-			string[]? value = readAllLinesDetectEncoding(fullPath);
-			lock (files)
-			{
-				files[fullPath] = value;
-			}
-		}
-
-		Debug.WriteLine($"Load: {path} : End in {(DateTime.Now - startTime).TotalMilliseconds}ms");
 	}
 
-	public static async Task Load(IEnumerable<string> paths)
+	public static string[]? ReadFile(string fullPath)
 	{
-		foreach (string path in paths)
+		string[]? lines = ReadLines(fullPath);
+		WarnIfInvalidEncoding(fullPath, lines);
+		return lines;
+	}
+
+	public static void CacheFiles(IReadOnlyList<(string FullPath, string[]? Lines)> batch)
+	{
+		lock (files)
 		{
-			await Load(path);
+			foreach ((string fullPath, string[]? lines) in batch)
+			{
+				files[fullPath] = lines;
+			}
 		}
+	}
+
+	// Only the consumer writes to the active parser diagnostics, in enumeration order.
+	public static void LoadFiles(IEnumerable<string> fullPaths)
+	{
+		(string FullPath, string[]? Lines)[] batch = fullPaths.AsParallel().AsOrdered().Select(path => (path, ReadLines(path))).ToArray();
+		foreach ((string path, string[]? lines) in batch)
+		{
+			WarnIfInvalidEncoding(path, lines);
+		}
+		CacheFiles(batch);
+	}
+
+	public static async Task LoadNonErbFiles()
+	{
+		await LoadNonErbFiles(Program.ErbRoot.FullName);
+		await LoadNonErbFiles(Program.CsvRoot.FullName);
+	}
+
+	public static Task LoadNonErbFiles(string directory)
+	{
+		return Task.Run(() =>
+		{
+			DirectoryInfo root = new(directory);
+			LoadFiles(root.EnumerateFiles("*", SearchOption.AllDirectories)
+				.Where(file => file.Extension.Equals(".csv", StringComparison.OrdinalIgnoreCase)
+					|| file.Extension.Equals(".erh", StringComparison.OrdinalIgnoreCase)
+					|| file.Extension.Equals(".erd", StringComparison.OrdinalIgnoreCase)
+					|| file.Extension.Equals(".als", StringComparison.OrdinalIgnoreCase))
+				.Select(file => file.FullName));
+		});
 	}
 
 	public static Task LoadMissingFiles(IEnumerable<string> paths)
@@ -132,9 +119,9 @@ internal static class Preload
 				string[]? lines;
 				try
 				{
-					lines = readAllLinesDetectEncoding(fullPath);
+					lines = ReadFile(fullPath);
 				}
-				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+				catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 				{
 					lines = null;
 				}

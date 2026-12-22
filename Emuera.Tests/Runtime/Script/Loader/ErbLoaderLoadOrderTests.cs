@@ -1,4 +1,5 @@
 using MinorShift.Emuera;
+using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.GameProc.Function;
 using MinorShift.Emuera.GameData.Variable;
 using MinorShift.Emuera.Runtime.Config;
@@ -43,7 +44,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		GameRootScope.UseTempRoot("script-parse-options");
 		string header = WriteErb("names.erh", "\u3000#DEFINE CASE_MACRO 42");
 		string script = WriteErb("names.erb", "@CASE_TARGET", "\u3000#FUNCTION", "RETURNF 1");
-		await Preload.Load(header);
+		Preload.LoadFiles([header]);
 
 		var options = new ScriptParseOptions(ignoreCase, AllowFullWidthSpace: true, IgnoreTripleSymbol: false);
 		var labels = new LabelDictionary(options);
@@ -140,7 +141,7 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		string first = WriteErb("a.erb", "@EVENTFIRST", "RETURN 0");
 		string second = WriteErb("b.erb", "@EVENTFIRST", "RETURN 1");
 		string firstSpelling = Path.Combine(Program.ErbRoot.FullName, ".", "a.erb");
-		await Preload.Load(first);
+		Preload.LoadFiles([first]);
 		File.WriteAllLines(first, ["@EVENTFIRST", "RETURN 2"]);
 		bool previousAnalysisMode = Program.AnalysisMode;
 		try
@@ -296,6 +297,182 @@ public class ErbLoaderLoadOrderTests : IDisposable
 	}
 
 	[Fact]
+	public async Task LoadErbList_RefreshReadsReadOnlyScript()
+	{
+		GameRootScope.UseTempRoot("erb-readonly");
+		string path = WriteErb("test.erb", "@SYSTEM_TITLE", "RETURN 42");
+		File.SetAttributes(path, FileAttributes.ReadOnly);
+		try
+		{
+			var result = await ErbLoaderFixture.LoadErbResult([path]);
+
+			Assert.True(result.Succeeded);
+			Assert.Empty(result.Diagnostics);
+			AssertReturnValue(Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false)), 42);
+		}
+		finally
+		{
+			File.SetAttributes(path, FileAttributes.Normal);
+		}
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task LoadErbDir_ShowsWarningSourceForReadOnlyOrSharedFile(bool readOnly)
+	{
+		GameRootScope.UseTempRoot("erb-warning-source");
+		const string source = "#LOCALSIZE 2 ; あ";
+		string path = WriteErb("warning.erb", source, "@SYSTEM_TITLE", "RETURN 0");
+		using var editor = readOnly ? null : File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+		if (readOnly)
+		{
+			File.SetAttributes(path, FileAttributes.ReadOnly);
+		}
+		try
+		{
+			List<string> displayed = [];
+			var result = await ErbLoaderFixture.LoadErbResult([], Program.ErbRoot.FullName, (diagnostics, _) =>
+			{
+				foreach (var warning in diagnostics)
+				{
+					displayed.Add(Process.getRawTextFormFilewithLine(warning.Position));
+				}
+			});
+
+			Assert.Null(result.Failure);
+			Assert.True(result.Succeeded);
+			Assert.Equal(source, Assert.Single(displayed));
+			Assert.True(GlobalStatic.LabelDictionary.Initialized);
+		}
+		finally
+		{
+			if (readOnly)
+			{
+				File.SetAttributes(path, FileAttributes.Normal);
+			}
+		}
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadErb_EncodingWarningsFollowDirectoryOrAnalysisOrder(bool analysis)
+	{
+		GameRootScope.UseTempRoot("erb-preload-warnings");
+		string ordinary = WriteErb("ordinary.erb");
+		string priority = WriteErb(@"top#\first.erb");
+		WriteInvalidUtf8(ordinary);
+		WriteInvalidUtf8(priority);
+		Program.AnalysisMode = analysis;
+
+		List<string> displayed = [];
+		var result = await ErbLoaderFixture.LoadErbResult([ordinary, priority], analysis ? null : Program.ErbRoot.FullName, (diagnostics, _) =>
+		{
+			foreach (var warning in diagnostics.Where(d => d.Message == TrError.AbnormalEncode.Text))
+			{
+				displayed.Add(Process.getRawTextFormFilewithLine(warning.Position));
+			}
+		});
+
+		Assert.Null(result.Failure);
+		Assert.Equal(["", ""], displayed);
+		Assert.True(GlobalStatic.LabelDictionary.Initialized);
+		string[] expected = analysis ? [ordinary, priority] : [priority, ordinary];
+		Assert.Equal(expected, result.Diagnostics.Where(d => d.Message == TrError.AbnormalEncode.Text).Select(d => d.Position?.Filename));
+		Assert.Equal(2, result.Diagnostics.Count(d => d.Kind == ParserDiagnosticKind.FileReadError));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadErb_ExclusiveLockCancelsRefreshAndKeepsExistingLabels(bool fromDirectory)
+	{
+		GameRootScope.UseTempRoot("erb-exclusive");
+		string path = WriteErb("test.erb", "@SYSTEM_TITLE", "RETURN 0");
+		Assert.True(await ErbLoaderFixture.LoadErbFiles([path]));
+		var original = Assert.Single(GlobalStatic.LabelDictionary.GetAllLabels(false));
+		using var editor = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+		var result = await ErbLoaderFixture.LoadErbResult([path], fromDirectory ? Program.ErbRoot.FullName : null);
+
+		Assert.False(result.Succeeded);
+		Assert.False(result.StartedReadingScripts);
+		Assert.IsType<IOException>(result.Failure?.GetBaseException());
+		Assert.True(GlobalStatic.LabelDictionary.Initialized);
+		Assert.Empty(result.Diagnostics);
+		Assert.Same(original, GlobalStatic.LabelDictionary.GetNonEventLabel("SYSTEM_TITLE"));
+	}
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task LoadErbDir_PreloadsOnlyEnumeratedFilesInEventOrder(bool recursive)
+	{
+		GameRootScope.UseTempRoot("erb-preload-scope");
+		string root = WriteErb("root.erb", "@EVENTFIRST", "RETURN 0");
+		string priority = WriteErb(@"top#\first.erb", "@EVENTFIRST", "RETURN 1");
+		string nested = WriteErb(@"top#\nested#\second.erb", "@EVENTFIRST", "RETURN 2");
+		string ordinary = WriteErb(@"sub\other.erb", "@EVENTFIRST", "RETURN 3");
+		using var held = recursive ? null : File.Open(ordinary, FileMode.Open, FileAccess.Read, FileShare.None);
+		var search = typeof(Config).GetProperty(nameof(Config.SearchSubdirectory));
+		Assert.NotNull(search);
+		bool previous = Config.SearchSubdirectory;
+		try
+		{
+			search.SetValue(null, recursive);
+			var result = await ErbLoaderFixture.LoadErbResult([], Program.ErbRoot.FullName);
+
+			Assert.True(result.Succeeded);
+			Assert.Empty(result.Diagnostics);
+			Assert.True(Preload.TryGetFileLines(root, out _));
+			Assert.True(Preload.TryGetFileLines(priority, out _));
+			if (recursive)
+			{
+				Assert.True(Preload.TryGetFileLines(nested, out _));
+				Assert.True(Preload.TryGetFileLines(ordinary, out _));
+			}
+			else
+			{
+				Assert.False(Preload.TryGetCachedFile(nested, out _));
+				Assert.False(Preload.TryGetCachedFile(ordinary, out _));
+			}
+			string[] expected = recursive
+				? [@"top#\first.erb", @"top#\nested#\second.erb", "root.erb", @"sub\other.erb"]
+				: [@"top#\first.erb", "root.erb"];
+			var events = GlobalStatic.LabelDictionary.GetEventLabels("EVENTFIRST");
+			Assert.NotNull(events);
+			Assert.Equal(expected, events[2].Select(label => label.Position?.Filename));
+		}
+		finally
+		{
+			search.SetValue(null, previous);
+		}
+	}
+
+	[Fact]
+	public async Task LoadErbList_LaterLockedFilePreservesSourceUntilSuccessfulRetry()
+	{
+		GameRootScope.UseTempRoot("erb-refresh-source");
+		string first = WriteErb("first.erb", "@SYSTEM_TITLE", "RETURN 0");
+		string second = WriteErb("second.erb", "@EVENTFIRST", "RETURN 1");
+		Assert.True(await ErbLoaderFixture.LoadErbFiles([first, second]));
+		var position = new ScriptPosition("first.erb", 1);
+		WriteErb("first.erb", "@SYSTEM_TITLE", "RETURN 999");
+
+		using (File.Open(second, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+		{
+			var result = await ErbLoaderFixture.LoadErbResult([first, second]);
+			Assert.False(result.StartedReadingScripts);
+			Assert.IsType<IOException>(result.Failure);
+			Assert.Equal("RETURN 0", Process.getRawTextFormFilewithLine(position));
+		}
+
+		Assert.True(await ErbLoaderFixture.LoadErbFiles([first, second]));
+		Assert.Equal("RETURN 999", Process.getRawTextFormFilewithLine(position));
+	}
+
+	[Fact]
 	public async Task LoadErbList_WhenPreloadFails_ReturnsFailureAndKeepsExistingLabels()
 	{
 		GameRootScope.UseTempRoot("erb-list-preload-failure");
@@ -416,11 +593,16 @@ public class ErbLoaderLoadOrderTests : IDisposable
 		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([first, second, third, second]);
 
 		AssertRefreshCancelledBeforeReading(result);
+		Assert.Equal([second, third], result.Diagnostics
+			.Where(d => d.Kind == ParserDiagnosticKind.EncodingError).Select(d => d.Position?.Filename));
 		Assert.Equal(["second.erb", "third.erb"], result.Diagnostics
 			.Where(d => d.Kind == ParserDiagnosticKind.FileReadError).Select(d => d.Position?.Filename));
 		Assert.True(labels.Initialized);
 		Assert.Equal(original, labels.GetAllLabels(false));
 		AssertReturnValue(Assert.IsType<FunctionLabelLine>(labels.GetNonEventLabel("SYSTEM_TITLE")), 0);
+		Assert.Equal("RETURN 0", Process.getRawTextFormFilewithLine(new ScriptPosition("first.erb", 1)));
+		Assert.Equal("RETURN 1", Process.getRawTextFormFilewithLine(new ScriptPosition("second.erb", 1)));
+		Assert.Equal("RETURN 2", Process.getRawTextFormFilewithLine(new ScriptPosition("third.erb", 1)));
 	}
 
 	[Fact]
