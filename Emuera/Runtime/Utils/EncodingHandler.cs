@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -10,36 +11,36 @@ public static class EncodingHandler
 	public static readonly Encoding shiftjisEncoding = GetEncoding(932);
 	public static readonly Encoding UTF8BOMEncoding = new UTF8Encoding(true, true);
 
+	internal static IEnumerable<string> ReadLines(string path)
+	{
+		using FileStream file = OpenForReading(path);
+		using StreamReader reader = new(file, DetectFileEncoding(file));
+		while (reader.ReadLine() is string line)
+		{
+			yield return line;
+		}
+	}
+
+	// A shared editor handle is fine. Exclusive locks must surface as I/O failures.
+	private static FileStream OpenForReading(string path) => File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+
+	private static Encoding DetectFileEncoding(FileStream file)
+	{
+		Span<byte> prefix = stackalloc byte[3];
+		bool hasUtf8Bom = file.ReadAtLeast(prefix, prefix.Length, throwOnEndOfStream: false) == prefix.Length
+			&& prefix.SequenceEqual(UTF8BOMEncoding.Preamble);
+		file.Position = 0;
+
+		// Keep strict UTF-8 for a declared BOM, even if the body contains invalid bytes.
+		return hasUtf8Bom ? UTF8BOMEncoding : DetectEncoding(file);
+	}
 
 	public static Encoding DetectEncoding(string filePath)
 	{
 		try
 		{
-			using FileStream file = File.Open(filePath, FileMode.Open);
-			Span<byte> bom = stackalloc byte[3];
-			_ = file.Read(bom);
-			file.Close();
-			if (bom.SequenceEqual<byte>([0xEF, 0xBB, 0xBF]))
-			{
-				return UTF8BOMEncoding;
-			}
-
-			//read using UTF8
-			using StreamReader sr = new(filePath, UTF8Encoding);
-			//Peek for detecting any BOM encoding
-			sr.Peek();
-			//If any BOM was detected durig Peek(), sr.CurrentEncoding won't be the same
-			//as the encoding we passed as a argument
-			if (!UTF8Encoding.Equals(sr.CurrentEncoding))
-			{
-				return sr.CurrentEncoding;
-			}
-
-			//Here the used encoding is still UTF8, if it detects any
-			//invalid byte, it means its not UTF8 in which case we assume its SHIFT-JIS
-			sr.ReadToEnd();
-			sr.Dispose();
-			return UTF8Encoding;
+			using FileStream file = OpenForReading(filePath);
+			return DetectFileEncoding(file);
 		}
 		catch
 		{

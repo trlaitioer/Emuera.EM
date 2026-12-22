@@ -4,6 +4,7 @@ using MinorShift.Emuera.Runtime.Utils;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
@@ -34,7 +35,7 @@ internal sealed partial class EraStreamReader : IDisposable
 	{
 		try
 		{
-			OpenLines(name, File.ReadAllLines(path, EncodingHandler.DetectEncoding(path)));
+			OpenLines(name, EncodingHandler.ReadLines(path).ToArray());
 		}
 		catch
 		{

@@ -11,6 +11,16 @@ namespace Emuera.Tests.Runtime.Utils;
 public class EncodingHandlerTests
 {
 	[Fact]
+	public void DetectEncoding_SharedFileWithoutBom_UsesUtf8()
+	{
+		string path = Path.Combine(GameRootScope.NewTempDirectory("shared-encoding"), "test.csv");
+		File.WriteAllText(path, "タイトル,テスト", EncodingHandler.UTF8Encoding);
+		using var editor = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+
+		Assert.Equal(EncodingHandler.UTF8Encoding, EncodingHandler.DetectEncoding(path));
+	}
+
+	[Fact]
 	public void DetectEncoding_Utf8Bom()
 	{
 		byte[] data = [0xEF, 0xBB, 0xBF, (byte)'a', (byte)'b', (byte)'c'];
