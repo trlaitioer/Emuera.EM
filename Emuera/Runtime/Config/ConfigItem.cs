@@ -264,6 +264,14 @@ internal sealed class ConfigItem<T> : AConfigItem
 			case ConfigItem<DisplayWarningFlag> displayWarningFlagConfigItem when Enum.TryParse(str, true, out DisplayWarningFlag result):
 				displayWarningFlagConfigItem.Value = result;
 				break;
+			case ConfigItem<SaveMigrationState> migration:
+				if (!Enum.TryParse(str, true, out SaveMigrationState state) || !str.Equals(Enum.GetName(state), StringComparison.OrdinalIgnoreCase))
+				{
+					return false;
+				}
+
+				migration.Value = state;
+				return true;
 			case ConfigItem<UseLanguage> scriptLanguageConfigItem:
 				if (str.Contains(',') || !Enum.TryParse(str, true, out UseLanguage scriptLanguage) || !Enum.IsDefined(scriptLanguage))
 				{

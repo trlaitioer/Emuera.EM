@@ -1,5 +1,4 @@
 using MinorShift.Emuera.Runtime.Config;
-using MinorShift.Emuera.Runtime.Config.JSON;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using System;
 using System.Collections.Generic;
@@ -79,9 +78,25 @@ internal sealed partial class ConfigDialog : Form
 		];
 	}
 
+	// Loaded before SetupLang and SetConfig. The controls edit only this snapshot.
+	private ConfigStore.Edit edit = null!;
+	private ConfigData Settings => edit.Settings;
+
+	internal bool ReadSettings()
+	{
+		ConfigStore.Edit? snapshot = ConfigStore.Open();
+		if (snapshot == null)
+		{
+			return false;
+		}
+
+		edit = snapshot;
+		return true;
+	}
+
 	internal void SetupLang(string[] langs)
 	{
-		ConfigItem<string> item = ConfigData.Instance.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
+		ConfigItem<string> item = Settings.GetRequiredConfigItem<string>(ConfigCode.EmueraLang);
 		comboBox7.Items.Clear();
 		comboBox7.Items.Add(new LanguageOption(string.Empty, Lang.UI.MainWindow.Language.FollowSystem.Text));
 		comboBox7.Items.Add(new LanguageOption(Lang.DefaultLanguage, Lang.DefaultLanguage));
@@ -121,6 +136,7 @@ internal sealed partial class ConfigDialog : Form
 		checkBox18.Text = Lang.UI.ConfigDialog.Environment.UseKeyMacro.Text;
 		checkBox7.Text = Lang.UI.ConfigDialog.Environment.AutoSave.Text;
 		checkBox24.Text = Lang.UI.ConfigDialog.Environment.UseSaveFolder.Text;
+		checkSaveMigration.Text = Lang.UI.ConfigDialog.Environment.CheckSaveMigration.Text;
 		checkBox33.Text = Lang.UI.ConfigDialog.Environment.EnglishConfigOutput.Text;
 		label6.Text = Lang.UI.ConfigDialog.Environment.MaxLog.Text;
 		label17.Text = Lang.UI.ConfigDialog.Environment.InfiniteLoopAlertTime.Text;
@@ -320,13 +336,29 @@ internal sealed partial class ConfigDialog : Form
 
 	private void SaveAndClose(ConfigDialogResult result)
 	{
-		if (!SaveConfig())
+		if (TrySaveAndClose(result) is string error)
 		{
-			return;
+			Dialog.Show(TrMessageBox.ConfigError.Text, error);
+		}
+	}
+
+	internal string? TrySaveAndClose(ConfigDialogResult result)
+	{
+		try
+		{
+			if (Commit(ReadControls(), result) is string error)
+			{
+				return error;
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			return ex.Message;
 		}
 
 		Result = result;
 		Close();
+		return null;
 	}
 
 	private void buttonCancel_Click(object sender, EventArgs e)
@@ -337,16 +369,18 @@ internal sealed partial class ConfigDialog : Form
 
 	public ConfigDialogResult Result = ConfigDialogResult.Cancel;
 
-	private static void setCheckBox(CheckBox checkbox, ConfigCode code)
+	internal bool SavedWindowGeometry { get; private set; }
+
+	private void setCheckBox(CheckBox checkbox, ConfigCode code)
 	{
-		ConfigItem<bool> item = ConfigData.Instance.GetRequiredConfigItem<bool>(code);
+		ConfigItem<bool> item = Settings.GetRequiredConfigItem<bool>(code);
 		checkbox.Checked = item.Value;
 		checkbox.Enabled = !item.Fixed;
 	}
 
-	private static void setNumericUpDown(NumericUpDown updown, ConfigCode code)
+	private void setNumericUpDown(NumericUpDown updown, ConfigCode code)
 	{
-		ConfigItem<int> item = ConfigData.Instance.GetRequiredConfigItem<int>(code);
+		ConfigItem<int> item = Settings.GetRequiredConfigItem<int>(code);
 		decimal value = item.Value;
 		if (updown.Maximum < value)
 		{
@@ -362,27 +396,39 @@ internal sealed partial class ConfigDialog : Form
 		updown.Enabled = !item.Fixed;
 	}
 
-	private static void setColorBox(ColorBox colorBox, ConfigCode code)
+	private void setColorBox(ColorBox colorBox, ConfigCode code)
 	{
-		ConfigItem<Color> item = ConfigData.Instance.GetRequiredConfigItem<Color>(code);
+		ConfigItem<Color> item = Settings.GetRequiredConfigItem<Color>(code);
 		colorBox.SelectingColor = item.Value;
 		colorBox.Enabled = !item.Fixed;
 	}
 
 	/*		void setTextBox(TextBox textBox, ConfigCode code)
 			{
-				ConfigItem<string> item = (ConfigItem<string>)ConfigData.Instance.GetConfigItem(code);
+				ConfigItem<string> item = (ConfigItem<string>)Settings.GetConfigItem(code);
 				textBox.Text = item.Value;
 				textBox.Enabled = !item.Fixed;
 			}
 	*/
+	private void SaveFolderChanged(object? sender, EventArgs e)
+	{
+		UpdateMigrationOption(true);
+	}
+
+	private void UpdateMigrationOption(bool requested)
+	{
+		// Enabling the folder and recovering an interruption always require a check on startup.
+		bool required = Settings.RequiresCheckOnEnable();
+		checkSaveMigration.Enabled = checkBox24.Checked && !required;
+		checkSaveMigration.Checked = checkBox24.Checked && (required || requested);
+	}
+
 	// Assigned by SetConfig(MainWindow) before the dialog is shown.
 	private MainWindow parent = null!;
 
 	public void SetConfig(MainWindow mainWindow)
 	{
 		parent = mainWindow;
-		//ConfigData config = ConfigData.Instance;
 		setCheckBox(checkBox1, ConfigCode.IgnoreCase);
 		setCheckBox(checkBox2, ConfigCode.UseRenameFile);
 		setCheckBox(checkBox3, ConfigCode.UseMouse);
@@ -408,6 +454,7 @@ internal sealed partial class ConfigDialog : Form
 		setCheckBox(checkBoxCompatiErrorLine, ConfigCode.CompatiErrorLine);
 		setCheckBox(checkBoxCompatiCALLNAME, ConfigCode.CompatiCALLNAME);
 		setCheckBox(checkBox24, ConfigCode.UseSaveFolder);
+		UpdateMigrationOption(Settings.MigrationState == SaveMigrationState.Requested);
 
 		#region EM_私家版_Emuera多言語化改造
 
@@ -438,15 +485,12 @@ internal sealed partial class ConfigDialog : Form
 
 		#endregion
 
-		setNumericUpDown(numericUpDown2, ConfigCode.WindowX);
-		setNumericUpDown(numericUpDown3, ConfigCode.WindowY);
+		LoadGeometryControls();
 		setNumericUpDown(numericUpDown4, ConfigCode.MaxLog);
 		setNumericUpDown(numericUpDown1, ConfigCode.PrintCPerLine);
 		setNumericUpDown(numericUpDown9, ConfigCode.PrintCLength);
-		setNumericUpDown(numericUpDown6, ConfigCode.LineHeight);
 		setNumericUpDown(numericUpDown7, ConfigCode.FPS);
 		setNumericUpDown(numericUpDown8, ConfigCode.ScrollHeight);
-		setNumericUpDown(numericUpDown5, ConfigCode.FontSize);
 		setNumericUpDown(numericUpDown10, ConfigCode.InfiniteLoopAlertTime);
 		setNumericUpDown(numericUpDown11, ConfigCode.SaveDataNos);
 
@@ -461,7 +505,7 @@ internal sealed partial class ConfigDialog : Form
 		setCheckBox(checkBox36, ConfigCode.PluginAvailableWarn);
 
 
-		ConfigItem<TextDrawingMode> itemTDM = ConfigData.Instance.GetRequiredConfigItem<TextDrawingMode>(ConfigCode.TextDrawingMode);
+		ConfigItem<TextDrawingMode> itemTDM = Settings.GetRequiredConfigItem<TextDrawingMode>(ConfigCode.TextDrawingMode);
 		switch (itemTDM.Value)
 		{
 			case TextDrawingMode.WINAPI:
@@ -474,7 +518,7 @@ internal sealed partial class ConfigDialog : Form
 
 		comboBoxTextDrawingMode.Enabled = !itemTDM.Fixed;
 
-		ConfigItem<string> itemStr = ConfigData.Instance.GetRequiredConfigItem<string>(ConfigCode.FontName);
+		ConfigItem<string> itemStr = Settings.GetRequiredConfigItem<string>(ConfigCode.FontName);
 		string fontname = itemStr.Value;
 		int nameIndex = comboBox2.Items.IndexOf(fontname);
 		if (nameIndex >= 0)
@@ -493,7 +537,7 @@ internal sealed partial class ConfigDialog : Form
 
 
 		ConfigItem<ReduceArgumentOnLoadFlag> itemRA =
-			ConfigData.Instance.GetRequiredConfigItem<ReduceArgumentOnLoadFlag>(ConfigCode.ReduceArgumentOnLoad);
+			Settings.GetRequiredConfigItem<ReduceArgumentOnLoadFlag>(ConfigCode.ReduceArgumentOnLoad);
 		switch (itemRA.Value)
 		{
 			case ReduceArgumentOnLoadFlag.NO:
@@ -507,7 +551,7 @@ internal sealed partial class ConfigDialog : Form
 		comboBoxReduceArgumentOnLoad.Enabled = !itemRA.Fixed;
 
 
-		ConfigItem<int> itemInt = ConfigData.Instance.GetRequiredConfigItem<int>(ConfigCode.DisplayWarningLevel);
+		ConfigItem<int> itemInt = Settings.GetRequiredConfigItem<int>(ConfigCode.DisplayWarningLevel);
 		if (itemInt.Value <= 0)
 		{
 			comboBox5.SelectedIndex = 0;
@@ -524,7 +568,7 @@ internal sealed partial class ConfigDialog : Form
 		comboBox5.Enabled = !itemInt.Fixed;
 
 
-		ConfigItem<DisplayWarningFlag> itemDWF = ConfigData.Instance.GetRequiredConfigItem<DisplayWarningFlag>(ConfigCode.FunctionNotFoundWarning);
+		ConfigItem<DisplayWarningFlag> itemDWF = Settings.GetRequiredConfigItem<DisplayWarningFlag>(ConfigCode.FunctionNotFoundWarning);
 		switch (itemDWF.Value)
 		{
 			case DisplayWarningFlag.IGNORE:
@@ -539,7 +583,7 @@ internal sealed partial class ConfigDialog : Form
 
 		comboBox3.Enabled = !itemDWF.Fixed;
 
-		itemDWF = ConfigData.Instance.GetRequiredConfigItem<DisplayWarningFlag>(ConfigCode.FunctionNotCalledWarning);
+		itemDWF = Settings.GetRequiredConfigItem<DisplayWarningFlag>(ConfigCode.FunctionNotCalledWarning);
 		switch (itemDWF.Value)
 		{
 			case DisplayWarningFlag.IGNORE:
@@ -554,7 +598,7 @@ internal sealed partial class ConfigDialog : Form
 
 		comboBox4.Enabled = !itemDWF.Fixed;
 
-		ConfigItem<UseLanguage> itemLang = ConfigData.Instance.GetRequiredConfigItem<UseLanguage>(ConfigCode.useLanguage);
+		ConfigItem<UseLanguage> itemLang = Settings.GetRequiredConfigItem<UseLanguage>(ConfigCode.useLanguage);
 		comboBox1.Enabled = !itemLang.Fixed;
 		switch (itemLang.Value)
 		{
@@ -568,7 +612,7 @@ internal sealed partial class ConfigDialog : Form
 				comboBox1.SelectedIndex = 3; break;
 		}
 
-		ConfigItem<TextEditorType> itemET = ConfigData.Instance.GetRequiredConfigItem<TextEditorType>(ConfigCode.EditorType);
+		ConfigItem<TextEditorType> itemET = Settings.GetRequiredConfigItem<TextEditorType>(ConfigCode.EditorType);
 		switch (itemET.Value)
 		{
 			case TextEditorType.SAKURA:
@@ -584,18 +628,18 @@ internal sealed partial class ConfigDialog : Form
 		comboBox6.Enabled = !itemET.Fixed;
 
 
-		textBox1.Text = Config.TextEditor;
-		textBox2.Text = Config.EditorArg;
+		textBox1.Text = Settings.GetConfigValue<string>(ConfigCode.TextEditor);
+		textBox2.Text = Settings.GetConfigValue<string>(ConfigCode.EditorArgument);
 		textBox2.Enabled = itemET.Value == TextEditorType.USER_SETTING;
 
-		_useButtonFocusColor.Checked = JSONConfig.Data.UseButtonFocusBackgroundColor;
-		_useNewRandom.Checked = JSONConfig.Data.UseNewRandom;
-		_useVAR.Checked = JSONConfig.Data.UseScopedVariableInstruction;
+		_useButtonFocusColor.Checked = edit.Json.UseButtonFocusBackgroundColor;
+		_useNewRandom.Checked = edit.Json.UseNewRandom;
+		_useVAR.Checked = edit.Json.UseScopedVariableInstruction;
 
 		#region EM_私家版_LoadText＆SaveText機能拡張
 
 		{
-			ConfigItem<List<string>> item = ConfigData.Instance.GetRequiredConfigItem<List<string>>(ConfigCode.ValidExtension);
+			ConfigItem<List<string>> item = Settings.GetRequiredConfigItem<List<string>>(ConfigCode.ValidExtension);
 			textBox3.Text = item.ValueToString();
 			textBox3.Enabled = !item.Fixed;
 		}
@@ -605,7 +649,7 @@ internal sealed partial class ConfigDialog : Form
 		#region EE_行連結の改行コード置換
 
 		{
-			textBox4.Text = Config.ReplaceContinuationBR;
+			textBox4.Text = Settings.GetConfigValue<string>(ConfigCode.ReplaceContinuationBR);
 		}
 
 		#endregion
@@ -613,7 +657,7 @@ internal sealed partial class ConfigDialog : Form
 		#region EE_AnchorのCB機能移植
 
 		setCheckBox(checkBoxCBIgnoreTags, ConfigCode.CBIgnoreTags);
-		textBoxCBReplaceTags.Text = Config.CBReplaceTags;
+		textBoxCBReplaceTags.Text = Settings.GetConfigValue<string>(ConfigCode.CBReplaceTags);
 		setCheckBox(checkBoxCBNewLinesOnly, ConfigCode.CBNewLinesOnly);
 		setCheckBox(checkBoxCBClearBuffer, ConfigCode.CBClearBuffer);
 		setCheckBox(checkBoxCBTriggerLeftClick, ConfigCode.CBTriggerLeftClick);
@@ -632,14 +676,26 @@ internal sealed partial class ConfigDialog : Form
 		setCheckBox(rikaiCheckBoxSeparateBoxes, ConfigCode.RikaiUseSeparateBoxes);
 		setColorBox(rikaiColorBoxBG, ConfigCode.RikaiColorBack);
 		setColorBox(rikaiColorBoxText, ConfigCode.RikaiColorText);
-		rikaiDictFilenameTextBox.Text = Config.RikaiFilename;
+		rikaiDictFilenameTextBox.Text = Settings.GetConfigValue<string>(ConfigCode.RikaiFilename);
 
 		setCheckBox(checkBox27, ConfigCode.Ctrl_Z_Enabled);
+		if (edit.ReadOnly)
+		{
+			Dialog.ShowReadOnlySettings(label16, [.. pages, buttonSave, buttonReboot]);
+		}
 	}
 
-	private bool SaveConfig()
+	private void LoadGeometryControls()
 	{
-		ConfigData config = ConfigData.Instance.Copy();
+		setNumericUpDown(numericUpDown2, ConfigCode.WindowX);
+		setNumericUpDown(numericUpDown3, ConfigCode.WindowY);
+		setNumericUpDown(numericUpDown5, ConfigCode.FontSize);
+		setNumericUpDown(numericUpDown6, ConfigCode.LineHeight);
+	}
+
+	private ConfigData ReadControls()
+	{
+		ConfigData config = Settings.Copy();
 		config.GetRequiredConfigItem(ConfigCode.IgnoreCase).SetValue(checkBox1.Checked);
 		config.GetRequiredConfigItem(ConfigCode.UseRenameFile).SetValue(checkBox2.Checked);
 		config.GetRequiredConfigItem(ConfigCode.UseMouse).SetValue(checkBox3.Checked);
@@ -664,7 +720,7 @@ internal sealed partial class ConfigDialog : Form
 		config.GetRequiredConfigItem(ConfigCode.WarnBackCompatibility).SetValue(checkBox23.Checked);
 		config.GetRequiredConfigItem(ConfigCode.CompatiErrorLine).SetValue(checkBoxCompatiErrorLine.Checked);
 		config.GetRequiredConfigItem(ConfigCode.CompatiCALLNAME).SetValue(checkBoxCompatiCALLNAME.Checked);
-		config.GetRequiredConfigItem(ConfigCode.UseSaveFolder).SetValue(checkBox24.Checked);
+		config.ConfigureSaveFolder(checkBox24.Checked, checkSaveMigration.Checked);
 		config.GetRequiredConfigItem(ConfigCode.CompatiRAND).SetValue(checkBoxCompatiRAND.Checked);
 		config.GetRequiredConfigItem(ConfigCode.CompatiLinefeedAs1739).SetValue(checkBoxCompatiLinefeedAs1739.Checked);
 		config.GetRequiredConfigItem(ConfigCode.CompatiCallEvent).SetValue(checkBox28.Checked);
@@ -835,14 +891,6 @@ internal sealed partial class ConfigDialog : Form
 		config.GetRequiredConfigItem(ConfigCode.CBScrollCount).SetValue((int)numericUpDownCBScrollCount.Value);
 		config.GetRequiredConfigItem(ConfigCode.CBMinTimer).SetValue((int)numericUpDownCBMinTimer.Value);
 
-		#region EE_AnchorのCB機能移植Extension
-
-		GlobalStatic.Console.CBProc.SetMaxCB(Config.CBMaxCB);
-		GlobalStatic.Console.CBProc.SetScrollCount(Config.CBScrollCount);
-		GlobalStatic.Console.CBProc.SetTimerInterval(Config.CBMinTimer);
-
-		#endregion
-
 		#endregion
 
 		config.GetRequiredConfigItem(ConfigCode.RikaiEnabled).SetValue(rikaiCheckBoxEnable.Checked);
@@ -855,28 +903,49 @@ internal sealed partial class ConfigDialog : Form
 
 		config.GetRequiredConfigItem(ConfigCode.PluginAvailableWarn).SetValue(checkBox36.Checked);
 
-		if (!config.SaveConfig())
-		{
-			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
-			return false;
-		}
-
-		ConfigData instance = ConfigData.Instance;
-		instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(config.GetConfigValue<string>(ConfigCode.EmueraLang));
-		Config.UpdateLangSetting(instance);
-
-		try
-		{
-			JSONConfig.Save();
-			return true;
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.ConfigPartiallySaved.Text);
-			return false;
-		}
+		return config;
 	}
 
+	private string? Commit(ConfigData config, ConfigDialogResult action)
+	{
+		WindowGeometry previous = WindowGeometry.FromSettings(Settings);
+		// ExitThread can skip FormClosing. Include the pending resize in this same guarded
+		// commit unless the user explicitly edited geometry, including on a previous attempt.
+		if (action == ConfigDialogResult.SaveReboot && !SavedWindowGeometry
+			&& previous == WindowGeometry.FromSettings(config) && parent.PendingGeometry is WindowGeometry pending)
+		{
+			pending.ApplyTo(config);
+		}
+
+		edit.Json.UseButtonFocusBackgroundColor = _useButtonFocusColor.Checked;
+		edit.Json.UseNewRandom = _useNewRandom.Checked;
+		edit.Json.UseScopedVariableInstruction = _useVAR.Checked;
+		ConfigCommit result = edit.Commit(config);
+		switch (result)
+		{
+			case ConfigCommit.ReadOnly:
+				return Dialog.ReadOnlyMessage;
+			case ConfigCommit.Changed:
+				return TrMessageBox.ConfigChanged.Text;
+			case ConfigCommit.Failed:
+				return string.Format(TrMessageBox.ConfigSaveFailed.Text, ConfigData.ConfigPath.FullName);
+			case ConfigCommit.Saved:
+			case ConfigCommit.MainOnly:
+				// A partial commit still supersedes any pending resize, even if the user cancels.
+				SavedWindowGeometry |= previous != WindowGeometry.FromSettings(Settings);
+				if (result == ConfigCommit.MainOnly && SavedWindowGeometry)
+				{
+					// A retry reads the controls again. Keep them in sync with the committed geometry.
+					LoadGeometryControls();
+				}
+
+				ConfigData.Instance.GetRequiredConfigItem(ConfigCode.EmueraLang).SetValue(config.GetConfigValue<string>(ConfigCode.EmueraLang));
+				Config.UpdateLangSetting(ConfigData.Instance);
+				return result == ConfigCommit.Saved ? null : TrMessageBox.ConfigPartiallySaved.Text;
+			default:
+				throw new InvalidOperationException();
+		}
+	}
 
 	private void comboBoxReduceArgumentOnLoad_SelectedIndexChanged(object sender, EventArgs e)
 	{
@@ -1157,21 +1226,6 @@ internal sealed partial class ConfigDialog : Form
 	{
 		// UseShellExecute defaults to false on .NET, so the URL has to be opened through the shell
 		Process.Start(new ProcessStartInfo("https://wiki.eragames.rip/index.php/Emuera-Rikaichan") { UseShellExecute = true });
-	}
-
-	private void UseButtonFocusColor_CheckedChanged(object sender, EventArgs e)
-	{
-		JSONConfig.Data.UseButtonFocusBackgroundColor = _useButtonFocusColor.Checked;
-	}
-
-	private void UseNewRandom_CheckedChanged(object sender, EventArgs e)
-	{
-		JSONConfig.Data.UseNewRandom = _useNewRandom.Checked;
-	}
-
-	private void _useVAR_CheckedChanged(object sender, EventArgs e)
-	{
-		JSONConfig.Data.UseScopedVariableInstruction = _useVAR.Checked;
 	}
 
 	private void checkBox36_CheckedChanged(object sender, EventArgs e)

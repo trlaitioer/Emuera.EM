@@ -235,4 +235,6 @@ internal enum ConfigCode
 	CBMinTimer,
 
 	#endregion
+
+	SaveMigration,
 }

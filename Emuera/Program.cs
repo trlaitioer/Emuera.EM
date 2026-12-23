@@ -14,6 +14,7 @@ using System.IO;
 using System.Runtime;
 using System.Windows.Forms;
 using MinorShift.Emuera.Forms;
+using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 
 namespace MinorShift.Emuera;
 
@@ -137,7 +138,24 @@ internal static class Program
 
 		#endregion
 
-		bool configSaved = ConfigData.Instance.LoadConfig();
+		using System.Diagnostics.Process? replacement = RunGame(args, analysisRequestPaths, Application.Run);
+	}
+
+	internal static string[]? RestartArguments { get; set; }
+
+	internal static System.Diagnostics.Process? RunGame(string[] args, string[] analysisRequestPaths, Action<MainWindow> runWindow)
+	{
+		RunSession(args, analysisRequestPaths, runWindow);
+		// Dispose both the window and the session before starting the replacement process.
+		return RestartArguments == null ? null : System.Diagnostics.Process.Start(Application.ExecutablePath, RestartArguments);
+	}
+
+	private static void RunSession(string[] args, string[] analysisRequestPaths, Action<MainWindow> runWindow)
+	{
+		if (!GameStartup.LoadConfiguration(ConfigData.Instance, RetryStartup, out bool configSaved))
+		{
+			return;
+		}
 
 		#region EM_私家版_Emuera多言語化改造
 
@@ -151,19 +169,39 @@ internal static class Program
 			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
 		}
 
-		try
+		if (!Directory.Exists(CsvRoot.FullName))
 		{
-			if (!JSONConfig.Load())
-			{
-				Dialog.Show(Lang.MessageBox.ConfigError.Text, Lang.MessageBox.InvalidJsonConfig.Text);
-				return;
-			}
-		}
-		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-		{
-			Dialog.Show(Lang.MessageBox.ConfigError.Text, JSONConfig.ConfigFilePath.FullName + Environment.NewLine + ex.Message);
+			//Dialog.Show("フォルダなし", "csvフォルダが見つかりません");
+			Dialog.Show(Lang.UI.MainWindow.MsgBox.FolderNotFound.Text, Lang.UI.MainWindow.MsgBox.NoCsvFolder.Text);
 			return;
 		}
+
+		if (!Directory.Exists(ErbRoot.FullName))
+		{
+			//Dialog.Show("フォルダなし", "erbフォルダが見つかりません");
+			Dialog.Show(Lang.UI.MainWindow.MsgBox.FolderNotFound.Text, Lang.UI.MainWindow.MsgBox.NoErbFolder.Text);
+			return;
+		}
+
+		using GameSession? session = GameStartup.Start(ConfigData.Instance, prompt =>
+			Dialog.ShowPrompt(TrMessageBox.DataTransfer.Text,
+				prompt == MigrationPrompt.Resume ? TrMessageBox.SaveMigrationResume.Text : TrMessageBox.SaveMigrationOffer.Text),
+			RetryStartup);
+		if (session == null)
+		{
+			return;
+		}
+
+		if (session.Reloaded)
+		{
+			Config.SetConfig(ConfigData.Instance);
+			Config.CheckUpdate();
+			ApplyUiLanguage();
+		}
+
+		JSONConfig.Publish(session.Json);
+		Config.SetSaveFolder(session.Migration.UseSaveFolder);
+		ShowMigrationResult(session.Migration);
 
 		//WMPも終了しておく
 		FunctionIdentifier.bgm.close();
@@ -185,28 +223,6 @@ internal static class Program
 		}
 
 		#endregion
-
-		//二重起動の禁止かつ二重起動
-		if (!Config.AllowMultipleInstances && AssemblyData.PrevInstance())
-		{
-			//Dialog.Show("既に起動しています", "多重起動を許可する場合、emuera.configを書き換えて下さい");
-			Dialog.Show(Lang.UI.MainWindow.MsgBox.InstaceExists.Text, Lang.UI.MainWindow.MsgBox.MultiInstanceInfo.Text);
-			return;
-		}
-
-		if (!Directory.Exists(CsvRoot.FullName))
-		{
-			//Dialog.Show("フォルダなし", "csvフォルダが見つかりません");
-			Dialog.Show(Lang.UI.MainWindow.MsgBox.FolderNotFound.Text, Lang.UI.MainWindow.MsgBox.NoCsvFolder.Text);
-			return;
-		}
-
-		if (!Directory.Exists(ErbRoot.FullName))
-		{
-			//Dialog.Show("フォルダなし", "erbフォルダが見つかりません");
-			Dialog.Show(Lang.UI.MainWindow.MsgBox.FolderNotFound.Text, Lang.UI.MainWindow.MsgBox.NoErbFolder.Text);
-			return;
-		}
 
 		if (DebugMode)
 		{
@@ -284,51 +300,66 @@ internal static class Program
 
 			#endregion
 
-			Application.Run(win);
-			/* VVII版マージ前の起動処理
-			MainWindow win = null;
-			StartTime = WinmmTimer.TickCount;
-			using (win = new MainWindow())
-			{
-				#region EM_私家版_Emuera多言語化改造
-				win.TranslateUI();
-				#endregion
-				#region EM_私家版_Icon指定機能
-				if (icon != null)
-					win.SetupIcon(icon);
-				#endregion
-				Application.Run(win);
-				Content.AppContents.UnloadContents();
-				if (!Reboot)
-					break;
-				RebootWinState = win.WindowState;
-				if (win.WindowState == FormWindowState.Normal)
-				{
-					RebootClientY = win.ClientSize.Height;
-					RebootLocation = win.Location;
-				}
-				else
-				{
-					RebootClientY = 0;
-					RebootLocation = new Point();
-				}
-			}
-			//条件次第ではParserMediatorが空でない状態で再起動になる場合がある
-			ParserMediator.ClearWarningList();
-			ParserMediator.Initialize(null);
-			GlobalStatic.Reset();
-			//GC.Collect();
-			#region EE_メモリリークの解決
-			ConfigData.Instance.ReLoadConfig();
-
-			break;
-			*/
+			runWindow(win);
 		}
-		/*
-		if (rebootFlag)
-			Application.Restart();
-		#endregion
-		*/
+	}
+
+	private static bool RetryStartup(StartupProblem problem)
+	{
+		switch (problem.Kind)
+		{
+			case StartupFailure.MultipleInstancesDisabled:
+				Dialog.Show(Lang.UI.MainWindow.MsgBox.InstaceExists.Text, Lang.UI.MainWindow.MsgBox.MultiInstanceInfo.Text);
+				return false;
+			case StartupFailure.InvalidJson:
+				Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.InvalidJsonConfig.Text);
+				return false;
+			case StartupFailure.SaveFolderBusy:
+				return MessageBox.Show(TrMessageBox.SaveFolderBusy.Text, TrMessageBox.DataTransfer.Text, MessageBoxButtons.RetryCancel) == DialogResult.Retry;
+			default:
+				return MessageBox.Show(problem.Detail, TrMessageBox.ConfigError.Text, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) == DialogResult.Retry;
+		}
+	}
+
+	private static void ShowMigrationResult(SaveMigrationResult result)
+	{
+		List<string> messages = [];
+		if (result.Error != null)
+		{
+			messages.Add(result.Error);
+			messages.Add(TrMessageBox.SaveMigrationFallback.Text);
+			messages.Add(GameRoot.FullName);
+			messages.Add(Config.ForceSavDir.FullName);
+		}
+
+		if (!result.ConfigSaved)
+		{
+			messages.Add(TrMessageBox.SaveMigrationNotSaved.Text);
+			messages.Add(ConfigData.ConfigPath.FullName);
+		}
+
+		if (result.Unverified.Count > 0)
+		{
+			messages.Add(TrMessageBox.SaveMigrationUnverified.Text);
+			messages.AddRange(result.Unverified);
+		}
+
+		if (result.Leftovers.Count > 0)
+		{
+			messages.Add(FormatSaveMigrationLeftovers(Config.SavDir.FullName, result.Leftovers));
+		}
+
+		if (messages.Count > 0)
+		{
+			string title = result.Error == null ? TrMessageBox.DataTransfer.Text : TrMessageBox.DataTransferFailure.Text;
+			Dialog.Show(title, string.Join(Environment.NewLine, messages));
+		}
+	}
+
+	internal static string FormatSaveMigrationLeftovers(string activeDirectory, IReadOnlyList<string> leftovers)
+	{
+		return string.Format(TrMessageBox.ActiveSaveFolder.Text, activeDirectory) + Environment.NewLine + Environment.NewLine
+			+ TrMessageBox.SaveMigrationLeftovers.Text + Environment.NewLine + string.Join(Environment.NewLine, leftovers);
 	}
 
 	internal static void ApplyUiLanguage()
