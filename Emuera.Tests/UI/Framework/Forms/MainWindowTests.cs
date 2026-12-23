@@ -32,6 +32,8 @@ public class MainWindowTests
 		{
 			using var replacement = Program.RunGame(args, [], window =>
 			{
+				// 限制窗口尺寸，覆盖小桌面上 WinForms 会截断连续放大的情况。
+				window.MaximumSize = new System.Drawing.Size(1024, 768);
 				CheckJoiningInstance(window, signals);
 				CheckGeometry(window);
 				CheckPartialSave(window);
@@ -46,6 +48,15 @@ public class MainWindowTests
 		{
 			Environment.SetEnvironmentVariable(RestartParent, null);
 		}
+	}
+
+	private static void ResizeWidthBy(MainWindow window, int delta)
+	{
+		int width = window.Width + delta;
+		int previous = Config.WindowX;
+		window.Width = width;
+		Assert.Equal(width, window.Width);
+		Assert.NotEqual(previous, Config.WindowX);
 	}
 
 	private static void CheckJoiningInstance(MainWindow window, Signals<Step> signals)
@@ -76,7 +87,7 @@ public class MainWindowTests
 		Assert.False(GameLock.Writable);
 		Assert.Null(window.PendingGeometry);
 		var beforeCheck = DiskGeometry();
-		window.Width += 45;
+		ResizeWidthBy(window, 45);
 		var resized = RuntimeGeometry();
 		signals[Step.Resized].Set();
 		Assert.True(signals[Step.GateReleased].WaitOne(ProcessTimeout));
@@ -101,7 +112,7 @@ public class MainWindowTests
 	private static void CheckPartialSave(MainWindow window)
 	{
 		// 主配置已写入时取消 JSON 重试，也不能在退出时覆盖用户明确设置的宽度。
-		window.Width += 40;
+		ResizeWidthBy(window, -40);
 		using (File.OpenRead(JSONConfig.ConfigFilePath.FullName))
 		{
 			window.ShowConfigDialog(dialog =>
@@ -114,7 +125,7 @@ public class MainWindowTests
 		window.SaveWindowGeometry();
 		Assert.Equal(876, DiskGeometry().Width);
 		// 自动合并的尺寸在 JSON 写入失败后仍应保留，再次提交不能用旧控件值覆盖。
-		window.Width += 60;
+		ResizeWidthBy(window, 60);
 		var partial = RuntimeGeometry();
 		window.ShowConfigDialog(dialog =>
 		{
@@ -133,8 +144,8 @@ public class MainWindowTests
 	{
 		using (var checking = new GameLock())
 		{
-			window.Width += 130;
-			window.Height += 80;
+			ResizeWidthBy(window, -130);
+			window.Height -= 80;
 		}
 		var resized = RuntimeGeometry();
 		Assert.NotEqual(resized, DiskGeometry());
@@ -172,7 +183,7 @@ public class MainWindowTests
 		Assert.False(File.Exists(KeyMacro.MacroPath.FullName));
 		using (var checking = new GameLock())
 		{
-			window.Width += 60;
+			ResizeWidthBy(window, -60);
 			Assert.Null(window.PendingGeometry);
 		}
 		window.SaveWindowGeometry();
@@ -180,7 +191,7 @@ public class MainWindowTests
 
 	private static void CheckGeometry(MainWindow window)
 	{
-		window.Width += 180;
+		ResizeWidthBy(window, 90);
 		window.Height += 100;
 		var resized = RuntimeGeometry();
 		Assert.NotEqual(DiskGeometry(), resized);
@@ -194,7 +205,7 @@ public class MainWindowTests
 		Assert.Equal(resized, DiskGeometry());
 
 		// 用户在设置中明确修改宽度时，退出写回不能覆盖用户的选择。
-		window.Width += 100;
+		ResizeWidthBy(window, -100);
 		window.ShowConfigDialog(dialog =>
 		{
 			Find<NumericUpDown>(dialog, "numericUpDown2").Value = 900;
@@ -204,7 +215,7 @@ public class MainWindowTests
 		Assert.Equal((900, resized.Height, resized.FontSize, resized.LineHeight), DiskGeometry());
 
 		// 明确保存以后再次调整窗口，应按最后一次缩放写回。
-		window.Width += 60;
+		ResizeWidthBy(window, 60);
 		window.SaveWindowGeometry();
 		Assert.Equal(RuntimeGeometry(), DiskGeometry());
 	}
