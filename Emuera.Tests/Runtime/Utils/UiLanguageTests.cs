@@ -36,6 +36,24 @@ public class UiLanguageTests : IDisposable
 	}
 
 	[Fact]
+	public void MigrationCleanup_ListsOnlyOriginalsAfterInstructions()
+	{
+		DiscoverPacks();
+		string active = Path.Combine(root, "sav");
+		string original = Path.Combine(root, "global.sav");
+		foreach (string culture in new[] { "ja-JP", "zh-CN", "en-US" })
+		{
+			Assert.Null(Lang.ApplyLanguage("", CultureInfo.GetCultureInfo(culture)));
+			string message = Program.FormatSaveMigrationLeftovers(active, [original]);
+			string[] sections = message.Split(Environment.NewLine + Environment.NewLine);
+			Assert.Equal(2, sections.Length);
+			Assert.Contains(active, sections[0]);
+			Assert.NotEqual(active, sections[0]);
+			Assert.Equal(Lang.MessageBox.SaveMigrationLeftovers.Text + Environment.NewLine + original, sections[1]);
+		}
+	}
+
+	[Fact]
 	public void ApplyLanguage_ReplacesTranslationsAndRestoresTheDefaultFont()
 	{
 		DiscoverPacks();
