@@ -54,6 +54,7 @@
     <tr id="UI.ConfigDialog.Environment.UseKeyMacro"><![CDATA[使用按键宏]]></tr>
     <tr id="UI.ConfigDialog.Environment.AutoSave"><![CDATA[开启自动保存]]></tr>
     <tr id="UI.ConfigDialog.Environment.UseSaveFolder"><![CDATA[将存档保存到sav文件夹]]></tr>
+    <tr id="UI.ConfigDialog.Environment.CheckSaveMigration"><![CDATA[下次启动时检查是否迁移旧存档]]></tr>
     <tr id="UI.ConfigDialog.Environment.EnglishConfigOutput"><![CDATA[用英文输出配置文件的设置项目]]></tr>
     <tr id="UI.ConfigDialog.Environment.MaxLog"><![CDATA[历史日志行数]]></tr>
     <tr id="UI.ConfigDialog.Environment.InfiniteLoopAlertTime"><![CDATA[无限循环警告超时毫秒数]]></tr>
@@ -978,15 +979,25 @@ Emuera的历史版本有效的内容变得无效等等现象而设置的。
     <tr id="MessageBox.TooSmallDisplaySaveData"><![CDATA[显示的存档数据数量过小(下限为20)]]></tr>
     <tr id="MessageBox.TooLargeDisplaySaveData"><![CDATA[显示的存档数据数量过大(上限为80)]]></tr>
     <tr id="MessageBox.TooSmallLogSize"><![CDATA[日志显示行数过少(下限为500)]]></tr>
-    <tr id="MessageBox.FolderCreationFailure"><![CDATA[创建文件夹失败]]></tr>
-    <tr id="MessageBox.FailedCreateSavFolder"><![CDATA[创建sav文件夹失败]]></tr>
-    <tr id="MessageBox.SavFolderCreated"><![CDATA[已创建sav文件夹
-讲现在的数据移动到sav文件夹中吗？]]></tr>
-    <tr id="MessageBox.DataTransfer"><![CDATA[数据移动]]></tr>
-    <tr id="MessageBox.MissingSavFolder"><![CDATA[创建了sav文件夹但没有找到
-将其删除吗？]]></tr>
-    <tr id="MessageBox.DataTransferFailure"><![CDATA[数据移动失败]]></tr>
-    <tr id="MessageBox.FailedMoveSavFiles"><![CDATA[sav文件移动失败]]></tr>
+    <tr id="MessageBox.DataTransfer"><![CDATA[存档迁移]]></tr>
+    <tr id="MessageBox.DataTransferFailure"><![CDATA[存档迁移失败]]></tr>
+    <tr id="MessageBox.ConfigReadOnly"><![CDATA[设置只读。请关闭同一游戏的其他窗口后重新打开设置。]]></tr>
+    <tr id="MessageBox.ConfigChanged"><![CDATA[磁盘上的配置已更改，请重新打开设置。]]></tr>
+    <tr id="MessageBox.SaveFolderBusy"><![CDATA[暂时无法切换存档目录。请关闭同一游戏的其他窗口后重试，或取消本次启动。]]></tr>
+    <tr id="MessageBox.SaveMigrationUnverified"><![CDATA[以下原文件与 sav 中的副本内容不同或无法核对，请保留双方并检查。]]></tr>
+    <tr id="MessageBox.AnalysisReadOnly"><![CDATA[分析模式下设置只读。]]></tr>
+    <tr id="MessageBox.SaveMigrationOffer"><![CDATA[将游戏根目录中的旧存档迁移到 sav 文件夹吗？
+全部复制成功后才会删除原文件。
+选择“否”将保留原文件，直接使用 sav 文件夹。]]></tr>
+    <tr id="MessageBox.SaveMigrationResume"><![CDATA[上次存档迁移中断，是否继续？
+选择“否”将改用游戏根目录中的原存档。]]></tr>
+    <tr id="MessageBox.SaveMigrationConflict"><![CDATA[同名文件内容不同。已保留双方，请核对后重试。]]></tr>
+    <tr id="MessageBox.SaveMigrationLink"><![CDATA[无法迁移到链接指向的文件或文件夹。]]></tr>
+    <tr id="MessageBox.SaveMigrationFallback"><![CDATA[原文件均已保留，当前使用游戏根目录读写存档。
+解决问题后，可在设置中重新启用 sav 文件夹。]]></tr>
+    <tr id="MessageBox.SaveMigrationNotSaved"><![CDATA[设置受强制配置限制或未能保存，请在下次启动时检查存档目录。]]></tr>
+    <tr id="MessageBox.ActiveSaveFolder"><![CDATA[存档迁移完成。当前存档目录为“{0}”。]]></tr>
+    <tr id="MessageBox.SaveMigrationLeftovers"><![CDATA[以下原文件仍然保留。请确认迁移后的存档可以正常读取，再按需手动清理这些原文件。]]></tr>
     <tr id="MessageBox.UpdateCheck"><![CDATA[更新检查]]></tr>
     <tr id="MessageBox.NewVersionAvailable"><![CDATA[新版本（{0}）已经发布。打开URL吗？
 链接地址:{1}]]></tr>

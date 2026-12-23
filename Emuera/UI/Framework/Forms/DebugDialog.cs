@@ -489,11 +489,21 @@ public partial class DebugDialog : Form
 	{
 		bool tempTopMost = TopMost;
 		TopMost = false;
-		DebugConfigDialog dialog = new();
+		using DebugConfigDialog dialog = new();
 		dialog.TranslateUI();
 		dialog.StartPosition = FormStartPosition.CenterParent;
-		dialog.SetConfig(this);
-		dialog.ShowDialog();
-		TopMost = tempTopMost;
+		try
+		{
+			dialog.SetConfig(this);
+			dialog.ShowDialog();
+		}
+		catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+		{
+			Dialog.Show(Lang.MessageBox.ConfigError.Text, ex.Message);
+		}
+		finally
+		{
+			TopMost = tempTopMost;
+		}
 	}
 }

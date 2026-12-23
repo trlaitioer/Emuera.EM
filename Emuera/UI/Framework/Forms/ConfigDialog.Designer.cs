@@ -46,6 +46,7 @@ namespace MinorShift.Emuera.Forms
 			checkBox4 = new System.Windows.Forms.CheckBox();
 			checkBox7 = new System.Windows.Forms.CheckBox();
 			checkBox24 = new System.Windows.Forms.CheckBox();
+			checkSaveMigration = new System.Windows.Forms.CheckBox();
 			checkBox33 = new System.Windows.Forms.CheckBox();
 			flowLayoutPanel7 = new System.Windows.Forms.FlowLayoutPanel();
 			numericUpDown4 = new System.Windows.Forms.NumericUpDown();
@@ -355,6 +356,7 @@ namespace MinorShift.Emuera.Forms
 			resources.ApplyResources(flowLayoutPanel13, "flowLayoutPanel13");
 			flowLayoutPanel13.Controls.Add(flowLayoutPanel6);
 			flowLayoutPanel13.Controls.Add(checkBox24);
+			flowLayoutPanel13.Controls.Add(checkSaveMigration);
 			flowLayoutPanel13.Controls.Add(checkBox33);
 			flowLayoutPanel13.Controls.Add(flowLayoutPanel7);
 			flowLayoutPanel13.Controls.Add(flowLayoutPanel9);
@@ -429,6 +431,13 @@ namespace MinorShift.Emuera.Forms
 			resources.ApplyResources(checkBox24, "checkBox24");
 			checkBox24.Name = "checkBox24";
 			checkBox24.UseVisualStyleBackColor = true;
+			checkBox24.CheckedChanged += SaveFolderChanged;
+			//
+			// checkSaveMigration
+			//
+			resources.ApplyResources(checkSaveMigration, "checkSaveMigration");
+			checkSaveMigration.Name = "checkSaveMigration";
+			checkSaveMigration.UseVisualStyleBackColor = true;
 			//
 			// checkBox33
 			//
@@ -646,7 +655,6 @@ namespace MinorShift.Emuera.Forms
 			resources.ApplyResources(_useButtonFocusColor, "_useButtonFocusColor");
 			_useButtonFocusColor.Name = "_useButtonFocusColor";
 			_useButtonFocusColor.UseVisualStyleBackColor = true;
-			_useButtonFocusColor.CheckedChanged += UseButtonFocusColor_CheckedChanged;
 			//
 			// label26
 			//
@@ -1081,14 +1089,12 @@ namespace MinorShift.Emuera.Forms
 			resources.ApplyResources(_useNewRandom, "_useNewRandom");
 			_useNewRandom.Name = "_useNewRandom";
 			_useNewRandom.UseVisualStyleBackColor = true;
-			_useNewRandom.CheckedChanged += UseNewRandom_CheckedChanged;
 			//
 			// _useVAR
 			//
 			resources.ApplyResources(_useVAR, "_useVAR");
 			_useVAR.Name = "_useVAR";
 			_useVAR.UseVisualStyleBackColor = true;
-			_useVAR.CheckedChanged += _useVAR_CheckedChanged;
 			//
 			// checkBox36
 			//
@@ -1881,6 +1887,7 @@ namespace MinorShift.Emuera.Forms
 		private System.Windows.Forms.CheckBox checkBoxCompatiCALLNAME;
 		private System.Windows.Forms.CheckBox checkBoxCompatiErrorLine;
 		private System.Windows.Forms.CheckBox checkBox24;
+		private System.Windows.Forms.CheckBox checkSaveMigration;
 		private System.Windows.Forms.CheckBox checkBoxCompatiLinefeedAs1739;
 		private System.Windows.Forms.CheckBox checkBoxCompatiRAND;
 		private System.Windows.Forms.Button button8;

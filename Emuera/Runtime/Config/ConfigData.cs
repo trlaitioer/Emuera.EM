@@ -109,6 +109,7 @@ internal sealed class ConfigData
 		configArray.Add(new ConfigItem<bool>(ConfigCode.CompatiErrorLine, "解釈不可能な行があっても実行する", "Execute error lines", false));
 		configArray.Add(new ConfigItem<bool>(ConfigCode.CompatiCALLNAME, "CALLNAMEが空文字列の時にNAMEを代入する", "Use NAME if CALLNAME is empty", false));
 		configArray.Add(new ConfigItem<bool>(ConfigCode.UseSaveFolder, "セーブデータをsavフォルダ内に作成する", "Use sav folder", false));
+		configArray.Add(new ConfigItem<SaveMigrationState>(ConfigCode.SaveMigration, "セーブデータ移行状態", "Save migration", SaveMigrationState.None));
 		configArray.Add(new ConfigItem<bool>(ConfigCode.CompatiRAND, "擬似変数RANDの仕様をeramakerに合わせる", "Imitate behavior for RAND", false));
 		configArray.Add(new ConfigItem<bool>(ConfigCode.CompatiDRAWLINE, "DRAWLINEを常に新しい行で行う", "Always start DRAWLINE in a new line", false));
 		configArray.Add(new ConfigItem<bool>(ConfigCode.CompatiFunctionNoignoreCase, "関数・属性については大文字小文字を無視しない",
@@ -272,15 +273,7 @@ internal sealed class ConfigData
 		#region EM_私家版_Emuera多言語化改造
 
 		ConfigData config = new();
-		// for (int i = 0; i < configArray.Length; i++)
-		for (int i = 0; i < configArray.Count; i++)
-		{
-			if (configArray[i] != null && config.configArray[i] != null)
-			{
-				configArray[i].CopyTo(config.configArray[i]);
-			}
-		}
-
+		CopySettingsTo(config);
 		CopyDebugTo(config);
 
 		//for (int i = 0; i < replaceArray.Length; i++)
@@ -565,25 +558,70 @@ internal sealed class ConfigData
 	#endregion
 
 
-	public bool SaveConfig() => SaveItems(ConfigPath, configArray);
+	internal SaveMigrationState MigrationState
+	{
+		get => GetConfigValue<SaveMigrationState>(ConfigCode.SaveMigration);
+		set => GetRequiredConfigItem<SaveMigrationState>(ConfigCode.SaveMigration).Value = value;
+	}
 
-	public bool SaveDebugConfig() => SaveItems(ConfigDebugPath, debugArray);
+	private ConfigVersion version;
+	private ConfigVersion debugVersion;
+
+	internal void CopySettingsTo(ConfigData target)
+	{
+		for (int i = 0; i < configArray.Count; i++)
+		{
+			configArray[i].CopyTo(target.configArray[i]);
+		}
+
+		target.version = version;
+	}
+
+	internal bool HasUserConfig => version.Exists;
+	internal bool IsCurrent => version.Matches(ConfigPath.FullName);
+
+	internal bool RefreshIfChanged()
+	{
+		if (IsCurrent)
+		{
+			return false;
+		}
+
+		ConfigData latest = ReadSettings();
+		if (version.Exists && !latest.version.Exists)
+		{
+			throw new IOException(ConfigPath.FullName);
+		}
+
+		latest.CopySettingsTo(this);
+		return true;
+	}
+
+	internal bool SaveConfig(GameLock access) => SaveItems(access, ConfigPath, configArray, ref version);
+
+	internal bool SaveDebugConfig(GameLock access) => SaveItems(access, ConfigDebugPath, debugArray, ref debugVersion);
 
 	internal void CopyDebugTo(ConfigData config)
 	{
+		config.debugVersion = debugVersion;
 		for (int i = 0; i < debugArray.Count; i++)
 		{
 			debugArray[i].CopyTo(config.debugArray[i]);
 		}
 	}
 
-	private static bool SaveItems(GamePath path, List<AConfigItem> items)
+	private static bool SaveItems(GameLock access, GamePath path, List<AConfigItem> items, ref ConfigVersion expected)
 	{
 		try
 		{
-			TempFileWriter.Write(path.FullName, stream =>
+			if (!access.CanWrite)
 			{
-				using StreamWriter writer = new(stream, Config.Encode);
+				return false;
+			}
+
+			using MemoryStream buffer = new();
+			using (StreamWriter writer = new(buffer, Config.Encode))
+			{
 				foreach (AConfigItem item in items)
 				{
 					switch (item.Code)
@@ -591,6 +629,7 @@ internal sealed class ConfigData
 						case ConfigCode.CompatiDRAWLINE:
 						case ConfigCode.ChangeMasterNameIfDebug when item.GetValue<bool>():
 						case ConfigCode.LastKey when item.GetValue<long>() == 0:
+						case ConfigCode.SaveMigration when item.GetValue<SaveMigrationState>() == SaveMigrationState.None:
 							continue;
 						case ConfigCode.ValidExtension:
 							List<string> extensions = item.GetValue<List<string>>();
@@ -601,7 +640,9 @@ internal sealed class ConfigData
 							break;
 					}
 				}
-			});
+			}
+
+			expected = expected.Write(access, path.FullName, buffer.ToArray());
 			return true;
 		}
 		catch (Exception)
@@ -610,18 +651,15 @@ internal sealed class ConfigData
 		}
 	}
 
-	public bool ReLoadConfig()
+	// Reading settings for editing must not reapply startup options to the running game.
+	internal static ConfigData ReadSettings()
 	{
-		//_fixed.configの中身が変わった場合、非固定になったものが保持されてしまうので、ここで一旦すべて解除
-		foreach (AConfigItem item in configArray.Where(item => item is { Fixed: true }))
-		{
-			item.Fixed = false;
-		}
-
-		return LoadConfig();
+		ConfigData settings = new();
+		settings.ReadFiles();
+		return settings;
 	}
 
-	public bool LoadConfig()
+	private void ReadFiles()
 	{
 		string defaultConfigPath = Program.CsvRoot.CombineName("_default.config").FullName;
 		string fixedConfigPath = Program.CsvRoot.CombineName("_fixed.config").FullName;
@@ -635,20 +673,17 @@ internal sealed class ConfigData
 			fixedConfigPath = Program.CsvRoot.CombineName("fixed.config").FullName;
 		}
 
-		loadConfig(defaultConfigPath, false);
-		loadConfig(ConfigPath.FullName, false);
-		loadConfig(fixedConfigPath, true);
+		LoadIfPresent(defaultConfigPath, false);
+		LoadIfPresent(ConfigPath.FullName, false);
+		LoadIfPresent(fixedConfigPath, true);
+	}
 
-		Config.SetConfig(this);
-		bool needSave = !File.Exists(ConfigPath.FullName);
-
-		if (Config.CheckUpdate())
+	private void LoadIfPresent(string path, bool fix)
+	{
+		if (File.Exists(path) && !loadConfig(path, fix))
 		{
-			GetRequiredItem(ConfigCode.LastKey).SetValue(Config.LastKey);
-			needSave = true;
+			throw new IOException(path);
 		}
-
-		return !needSave || SaveConfig();
 	}
 
 	internal bool loadConfig(string confPath, bool fix)
@@ -659,7 +694,17 @@ internal sealed class ConfigData
 		}
 
 		using EraStreamReader eReader = new();
-		if (!eReader.Open(confPath))
+		bool userFile = !fix && string.Equals(confPath, ConfigPath.FullName, StringComparison.OrdinalIgnoreCase);
+		if (userFile)
+		{
+			MigrationState = SaveMigrationState.None;
+			version = ConfigVersion.Read(confPath);
+			if (!version.OpenConfig(eReader, confPath))
+			{
+				return false;
+			}
+		}
+		else if (!eReader.Open(confPath))
 		{
 			return false;
 		}
@@ -676,17 +721,25 @@ internal sealed class ConfigData
 				}
 
 				pos = new ScriptPosition(eReader.Filename, eReader.LineNo);
-				string[] tokens = line.Split([':']);
+				// Only the first colon separates a key from a value. Paths and command line
+				// arguments must survive unrelated saves, including migration checkpoints.
+				string[] tokens = line.Split(':', 2);
+				AConfigItem? item = GetConfigItem(tokens[0].Trim());
+				// A malformed recovery marker must never look like an absent one.
+				if (item?.Code == ConfigCode.SaveMigration)
+				{
+					if (userFile && (tokens.Length != 2 || !item.TryParse(tokens[1])))
+					{
+						return false;
+					}
+
+					continue;
+				}
+
 				if (tokens.Length < 2)
 				{
 					continue;
 				}
-
-				#region EM_私家版_Emuera多言語化改造
-
-				AConfigItem? item = GetConfigItem(tokens[0].Trim());
-
-				#endregion
 
 				// An unknown key is not an error and is ignored without a word: config files outlive the item
 				// set (hand-written keys, keys written by another Emuera version). This is the one place the
@@ -710,11 +763,6 @@ internal sealed class ConfigData
 					//    if ((item.Fixed) && (fix))
 					//        item.Fixed = false;
 					//}
-					case ConfigCode.TextEditor:
-						// The value is a path: only the first ":" separates it from the key, so everything after
-						// it belongs to the value even when it holds further colons (a drive letter).
-						tokens[1] = line[(line.IndexOf(':') + 1)..];
-						break;
 					case ConfigCode.EditorArgument:
 						//半角スペースを要求する引数が必要なエディタがあるので別処理で
 						((ConfigItem<string>)item).Value = tokens[1];
@@ -739,10 +787,12 @@ internal sealed class ConfigData
 		catch (EmueraException ee)
 		{
 			ParserMediator.ConfigWarn(ee.Message, pos, 1, null);
+			return !userFile;
 		}
 		catch (Exception exc)
 		{
 			ParserMediator.ConfigWarn(exc.GetType() + ":" + exc.Message, pos, 1, exc.StackTrace);
+			return !userFile;
 		}
 
 		return true;
@@ -810,15 +860,42 @@ internal sealed class ConfigData
 
 	public bool LoadDebugConfig()
 	{
+		bool loaded = ReadDebugFile();
+		Config.SetDebugConfig(this);
+		return loaded;
+	}
+
+	internal static ConfigData ReadDebugSettings()
+	{
+		ConfigData settings = new();
+		if (File.Exists(ConfigDebugPath.FullName) && !settings.ReadDebugFile())
+		{
+			throw new IOException(ConfigDebugPath.FullName);
+		}
+
+		return settings;
+	}
+
+	private bool ReadDebugFile()
+	{
 		using EraStreamReader eReader = new();
 		if (!File.Exists(ConfigDebugPath.FullName))
 		{
-			goto err;
+			return false;
 		}
 
-		if (!eReader.Open(ConfigDebugPath.FullName))
+		try
 		{
-			goto err;
+			debugVersion = ConfigVersion.Read(ConfigDebugPath.FullName);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			return false;
+		}
+
+		if (!debugVersion.OpenConfig(eReader, ConfigDebugPath.FullName))
+		{
+			return false;
 		}
 
 		ScriptPosition? pos = null;
@@ -850,19 +927,15 @@ internal sealed class ConfigData
 		catch (EmueraException ee)
 		{
 			ParserMediator.ConfigWarn(ee.Message, pos, 1, null);
-			goto err;
+			return false;
 		}
 		catch (Exception exc)
 		{
 			ParserMediator.ConfigWarn(exc.GetType() + ":" + exc.Message, pos, 1, exc.StackTrace);
-			goto err;
+			return false;
 		}
 
-		Config.SetDebugConfig(this);
 		return true;
-	err:
-		Config.SetDebugConfig(this);
-		return false;
 	}
 
 	#endregion

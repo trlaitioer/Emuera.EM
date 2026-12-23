@@ -90,7 +90,6 @@ internal static class Config
 
 		CompatiErrorLine = instance.GetConfigValue<bool>(ConfigCode.CompatiErrorLine);
 		CompatiCALLNAME = instance.GetConfigValue<bool>(ConfigCode.CompatiCALLNAME);
-		UseSaveFolder = instance.GetConfigValue<bool>(ConfigCode.UseSaveFolder);
 		CompatiRAND = instance.GetConfigValue<bool>(ConfigCode.CompatiRAND);
 		//CompatiDRAWLINE = instance.GetConfigValue<bool>(ConfigCode.CompatiDRAWLINE);
 		CompatiLinefeedAs1739 = instance.GetConfigValue<bool>(ConfigCode.CompatiLinefeedAs1739);
@@ -246,14 +245,9 @@ internal static class Config
 
 		// The forced save folder, and the effective save folder when the save folder is used.
 		ForceSavDir = Program.GameRoot.CombineName("sav");
-		SavDir = UseSaveFolder ? ForceSavDir : Program.GameRoot;
+		SetSaveFolder(instance.GetConfigValue<bool>(ConfigCode.UseSaveFolder));
 
 		#endregion
-
-		if (UseSaveFolder && !Directory.Exists(SavDir.FullName))
-		{
-			createSavDirAndMoveFiles();
-		}
 	}
 
 	/// <summary>
@@ -338,15 +332,13 @@ internal static class Config
 			return false;
 		}
 
-		string previous = item.Value;
-		item.Value = lang;
-		if (!instance.SaveConfig())
+		if (ConfigStore.UpdateSetting(ConfigCode.EmueraLang, lang) != ConfigCommit.Saved)
 		{
-			item.Value = previous;
 			onSaveFailed?.Invoke();
 			return false;
 		}
 
+		item.Value = lang;
 		UpdateLangSetting(instance);
 		return true;
 	}
@@ -380,67 +372,10 @@ internal static class Config
 		}
 	}
 
-	private static void createSavDirAndMoveFiles()
+	internal static void SetSaveFolder(bool enabled)
 	{
-		try
-		{
-			Directory.CreateDirectory(SavDir.FullName);
-		}
-		catch
-		{
-			Dialog.Show(TrMessageBox.FolderCreationFailure.Text, TrMessageBox.FailedCreateSavFolder.Text);
-			return;
-		}
-
-		#region eee_カレントディレクトリー
-
-		GamePath globalSav = Program.GameRoot.CombineName("global.sav");
-		bool existGlobal = File.Exists(globalSav.FullName);
-		string[] savFiles = Directory.GetFiles(Program.GameRoot.FullName, "save*.sav", SearchOption.TopDirectoryOnly);
-
-		#endregion
-
-		if (!existGlobal && savFiles.Length == 0)
-		{
-			return;
-		}
-
-		bool result = Dialog.ShowPrompt(TrMessageBox.SavFolderCreated.Text, TrMessageBox.DataTransfer.Text);
-		if (!result)
-		{
-			return;
-		}
-
-		//ダイアログが開いている間にフォルダを消してしまうような邪悪なユーザーがいるかもしれない
-		if (!Directory.Exists(SavDir.FullName))
-		{
-			Dialog.Show(TrMessageBox.DataTransferFailure.Text, TrMessageBox.MissingSavFolder.Text);
-			return;
-		}
-
-		//ダイアログが開いている間にファイルを変更するような邪悪なユーザーがいるかもしれない
-		try
-		{
-			#region eee_カレントディレクトリー
-
-			if (File.Exists(globalSav.FullName))
-			{
-				File.Move(globalSav.FullName, SavDir.CombineName("global.sav").FullName);
-			}
-
-			savFiles = Directory.GetFiles(Program.GameRoot.FullName, "save*.sav", SearchOption.TopDirectoryOnly);
-
-			#endregion
-
-			foreach (string oldpath in savFiles)
-			{
-				File.Move(oldpath, SavDir.CombineName(Path.GetFileName(oldpath)).FullName);
-			}
-		}
-		catch
-		{
-			Dialog.Show(TrMessageBox.DataTransferFailure.Text, TrMessageBox.FailedMoveSavFiles.Text);
-		}
+		UseSaveFolder = enabled;
+		SavDir = enabled ? ForceSavDir : Program.GameRoot;
 	}
 
 	//先にSetConfigを呼ぶこと

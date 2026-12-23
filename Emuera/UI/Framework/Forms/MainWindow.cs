@@ -8,7 +8,6 @@ using MinorShift.Emuera.UI;
 using MinorShift.Emuera.UI.Game;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
@@ -39,6 +38,7 @@ internal sealed partial class MainWindow : Form
 
 		mainPicBox.SetStyle();
 		initControlSizeAndLocation();
+		lastClientSize = ClientSize;
 		richTextBox1.ForeColor = Config.ForeColor;
 		richTextBox1.BackColor = Config.BackColor;
 		mainPicBox.BackColor = Config.BackColor; //これは実際には使用されないはず
@@ -440,9 +440,9 @@ internal sealed partial class MainWindow : Form
 						int macroNum = keyCode - (int)Keys.F1;
 						if (shiftPressed)
 						{
-							if (!string.IsNullOrEmpty(richTextBox1.Text))
+							if (!string.IsNullOrEmpty(richTextBox1.Text) && !KeyMacro.TrySetMacro(macroNum, macroGroup, richTextBox1.Text))
 							{
-								KeyMacro.SetMacro(macroNum, macroGroup, richTextBox1.Text);
+								Dialog.Show(TrMessageBox.ConfigError.Text, Dialog.ReadOnlyMessage);
 							}
 
 							return true;
@@ -660,6 +660,8 @@ internal sealed partial class MainWindow : Form
 
 	/// <summary>While dragging, the commit is deferred and a preview is shown</summary>
 	private bool resizing;
+	private Size lastClientSize;
+	internal WindowGeometry? PendingGeometry { get; private set; }
 
 	//Null until SetInputFont builds the first one
 	private Font? inputPreviewFont;
@@ -726,68 +728,62 @@ internal sealed partial class MainWindow : Form
 		}
 
 		resizing = false;
-		CommitZoom();
+		if (WindowState != FormWindowState.Minimized)
+		{
+			CommitZoom(ComputeGeometry(out int scrollBarWidth), scrollBarWidth);
+		}
 	}
 
 	private void MainWindow_Resize(object sender, EventArgs e)
 	{
-		if (!Config.SizableWindow || WindowState == FormWindowState.Minimized)
+		if (!Config.SizableWindow || console == null || WindowState == FormWindowState.Minimized)
 		{
 			return;
+		}
+
+		WindowGeometry geometry = ComputeGeometry(out int scrollBarWidth);
+		// Restoring a minimized window raises Resize even when its previous size is unchanged.
+		// Only an actual change can replace the snapshot or turn a resize into a temporary one.
+		if (ClientSize != lastClientSize)
+		{
+			lastClientSize = ClientSize;
+			PendingGeometry = ConfigStore.CanRememberResize ? geometry : null;
 		}
 
 		if (resizing)
 		{
-			UpdateZoomPreview();
+			layoutControls(geometry.LineHeight, scrollBarWidth);
+			SetInputFont(geometry.FontSize);
+			console.UpdateResizePreview(geometry.Width);
+			mainPicBox.Invalidate();
 		}
 		else
 		{
-			CommitZoom();
+			CommitZoom(geometry, scrollBarWidth);
 		}
 	}
 
-	/// <summary>
-	/// Zoom geometry for the current client size. Used by the drag preview and by the commit alike, so that
-	/// what is previewed is exactly the geometry that gets committed.
-	/// </summary>
-	private void computeZoomGeometry(out float scale, out int scrollBarWidth, out int fontSize, out int lineHeight)
+	private WindowGeometry ComputeGeometry(out int scrollBarWidth)
 	{
 		WindowZoom.Compute(ClientSize.Width, baseCanvasWidth, baseScrollBarWidth, baseFontSize, baseLineHeight,
-			out scale, out scrollBarWidth, out fontSize, out lineHeight);
+			out _, out scrollBarWidth, out int fontSize, out int lineHeight);
+		return new(Math.Max(1, ClientSize.Width - scrollBarWidth), ClientSize.Height - menuHeight, fontSize, lineHeight);
 	}
 
-	/// <summary>
-	/// While dragging, shows the committed layout scaled through the Graphics transform.
-	/// </summary>
-	private void UpdateZoomPreview()
+	private void CommitZoom(WindowGeometry geometry, int scrollBarWidth)
 	{
-		computeZoomGeometry(out _, out int scrollBarWidth, out int fontSize, out int lineHeight);
-		int canvasWidth = Math.Max(1, ClientSize.Width - scrollBarWidth);
-		layoutControls(lineHeight, scrollBarWidth);
-		SetInputFont(fontSize);
-		console?.UpdateResizePreview(canvasWidth);
-		mainPicBox.Invalidate();
-	}
-
-	/// <summary>
-	/// Commits the font size and the layout for the current window size. The startup size is the base, so no error accumulates.
-	/// </summary>
-	private void CommitZoom()
-	{
-		if (console == null || baseCanvasWidth <= 0)
+		if (console == null)
 		{
 			return;
 		}
 
-		computeZoomGeometry(out _, out int scrollBarWidth, out int fontSize, out int lineHeight);
-		int canvasWidth = Math.Max(1, ClientSize.Width - scrollBarWidth);
-
+		(int canvasWidth, int height, int fontSize, int lineHeight) = geometry;
 		console.ClearResizePreview();
 
 		layoutControls(lineHeight, scrollBarWidth);
 		bool fontChanged = fontSize != Config.FontSize || lineHeight != Config.LineHeight;
 		SetInputFont(fontSize);
-		Config.ApplyWindowGeometry(canvasWidth, ClientSize.Height - menuHeight, fontSize, lineHeight);
+		Config.ApplyWindowGeometry(canvasWidth, height, fontSize, lineHeight);
 		if (fontChanged)
 		{
 			console.InvalidateLayout();
@@ -1229,12 +1225,11 @@ internal sealed partial class MainWindow : Form
 
 	private readonly string[] _args = [];
 
-	public void Reboot()
-	{
-		//新たにアプリケーションを起動する
-		Process.Start(Application.ExecutablePath, _args);
+	public void Reboot() => Restart(_args);
 
-		//現在のアプリケーションを終了する
+	private static void Restart(string[] args)
+	{
+		Program.RestartArguments = args;
 		Application.ExitThread();
 	}
 
@@ -1271,18 +1266,41 @@ internal sealed partial class MainWindow : Form
 		ShowConfigDialog();
 	}
 
-	public void ShowConfigDialog()
+	public void ShowConfigDialog() => ShowConfigDialog(dialog => dialog.ShowDialog());
+
+	internal void ShowConfigDialog(Action<ConfigDialog> show)
 	{
 		string lang = Config.EmueraLang;
 		using ConfigDialog dialog = new();
+		try
+		{
+			if (!dialog.ReadSettings())
+			{
+				Dialog.Show(TrMessageBox.ConfigError.Text, TrMessageBox.InvalidJsonConfig.Text);
+				return;
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			Dialog.Show(TrMessageBox.ConfigError.Text, ex.Message);
+			return;
+		}
+
 		dialog.TranslateUI();
 		dialog.SetupLang(Lang.GetLangList());
 		dialog.StartPosition = FormStartPosition.CenterParent;
 		dialog.SetConfig(this);
-		dialog.ShowDialog();
+		show(dialog);
+		// A committed geometry supersedes the pending resize, including a partial save before cancellation.
+		if (dialog.SavedWindowGeometry)
+		{
+			PendingGeometry = null;
+		}
+
 		if (dialog.Result == ConfigDialogResult.SaveReboot)
 		{
 			Reboot();
+			return;
 		}
 
 		if (Config.EmueraLang != lang)
@@ -1506,35 +1524,21 @@ internal sealed partial class MainWindow : Form
 	/// Writes the current window size and font size back to the configuration file.
 	/// Nothing is written when the values are unchanged. SetValue is ignored for items fixed by fixed.config.
 	/// </summary>
-	private void SaveWindowGeometry()
+	internal void SaveWindowGeometry()
 	{
-		if (!Config.SizableWindow)
+		if (PendingGeometry is not WindowGeometry geometry || Program.RestartArguments != null)
 		{
 			return;
 		}
 
-		CommitZoom();
-		ConfigData instance = ConfigData.Instance;
-		bool changed = false;
-		changed |= setConfigValue(instance, ConfigCode.WindowX, mainPicBox.Width);
-		changed |= setConfigValue(instance, ConfigCode.WindowY, mainPicBox.Height + Config.LineHeight);
-		changed |= setConfigValue(instance, ConfigCode.FontSize, Config.FontSize);
-		changed |= setConfigValue(instance, ConfigCode.LineHeight, Config.LineHeight);
-		if (changed && !instance.SaveConfig())
+		if (ConfigStore.UpdateSettings(geometry.ApplyTo) == ConfigCommit.Failed)
 		{
 			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
-		}
-	}
-
-	private static bool setConfigValue(ConfigData instance, ConfigCode code, int value)
-	{
-		if (instance.GetConfigValue<int>(code) == value)
-		{
-			return false;
+			return;
 		}
 
-		instance.GetRequiredConfigItem(code).SetValue(value);
-		return true;
+		// A read-only exit intentionally discards the resize without prompting or retrying.
+		PendingGeometry = null;
 	}
 
 	private async void フォルダを読み直すFToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2121,30 +2125,53 @@ internal sealed partial class MainWindow : Form
 
 	private void デバッグモードで再起動ToolStripMenuItem_Click(object sender, EventArgs e)
 	{
-		//新たにアプリケーションを起動する
-		Process.Start(Application.ExecutablePath, [.. _args, "-Debug"]);
-
-		//現在のアプリケーションを終了する
-		Application.ExitThread();
+		Restart([.. _args, "-Debug"]);
 	}
 
 	private void クリップボードにコピーToolStripMenuItem_Click_1(object sender, EventArgs e)
 	{
-		if (クリップボードにコピーToolStripMenuItem.Checked)
+		if (ConfigData.Instance.GetRequiredConfigItem(ConfigCode.CBUseClipboard).Fixed)
 		{
-			GlobalStatic.Console.CBProc.Init();
+			クリップボードにコピーToolStripMenuItem.Checked = Config.CBUseClipboard;
+			return;
+		}
+
+		if (!TrySetClipboard(クリップボードにコピーToolStripMenuItem.Checked))
+		{
+			クリップボードにコピーToolStripMenuItem.Checked = Config.CBUseClipboard;
+			Dialog.ShowConfigWriteError(ConfigData.ConfigPath.FullName);
+		}
+	}
+
+	internal bool TrySetClipboard(bool enabled)
+	{
+		if (console == null || ConfigData.Instance.GetRequiredConfigItem(ConfigCode.CBUseClipboard).Fixed)
+		{
+			return false;
+		}
+
+		if (enabled == Config.CBUseClipboard)
+		{
+			return true;
+		}
+
+		if (ConfigStore.UpdateSetting(ConfigCode.CBUseClipboard, enabled) != ConfigCommit.Saved)
+		{
+			return false;
+		}
+
+		ConfigData.Instance.GetRequiredConfigItem(ConfigCode.CBUseClipboard).SetValue(enabled);
+		Config.UpdateClipboardSetting(ConfigData.Instance);
+		if (Config.CBUseClipboard)
+		{
+			console.CBProc.Init();
 		}
 		else
 		{
-			GlobalStatic.Console.CBProc.Reset();
+			console.CBProc.Reset();
 		}
 
-		ConfigData.Instance.GetRequiredConfigItem(ConfigCode.CBUseClipboard).SetValue(クリップボードにコピーToolStripMenuItem.Checked);
-		Config.UpdateClipboardSetting(ConfigData.Instance);
-		if (!ConfigData.Instance.SaveConfig())
-		{
-			Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName);
-		}
+		return true;
 	}
 
 	#region EM_私家版_多言語化改造
@@ -2179,7 +2206,7 @@ internal sealed partial class MainWindow : Form
 
 	private void SelectUiLanguage(string language)
 	{
-		if (Config.SetLanguageSetting(ConfigData.Instance, language, () => Dialog.ShowConfigSaveError(ConfigData.ConfigPath.FullName)))
+		if (Config.SetLanguageSetting(ConfigData.Instance, language, () => Dialog.ShowConfigWriteError(ConfigData.ConfigPath.FullName)))
 		{
 			RefreshUiLanguage();
 		}

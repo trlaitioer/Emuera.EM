@@ -14,7 +14,15 @@ public static class EncodingHandler
 	internal static IEnumerable<string> ReadLines(string path)
 	{
 		using FileStream file = OpenForReading(path);
-		using StreamReader reader = new(file, DetectFileEncoding(file));
+		foreach (string line in ReadLines(file))
+		{
+			yield return line;
+		}
+	}
+
+	internal static IEnumerable<string> ReadLines(Stream file)
+	{
+		using StreamReader reader = new(file, DetectFileEncoding(file), leaveOpen: true);
 		while (reader.ReadLine() is string line)
 		{
 			yield return line;
@@ -22,9 +30,9 @@ public static class EncodingHandler
 	}
 
 	// A shared editor handle is fine. Exclusive locks must surface as I/O failures.
-	private static FileStream OpenForReading(string path) => File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+	internal static FileStream OpenForReading(string path) => File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
-	private static Encoding DetectFileEncoding(FileStream file)
+	private static Encoding DetectFileEncoding(Stream file)
 	{
 		Span<byte> prefix = stackalloc byte[3];
 		bool hasUtf8Bom = file.ReadAtLeast(prefix, prefix.Length, throwOnEndOfStream: false) == prefix.Length

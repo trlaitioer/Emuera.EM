@@ -52,7 +52,7 @@ internal sealed partial class DebugConfigDialog : Form
 	{
 		if (!SaveConfig())
 		{
-			Dialog.ShowConfigSaveError(ConfigData.ConfigDebugPath.FullName);
+			Dialog.ShowConfigWriteError(ConfigData.ConfigDebugPath.FullName);
 			return;
 		}
 
@@ -68,16 +68,16 @@ internal sealed partial class DebugConfigDialog : Form
 
 	public ConfigDialogResult Result = ConfigDialogResult.Cancel;
 
-	private static void setCheckBox(CheckBox checkbox, ConfigCode code)
+	private void setCheckBox(CheckBox checkbox, ConfigCode code)
 	{
-		ConfigItem<bool> item = ConfigData.Instance.GetRequiredDebugItem<bool>(code);
+		ConfigItem<bool> item = settings.GetRequiredDebugItem<bool>(code);
 		checkbox.Checked = item.Value;
 		checkbox.Enabled = !item.Fixed;
 	}
 
-	private static void setNumericUpDown(NumericUpDown updown, ConfigCode code)
+	private void setNumericUpDown(NumericUpDown updown, ConfigCode code)
 	{
-		ConfigItem<int> item = ConfigData.Instance.GetRequiredDebugItem<int>(code);
+		ConfigItem<int> item = settings.GetRequiredDebugItem<int>(code);
 		decimal value = item.Value;
 		if (updown.Maximum < value)
 		{
@@ -93,10 +93,18 @@ internal sealed partial class DebugConfigDialog : Form
 		updown.Enabled = !item.Fixed;
 	}
 
+	// Loaded by SetConfig before populating any controls.
+	private ConfigData settings = null!;
+	private bool readOnly;
+
 	public void SetConfig(DebugDialog debugDialog)
 	{
 		dd = debugDialog;
-		//ConfigData config = ConfigData.Instance;
+		(settings, readOnly) = ConfigStore.OpenDebug();
+		if (readOnly)
+		{
+			Dialog.ShowReadOnlySettings(label16, flowLayoutPanel5, buttonSave);
+		}
 
 		setCheckBox(checkBoxShowDW, ConfigCode.DebugShowWindow);
 		setCheckBox(checkBoxDWTM, ConfigCode.DebugWindowTopMost);
@@ -107,9 +115,14 @@ internal sealed partial class DebugConfigDialog : Form
 		setNumericUpDown(numericUpDownDWY, ConfigCode.DebugWindowPosY);
 	}
 
-	private bool SaveConfig()
+	internal bool SaveConfig()
 	{
-		ConfigData config = ConfigData.Instance.Copy();
+		if (readOnly)
+		{
+			return false;
+		}
+
+		ConfigData config = settings.Copy();
 		config.GetRequiredDebugItem(ConfigCode.DebugShowWindow).SetValue(checkBoxShowDW.Checked);
 		config.GetRequiredDebugItem(ConfigCode.DebugWindowTopMost).SetValue(checkBoxDWTM.Checked);
 		config.GetRequiredDebugItem(ConfigCode.DebugSetWindowPos).SetValue(checkBoxSetDWPos.Checked);

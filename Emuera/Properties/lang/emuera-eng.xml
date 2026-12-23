@@ -54,6 +54,7 @@
     <tr id="UI.ConfigDialog.Environment.UseKeyMacro"><![CDATA[Use keyboard macros]]></tr>
     <tr id="UI.ConfigDialog.Environment.AutoSave"><![CDATA[Make autosave]]></tr>
     <tr id="UI.ConfigDialog.Environment.UseSaveFolder"><![CDATA[Use sav folder for save data]]></tr>
+    <tr id="UI.ConfigDialog.Environment.CheckSaveMigration"><![CDATA[Check for old saves on next launch]]></tr>
     <tr id="UI.ConfigDialog.Environment.EnglishConfigOutput"><![CDATA[Output English items in the config file]]></tr>
     <tr id="UI.ConfigDialog.Environment.MaxLog"><![CDATA[Lines in history log]]></tr>
     <tr id="UI.ConfigDialog.Environment.InfiniteLoopAlertTime"><![CDATA[Milliseconds for infinite loop warn]]></tr>
@@ -981,15 +982,25 @@ Correct or delete the file, then restart Emuera. If you delete it, Emuera will u
     <tr id="MessageBox.TooSmallDisplaySaveData"><![CDATA[Amount of save data to display is too small (Less than 20).]]></tr>
     <tr id="MessageBox.TooLargeDisplaySaveData"><![CDATA[Amount of save data to display exceeds the limit (More than 80).]]></tr>
     <tr id="MessageBox.TooSmallLogSize"><![CDATA[Log size is too small (Less than 500).]]></tr>
-    <tr id="MessageBox.FolderCreationFailure"><![CDATA[Folder Creation Failure]]></tr>
-    <tr id="MessageBox.FailedCreateSavFolder"><![CDATA[Failed to create sav folder]]></tr>
-    <tr id="MessageBox.SavFolderCreated"><![CDATA[sav folder has been created.
-Would you like to move the save data there?]]></tr>
-    <tr id="MessageBox.DataTransfer"><![CDATA[Data Transfer]]></tr>
-    <tr id="MessageBox.MissingSavFolder"><![CDATA[sav folder exists but couldn't be found.
-Was it deleted?]]></tr>
-    <tr id="MessageBox.DataTransferFailure"><![CDATA[Data Transfer Failure]]></tr>
-    <tr id="MessageBox.FailedMoveSavFiles"><![CDATA[Failed to move sav files]]></tr>
+    <tr id="MessageBox.DataTransfer"><![CDATA[Save migration]]></tr>
+    <tr id="MessageBox.DataTransferFailure"><![CDATA[Save migration failed]]></tr>
+    <tr id="MessageBox.ConfigReadOnly"><![CDATA[Read-only. Close other instances and reopen settings to edit.]]></tr>
+    <tr id="MessageBox.ConfigChanged"><![CDATA[Settings have changed. Reopen settings to edit the latest version.]]></tr>
+    <tr id="MessageBox.SaveFolderBusy"><![CDATA[Cannot switch save folders. Close other instances of this game and retry, or cancel startup.]]></tr>
+    <tr id="MessageBox.SaveMigrationUnverified"><![CDATA[These originals could not be verified against the files in sav. Keep both versions and compare them.]]></tr>
+    <tr id="MessageBox.AnalysisReadOnly"><![CDATA[Settings are read-only during analysis.]]></tr>
+    <tr id="MessageBox.SaveMigrationOffer"><![CDATA[Migrate saves from the game folder to sav?
+Originals will be removed only after all copies succeed.
+Choose No to keep the originals and use sav without migrating.]]></tr>
+    <tr id="MessageBox.SaveMigrationResume"><![CDATA[Save migration was interrupted. Resume now?
+Choose No to use the original saves in the game folder.]]></tr>
+    <tr id="MessageBox.SaveMigrationConflict"><![CDATA[The files with this name differ. Check both copies before retrying.]]></tr>
+    <tr id="MessageBox.SaveMigrationLink"><![CDATA[Cannot migrate to a linked file or folder.]]></tr>
+    <tr id="MessageBox.SaveMigrationFallback"><![CDATA[All original files were kept. Saves will use the game folder.
+Resolve the problem and enable the sav folder again in Settings.]]></tr>
+    <tr id="MessageBox.SaveMigrationNotSaved"><![CDATA[The setting is fixed or could not be saved. Check it again on next launch.]]></tr>
+    <tr id="MessageBox.ActiveSaveFolder"><![CDATA[Migration completed. Saves now use the folder “{0}”.]]></tr>
+    <tr id="MessageBox.SaveMigrationLeftovers"><![CDATA[The original files below remain. Verify that the migrated saves load correctly before removing any originals manually.]]></tr>
     <tr id="MessageBox.UpdateCheck"><![CDATA[Update Check]]></tr>
     <tr id="MessageBox.NewVersionAvailable"><![CDATA[Now available new version({0}). Open the link?
 Link:{1}]]></tr>

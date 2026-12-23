@@ -1,7 +1,7 @@
+using ConfigStore = MinorShift.Emuera.Runtime.Config.ConfigStore;
 using MinorShift.Emuera.Runtime.Utils.PathUtils;
 using MinorShift.Emuera.Sub;
 using System;
-using System.IO;
 using TrKeyMacro = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.KeyMacro;
 
 namespace MinorShift.Emuera.Runtime.Script;
@@ -60,11 +60,8 @@ internal static class KeyMacro
 			return true;
 		}
 
-		StreamWriter? writer = null;
-
-		try
+		return ConfigStore.SaveMacro(MacroPath.FullName, writer =>
 		{
-			writer = new StreamWriter(MacroPath.FullName, false, Config.Config.Encode);
 			for (int g = 0; g < MaxGroup; g++)
 			{
 				if (groupName[g] is string customName)
@@ -77,17 +74,7 @@ internal static class KeyMacro
 			{
 				writer.WriteLine(macroName[i] + macro[i]);
 			}
-		}
-		catch (Exception)
-		{
-			return false;
-		}
-		finally
-		{
-			writer?.Close();
-		}
-
-		return true;
+		});
 	}
 
 	public static void LoadMacroFile(string filename)
@@ -146,11 +133,12 @@ internal static class KeyMacro
 		}
 	}
 
-	public static void SetMacro(int FkeyNum, int groupNum, string macroStr)
-	{
-		isMacroChanged = true;
-		macro[FkeyNum + (groupNum * MaxFkey)] = macroStr;
-	}
+	public static bool TrySetMacro(int FkeyNum, int groupNum, string macroStr) =>
+		ConfigStore.TryEditMacro(() =>
+		{
+			macro[FkeyNum + (groupNum * MaxFkey)] = macroStr;
+			isMacroChanged = true;
+		});
 
 	public static string GetMacro(int FkeyNum, int groupNum)
 	{
