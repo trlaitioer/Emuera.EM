@@ -18,6 +18,7 @@
 | [游戏路径与文件名](specs/paths.md) | 脚本路径相对于哪个目录解析，哪些输入会被拒绝？ |
 | [内建函数实参槽](specs/argument-slots.md) | 如何区分缺失、留空和有值，常量折叠会影响哪些读取？ |
 | [读档暂存与扩展数据](specs/save-load.md) | 多开时如何保存设置和迁移存档，读写失败时哪些状态可以回滚？ |
+| [ERB 重载](specs/erb-reload.md) | 哪些失败可以重试，何时恢复输入，何时必须重启？ |
 | [游戏画布](specs/console-rendering.md) | 窗口缩放如何影响坐标、字号、绘制和配置？ |
 | [界面语言与脚本处理语言](specs/language-settings.md) | 界面文本、编码、字符串宽度和全半角转换各由什么控制？ |
 | [C# 可空引用契约](specs/nullable.md) | 何时允许可空返回值和非空断言？ |

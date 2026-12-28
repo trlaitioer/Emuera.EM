@@ -120,7 +120,7 @@ public class LogicalLineParserTests
 	public void SharpLine_FunctionDeclaresMethod()
 	{
 		var label = Assert.IsType<FunctionLabelLine>(ParseLabelLine("@FUNC_SHARP"));
-		Assert.True(LogicalLineParser.ParseSharpLine(label, new CharStream("#FUNCTION"), Pos, []));
+		Assert.Null(LogicalLineParser.ParseSharpLine(label, new CharStream("#FUNCTION"), Pos, []));
 		Assert.True(label.IsMethod);
 		Assert.Equal(typeof(long), label.MethodType);
 	}
@@ -129,20 +129,20 @@ public class LogicalLineParserTests
 	public void SharpLine_DimAddsPrivateVariable()
 	{
 		var label = Assert.IsType<FunctionLabelLine>(ParseLabelLine("@FUNC_DIM"));
-		Assert.True(LogicalLineParser.ParseSharpLine(label, new CharStream("#DIM COUNTER, 1"), Pos, []));
+		Assert.Null(LogicalLineParser.ParseSharpLine(label, new CharStream("#DIM COUNTER, 1"), Pos, []));
 		Assert.NotNull(label.GetPrivateVariable("COUNTER"));
 	}
 
 	/// <summary>
 	/// #LOCALSIZE 的元素数折叠需要求值上下文(EXISTCSV 的取值读 exm.VEvaluator)。
-	/// 折叠期传 null 时该处 NRE 会被 ParseSharpLine 的 catch 吞成警告并返回 false,
+	/// 折叠期传 null 时该处 NRE 会被 ParseSharpLine 的 catch 捕获并返回拒绝原因,
 	/// 故以「解析成功 + 尺寸生效」为判据,而非是否抛异常。
 	/// </summary>
 	[Fact]
 	public void SharpLine_Localsize_ExpressionNeedingMediator_UsesParseContext()
 	{
 		var label = Assert.IsType<FunctionLabelLine>(ParseLabelLine("@FUNC_LOCALSIZE_CTX"));
-		Assert.True(LogicalLineParser.ParseSharpLine(label, new CharStream("#LOCALSIZE MAX(EXISTCSV(4), 1)"), Pos, []));
+		Assert.Null(LogicalLineParser.ParseSharpLine(label, new CharStream("#LOCALSIZE MAX(EXISTCSV(4), 1)"), Pos, []));
 		Assert.Equal(1, label.LocalLength);
 	}
 
@@ -154,7 +154,7 @@ public class LogicalLineParserTests
 	public void SharpLine_Dim_ExpressionNeedingMediator_UsesParseContext()
 	{
 		var label = Assert.IsType<FunctionLabelLine>(ParseLabelLine("@FUNC_DIM_CTX"));
-		Assert.True(LogicalLineParser.ParseSharpLine(label, new CharStream("#DIM ARR, MAX(EXISTCSV(4), 1)"), Pos, []));
+		Assert.Null(LogicalLineParser.ParseSharpLine(label, new CharStream("#DIM ARR, MAX(EXISTCSV(4), 1)"), Pos, []));
 		Assert.NotNull(label.GetPrivateVariable("ARR"));
 	}
 
@@ -206,7 +206,7 @@ public class LogicalLineParserTests
 			else if (st.Current == '#')
 			{
 				Assert.NotNull(current);
-				Assert.True(LogicalLineParser.ParseSharpLine(current, st, Pos, []), $"属性行解析失败: {raw}");
+				Assert.Null(LogicalLineParser.ParseSharpLine(current, st, Pos, []));
 				continue;
 			}
 			else

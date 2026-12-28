@@ -7,6 +7,7 @@ namespace MinorShift.Emuera;
 internal enum ParserDiagnosticKind
 {
 	Warning,
+	LoadRejection,
 	EncodingError,
 	FileReadError,
 	UndefinedFunction,
@@ -36,6 +37,12 @@ internal sealed class ParserDiagnostics
 
 	public void Add(ParserDiagnostic diagnostic) => (diagnostics ??= []).Add(diagnostic);
 	public void TrackErrorLine(LogicalLine line) => (errorLines ??= []).Add(line);
+	public void RejectLine(LogicalLine line)
+	{
+		TrackErrorLine(line);
+		Add(new ParserDiagnostic(line.ErrMes, line.Position, 2, Kind: ParserDiagnosticKind.LoadRejection));
+	}
+
 	public void CountParseError() => ParseErrorCount++;
 
 	public void Append(ParserDiagnostics source)

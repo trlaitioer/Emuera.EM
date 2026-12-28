@@ -71,7 +71,6 @@ internal enum SystemStateCode
 
 	Openning_TitleLoadgame = 0x220,
 
-	System_Reloaderb = 0x230,
 	First_Begin = 0x240,
 
 	Normal = 0xFFFF | __CAN_BEGIN__ | __CAN_SAVE__ //特に何でもないとき。ScriptEndに達したらエラー

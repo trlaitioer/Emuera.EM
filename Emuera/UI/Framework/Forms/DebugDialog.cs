@@ -1,16 +1,12 @@
-using MinorShift.Emuera.GameProc;
 using MinorShift.Emuera.GameView;
 using MinorShift.Emuera.Runtime.Config;
-using MinorShift.Emuera.Runtime.Script.Parser;
-using MinorShift.Emuera.Runtime.Script.Statements;
-using MinorShift.Emuera.Runtime.Script.Statements.Expression;
-using MinorShift.Emuera.Runtime.Utils;
 using MinorShift.Emuera.Runtime.Utils.EvilMask;
 using TrMessageBox = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.MessageBox;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using System.ComponentModel;
 
@@ -38,15 +34,10 @@ public partial class DebugDialog : Form
 		loadWatchList();
 	}
 
-	//Both are set by SetParent before the dialog is shown
-	private Process emuera = null!;
+	// Set before the dialog is shown.
 	private EmueraConsole mainConsole = null!;
 
-	internal void SetParent(EmueraConsole console, Process process)
-	{
-		emuera = process;
-		mainConsole = console;
-	}
+	internal void SetParent(EmueraConsole console) => mainConsole = console;
 
 	public void TranslateUI()
 	{
@@ -137,7 +128,6 @@ public partial class DebugDialog : Form
 
 	private void updateVarWatch()
 	{
-		GlobalStatic.Process.saveCurrentState(false);
 		for (int i = 0; i < listViewWatch.Items.Count - 1; i++)
 		{
 			//無名のアイテムを削除
@@ -155,31 +145,14 @@ public partial class DebugDialog : Form
 			listViewWatch.Items.Add(newLVI);
 		}
 
-		foreach (ListViewItem lvi in listViewWatch.Items)
+		ListViewItem[] items = listViewWatch.Items.Cast<ListViewItem>().ToArray();
+		if (mainConsole?.EvaluateWatches(items.Select(item => item.Text)) is { } values)
 		{
-			lvi.SubItems[1].Text = getValueString(lvi.Text);
-		}
-
-		GlobalStatic.Process.clearMethodStack();
-		GlobalStatic.Process.loadPrevState();
-		Update();
-	}
-
-	private string getValueString(string str)
-	{
-		if (emuera == null || GlobalStatic.EMediator == null)
-		{
-			return "";
-		}
-
-		mainConsole.RunERBFromMemory = true;
-		try
-		{
-			return DebugWatchExpression.GetValueString(str, GlobalStatic.EMediator);
-		}
-		finally
-		{
-			mainConsole.RunERBFromMemory = false;
+			for (int i = 0; i < items.Length; i++)
+			{
+				items[i].SubItems[1].Text = values[i];
+			}
+			Update();
 		}
 	}
 
@@ -192,7 +165,7 @@ public partial class DebugDialog : Form
 		}
 		else
 		{
-			listViewWatch.Items[e.Item].SubItems[1].Text = getValueString(e.Label);
+			listViewWatch.Items[e.Item].SubItems[1].Text = mainConsole?.EvaluateWatches([e.Label])?[0] ?? "";
 			if (e.Item == listViewWatch.Items.Count - 1)
 			{
 				ListViewItem newLVI = new("");
@@ -406,7 +379,7 @@ public partial class DebugDialog : Form
 		if (e.KeyCode == Keys.Return)
 		{
 			e.SuppressKeyPress = true;
-			if (!mainConsole.IsInProcess && textBoxCommand.Text.Length > 0)
+			if (!mainConsole.IsInProcess && !mainConsole.IsSuspendedForReload && textBoxCommand.Text.Length > 0)
 			{
 				mainConsole.DebugPrint(textBoxCommand.Text);
 				mainConsole.DebugNewLine();

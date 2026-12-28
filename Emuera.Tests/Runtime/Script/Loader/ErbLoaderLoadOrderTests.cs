@@ -297,6 +297,22 @@ public class ErbLoaderLoadOrderTests : IDisposable
 	}
 
 	[Fact]
+	public async Task LoadErb_DistinguishesRejectedLinesFromOrdinaryWarnings()
+	{
+		GameRootScope.UseTempRoot("erb-rejected-lines");
+		string path = WriteErb("rejected.erb", "#LOCALSIZE 2", "VARI X", "@SYSTEM_TITLE", "#FUNCTION", "WAIT");
+
+		ErbLoadResult result = await ErbLoaderFixture.LoadErbResult([path]);
+
+		Assert.False(result.Succeeded);
+		Assert.Null(result.Failure);
+		Assert.Contains(result.Diagnostics, entry => entry.Position?.LineNo == 1);
+		var rejections = result.Diagnostics.Where(entry => entry.Kind == ParserDiagnosticKind.LoadRejection).ToArray();
+		Assert.Equal([2, 4], rejections.Select(entry => entry.Position?.LineNo));
+		Assert.All(rejections, entry => Assert.NotEmpty(entry.Message));
+	}
+
+	[Fact]
 	public async Task LoadErbList_RefreshReadsReadOnlyScript()
 	{
 		GameRootScope.UseTempRoot("erb-readonly");

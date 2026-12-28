@@ -407,6 +407,12 @@ internal sealed partial class Lang
 			// Lang.UI.ConfigDialog.Window.GetWindowPos
 		}
 
+		[Managed]
+		public sealed class ReloadDialog
+		{
+			[Managed] public static TranslatableString Confirm { get; } = new("確認");
+		}
+
 		[Translate("Emuera - デバッグウインドウ")]
 		[Managed]
 		public sealed class DebugDialog
@@ -1458,6 +1464,8 @@ internal sealed partial class Lang
 		[Managed] public static TranslatableString FuncCallStack { get; } = new("*スタックトレース");
 		[Managed] public static TranslatableString ReloadingErb { get; } = new("ERB再読み込み中……");
 		[Managed] public static TranslatableString ReloadCompleted { get; } = new("再読み込み完了");
+		[Managed] public static TranslatableString ReloadPreloadFailed { get; } = new("ファイルの読み込みに失敗しました。元のスクリプトのまま再試行できます。");
+		[Managed] public static TranslatableString ReloadFailed { get; } = new("ERBの再読み込みに失敗しました。スクリプトを修正して再起動してください。");
 		[Managed] public static TranslatableString LogFileHasBeenCreated { get; } = new("※※※ログファイルを{0}に出力しました※※※");
 		[Managed] public static TranslatableString MinusWontWork { get; } = new("整数型最小値({0})は-を取っても値は変化しません");
 		[Managed] public static TranslatableString ReloadResourceMessage { get; } = new("リソースフォルダを読み直しました");

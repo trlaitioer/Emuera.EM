@@ -522,7 +522,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	internal bool IsWaintingOnePhrase => state == ConsoleState.WaitInput && inputReq.OneInput;
 
-	internal bool IsRunningTimer => state == ConsoleState.WaitInput && inputReq.Timelimit > 0 && !isTimeout;
+	internal bool IsRunningTimer => state == ConsoleState.WaitInput && inputSession.TimerActive;
 
 	internal bool IsWaitingPrimitive
 	{
@@ -611,7 +611,6 @@ internal sealed partial class EmueraConsole : IDisposable
 			logWriter?.WriteLine("Init:Start");
 			logWriter?.WriteLine("File:Preload:Start");
 			//必要なソースファイルを事前にメモリに一気に読み込む
-			_genericTimerStopwatch.Restart();
 
 			Preload.Clear();
 			await Preload.LoadNonErbFiles();
@@ -704,6 +703,11 @@ internal sealed partial class EmueraConsole : IDisposable
 			System.Media.SystemSounds.Hand.Play();
 		}
 
+		if (IsLoadingScripts)
+		{
+			// The reload handler owns the transition to the terminal error state.
+			return;
+		}
 		forceUpdateGeneration();
 		UseUserStyle = false;
 		PrintFlush(false);
@@ -867,8 +871,8 @@ internal sealed partial class EmueraConsole : IDisposable
 	//Int64 defNum;
 	//string defStr;
 
-	// set by WaitInput/ReadAnyKey before any read; the DEBUG check in PressEnterKey guards the invariant
-	public InputRequest inputReq = null!;
+	private readonly InputSession inputSession = new(TimeProvider.System);
+	public InputRequest inputReq => inputSession.Current;
 
 	#region EE_INPUT第二引数修正
 
@@ -913,8 +917,8 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		#endregion
 
+		inputSession.Begin(req);
 		state = ConsoleState.WaitInput;
-		inputReq = req;
 		if (req.Timelimit > 0)
 		{
 			if (req.OneInput)
@@ -922,8 +926,11 @@ internal sealed partial class EmueraConsole : IDisposable
 				window.update_lastinput();
 			}
 
-			presetTimer();
-			//				setTimer();
+			if (req.DisplayTime)
+			{
+				PrintRemainingTime(req.Timelimit, replace: false);
+				timeDisplayCount = 0;
+			}
 		}
 		//updateMousePosition();
 		//Point point = window.MainPicBox.PointToClient(Control.MousePosition);
@@ -936,29 +943,22 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	public void ReadAnyKey(bool anykey = false, bool stopMesskip = false)
 	{
-		#region EE_AnchorのCB機能移植
+		CheckClipboardForKeyWait();
+		inputSession.Begin(new InputRequest
+		{
+			InputType = anykey ? InputType.AnyKey : InputType.EnterKey,
+			StopMesskip = stopMesskip
+		});
+		state = ConsoleState.WaitInput;
+		process.NeedWaitToEventComEnd = false;
+	}
 
+	private void CheckClipboardForKeyWait()
+	{
 		if (Config.CBUseClipboard)
 		{
 			CBProc.Check(ClipboardProcessor.CBTriggers.AnyKeyWait);
 		}
-
-		#endregion
-
-		InputRequest req = new();
-		if (!anykey)
-		{
-			req.InputType = InputType.EnterKey;
-		}
-		else
-		{
-			req.InputType = InputType.AnyKey;
-		}
-
-		req.StopMesskip = stopMesskip;
-		inputReq = req;
-		state = ConsoleState.WaitInput;
-		process.NeedWaitToEventComEnd = false;
 	}
 
 
@@ -1069,42 +1069,23 @@ internal sealed partial class EmueraConsole : IDisposable
 	}
 
 
-	private readonly System.Timers.Timer genericTimer = new();
-	private long timerID = -1;
-	private readonly Stopwatch _genericTimerStopwatch = new(); //現在のタイマーを開始した時のミリ秒数（WinmmTimer.TickCount基準）
-	private long timer_endTime; //現在のタイマーを終了する時のTickCountミリ秒数
-	private bool isTimeout;
+	private readonly System.Timers.Timer genericTimer;
 	private long timeDisplayCount;
-	private bool inputed;
-	public bool IsTimeOut => isTimeout;
+	public bool IsTimeOut => inputSession.IsTimeout;
 
-	/// <summary>
-	/// 1824 TINPUT時に直接タイマーをセットせずに最初の再描画が終わってからタイマーをセットする（そうしないとTINPUTと再描画だけでループしてしまうので）
-	/// </summary>
-	private bool need_settimer;
-
-	private void presetTimer()
+	private void PrintRemainingTime(long remainingMs, bool replace)
 	{
-		need_settimer = true;
-		if (inputReq.DisplayTime)
+		string message = TrSystemLine.Remaining.Text + $"{remainingMs / 1000.0f:0.0}";
+		if (replace)
 		{
-			long remainingMs = inputReq.Timelimit - _genericTimerStopwatch.ElapsedMilliseconds;
-			PrintSingleLine(TrSystemLine.Remaining.Text + $"{remainingMs / 1000.0f:0.0}");
-			timeDisplayCount = 0;
-			inputed = false;
+			changeLastLine(message);
+		}
+		else
+		{
+			PrintSingleLine(message);
 		}
 	}
 
-	private void setTimer()
-	{
-		isTimeout = false;
-		timerID = inputReq.ID;
-		genericTimer.Enabled = true;
-		_genericTimerStopwatch.Restart();
-		timer_endTime = inputReq.Timelimit;
-	}
-
-	//汎用
 	private void tickTimer(object? sender, EventArgs e)
 	{
 		if (!genericTimer.Enabled)
@@ -1112,52 +1093,62 @@ internal sealed partial class EmueraConsole : IDisposable
 			return;
 		}
 
-		if (state != ConsoleState.WaitInput || inputReq.Timelimit <= 0 || timerID != inputReq.ID)
+		InputRequest request = inputReq;
+		// Filter frequent ticks off the UI thread. Only the UI thread may stop or complete a request.
+		if (inputSession.RemainingMilliseconds > 0
+			&& (!request.DisplayTime || System.Threading.Interlocked.Increment(ref timeDisplayCount) % 10 != 0))
 		{
-			stopTimer();
 			return;
 		}
 
-		long elapsedMs = _genericTimerStopwatch.ElapsedMilliseconds;
-		if (elapsedMs >= timer_endTime)
+		window.Invoke(() =>
 		{
-			endTimer();
-			return;
-		}
-
-		if (inputReq.DisplayTime)
-		{
-			long remainingMs = inputReq.Timelimit - _genericTimerStopwatch.ElapsedMilliseconds;
-			timeDisplayCount++;
-			if (timeDisplayCount % 10 == 0 && !inputed)
+			if (!genericTimer.Enabled || inputReq != request || IsSuspendedForReload)
 			{
-				window.Invoke(() => changeLastLine(TrSystemLine.Remaining.Text + $"{remainingMs / 1000.0f:0.0}"));
+				return;
 			}
+			if (state != ConsoleState.WaitInput || request.Timelimit <= 0)
+			{
+				stopTimer();
+				return;
+			}
+
+			if (!TryFinishExpiredInput() && request.DisplayTime)
+			{
+				PrintRemainingTime(inputSession.RemainingMilliseconds, replace: true);
+			}
+		});
+	}
+
+	// A UI event can arrive before the timer callback for the same deadline.
+	internal bool TryFinishExpiredInput()
+	{
+		if (state != ConsoleState.WaitInput || !inputSession.TryExpire(inputReq))
+		{
+			return false;
 		}
+		endTimer();
+		return true;
 	}
 
 	private void stopTimer()
 	{
-		//if (state == ConsoleState.WaitKeyWithTimerF && countTime < timeLimit)
-		//{
-		//	wait_timeout = true;
-		//	while (countTime < timeLimit)
-		//	{
-		//		Application.DoEvents();
-		//	}
-		//	wait_timeout = false;
-		//}
 		genericTimer.Enabled = false;
-		//timer.Dispose();
+		inputSession.Cancel();
 	}
 
 	/// <summary>
-	/// tickTimerからのみ呼ぶ
+	/// Commit an expired request on the UI thread before accepting any more input.
 	/// </summary>
 	private void endTimer()
 	{
-		stopTimer();
-		isTimeout = true;
+		genericTimer.Enabled = false;
+		MesSkip = false;
+		// A tick dispatched by DoEvents can advance the script underneath the macro loop.
+		if (inProcess)
+		{
+			KillMacro = true;
+		}
 		if (IsWaitingPrimitive)
 		{
 			//callEmueraProgramは呼び出し先で行う。
@@ -1191,32 +1182,20 @@ internal sealed partial class EmueraConsole : IDisposable
 			PrintSingleLine(inputReq.TimeUpMes);
 		}
 
-		window.Invoke(() =>
+		RunEmueraProgram(""); //ディフォルト入力の処理はcallEmueraProgram側で
+		if (state == ConsoleState.WaitInput && inputReq.NeedValue)
 		{
-			RunEmueraProgram(""); //ディフォルト入力の処理はcallEmueraProgram側で
-			if (state == ConsoleState.WaitInput && inputReq.NeedValue)
+			Point point = window.MainPicBox.PointToClient(Control.MousePosition);
+			if (window.MainPicBox.ClientRectangle.Contains(point))
 			{
-				window.Invoke(() =>
-				{
-					Point point = window.MainPicBox.PointToClient(Control.MousePosition);
-					if (window.MainPicBox.ClientRectangle.Contains(point))
-					{
-						MoveMouse(point);
-					}
-				});
+				MoveMouse(point);
 			}
-
-			RefreshStrings(true);
-		});
-	}
-
-	public void forceStopTimer()
-	{
-		if (genericTimer.Enabled)
-		{
-			genericTimer.Enabled = false;
 		}
+
+		RefreshStrings(true);
 	}
+
+	public void forceStopTimer() => stopTimer();
 
 	#endregion
 
@@ -1468,7 +1447,6 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 
 		Print(str);
-		inputed = true;
 		PrintFlush(false);
 
 		#region EM_textbox位置指定拡張
@@ -1496,7 +1474,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	internal void MouseWheel(Point point, int delta)
 	{
-		if (!IsWaitingPrimitive)
+		if (!IsWaitingPrimitive || TryFinishExpiredInput())
 		{
 			return;
 		}
@@ -1514,11 +1492,11 @@ internal sealed partial class EmueraConsole : IDisposable
 		#endregion
 	}
 
-	internal void MouseDown(Point point, MouseButtons button)
+	internal bool TryMouseDown(Point point, MouseButtons button)
 	{
-		if (!IsWaitingPrimitive)
+		if (!IsWaitingPrimitive || TryFinishExpiredInput())
 		{
-			return;
+			return false;
 		}
 
 		//pointはクライアント左上基準の座標。
@@ -1564,21 +1542,16 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 
 		#endregion
+		return true;
 	}
 
 	//1823 Key入力を捕まえる
 	internal void PressPrimitiveKey(Keys keycode, Keys keydata, Keys keymod)
 	{
-		if (IsWaitingPrimitive)
-
-		#region EE_INPUTMOUSEKEY拡張
-
-		// InputMouseKey(3, (int)keycode, (int)keydata, 0, 0);
+		if (IsWaitingPrimitive && !TryFinishExpiredInput())
 		{
 			InputMouseKey(3, (int)keycode, (int)keydata, 0, 0, 0);
 		}
-
-		#endregion
 	}
 
 	//1823 Key入力を捕まえる
@@ -1586,10 +1559,11 @@ internal sealed partial class EmueraConsole : IDisposable
 	#region EE_INPUTMOUSEKEY拡張
 
 	//internal void InputMouseKey(int type, int result1, int result2, int result3, int result4)
-	internal void InputMouseKey(int type, int result1, int result2, int result3, int result4, long result5)
+	private void InputMouseKey(int type, int result1, int result2, int result3, int result4, long result5)
 	{
-		// emuera.InputResult5(type, result1, result2, result3, result4);
+		stopTimer();
 		process.InputResult5(type, result1, result2, result3, result4, result5);
+		bool previousInProcess = inProcess;
 		inProcess = true;
 		try
 		{
@@ -1606,7 +1580,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 		finally
 		{
-			inProcess = false;
+			inProcess = previousInProcess;
 		}
 
 		RefreshStrings(true);
@@ -1616,8 +1590,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	public void PressEnterKey(bool keySkip, string input, bool changedByMouse)
 	{
-		MesSkip = keySkip;
-		if (state is ConsoleState.Running or ConsoleState.Initializing)
+		if (state is ConsoleState.Running or ConsoleState.Initializing || reloadState == ErbReloadState.Loading)
 		{
 			return;
 		}
@@ -1641,9 +1614,13 @@ internal sealed partial class EmueraConsole : IDisposable
 				return;
 			}
 
-			if (input == ErrorButtonsText && selectingButton is { ErrPos: not null })
+			if (input == ErrorButtonsText && selectingButton?.ErrPos is { } position)
 			{
-				OpenErrorFile(selectingButton.ErrPos);
+				if (!TryOpenErrorFile(position))
+				{
+					PrintError(TrError.FailedOpenEditor.Text);
+					forceUpdateGeneration();
+				}
 				return;
 			}
 
@@ -1656,7 +1633,10 @@ internal sealed partial class EmueraConsole : IDisposable
 			throw new ExeEE("");
 		}
 #endif
-		KillMacro = false;
+		if (TryFinishExpiredInput())
+		{
+			return;
+		}
 		try
 		{
 			string[] text;
@@ -1678,12 +1658,6 @@ internal sealed partial class EmueraConsole : IDisposable
 					return;
 				}
 
-				if (genericTimer.Enabled &&
-					inputReq.InputType is InputType.AnyKey or InputType.EnterKey)
-				{
-					stopTimer();
-				}
-
 				//if((inputReq.InputType == InputType.IntValue || inputReq.InputType == InputType.StrValue)
 				if (input.Contains('(', StringComparison.Ordinal))
 				{
@@ -1693,9 +1667,15 @@ internal sealed partial class EmueraConsole : IDisposable
 				text = input.Split(spliter, StringSplitOptions.None);
 			}
 
+			MesSkip = keySkip;
+			KillMacro = false;
 			inProcess = true;
 			for (int i = 0; i < text.Length; i++)
 			{
+				if (TryFinishExpiredInput())
+				{
+					break;
+				}
 				string inputs = text[i];
 				if (inputs.Contains("\\e", StringComparison.Ordinal))
 				{
@@ -1716,7 +1696,25 @@ internal sealed partial class EmueraConsole : IDisposable
 					inputs = "";
 				}
 
-				RunEmueraProgram(inputs);
+				if (reloadState == ErbReloadState.AwaitingConfirmation)
+				{
+					// Consume only the confirmation. An expired request must win over the rest of this macro.
+					if (ResumeInput() == InputResumeResult.Expired)
+					{
+						endTimer();
+						break;
+					}
+					if (IsWaitingPrimitive)
+					{
+						// Text left in a confirmation macro cannot supply a mouse or key event.
+						MesSkip = false;
+						break;
+					}
+				}
+				else
+				{
+					RunEmueraProgram(inputs);
+				}
 				RefreshStrings(false);
 				while (MesSkip && state == ConsoleState.WaitInput)
 				{
@@ -1726,16 +1724,13 @@ internal sealed partial class EmueraConsole : IDisposable
 						break;
 					}
 
-					if (inputReq.StopMesskip)
+					if (inputReq.StopMesskip || TryFinishExpiredInput())
 					{
 						break;
 					}
 
 					RunEmueraProgram("");
 					RefreshStrings(false);
-					//EscがマクロストップかつEscがスキップ開始だからEscでスキップを止められても即開始しちゃったりするからあんまり意味ないよね
-					//if (KillMacro)
-					//	goto endMacro;
 				}
 
 				MesSkip = false;
@@ -1746,17 +1741,16 @@ internal sealed partial class EmueraConsole : IDisposable
 
 				//マクロループ時は待ち処理が起こらないのでここでシステムキューを捌く
 				Application.DoEvents();
+				if (KillMacro)
+				{
+					break;
+				}
 #if DEBUG
 				if (state != ConsoleState.WaitInput || inputReq == null)
 				{
 					throw new ExeEE("");
 				}
 #endif
-				if (KillMacro)
-				{
-					endMacro();
-					return;
-				}
 			}
 		}
 		finally
@@ -1764,27 +1758,20 @@ internal sealed partial class EmueraConsole : IDisposable
 			inProcess = false;
 		}
 
-		endMacro();
-
-		void endMacro()
+		if (state == ConsoleState.WaitInput && inputReq.NeedValue)
 		{
-			if (state == ConsoleState.WaitInput && inputReq.NeedValue)
+			Point point = window.MainPicBox.PointToClient(Control.MousePosition);
+			if (window.MainPicBox.ClientRectangle.Contains(point))
 			{
-				Point point = window.MainPicBox.PointToClient(Control.MousePosition);
-				if (window.MainPicBox.ClientRectangle.Contains(point))
-				{
-					MoveMouse(point);
-				}
+				MoveMouse(point);
 			}
-
-			RefreshStrings(true);
 		}
+
+		RefreshStrings(true);
 	}
 
-	private void OpenErrorFile(ScriptPosition? pos)
+	private static bool TryOpenErrorFile(ScriptPosition position)
 	{
-		// the only caller checks the position before passing it
-		ScriptPosition position = pos!.Value;
 		// An analyzed file keeps the path it was given on the command line, which may live outside the game
 		// directory; the same rule decides where the source line is read from.
 		string fname = Program.TryResolvePositionFile(position, out string? file) ? file : position.Filename;
@@ -1817,12 +1804,12 @@ internal sealed partial class EmueraConsole : IDisposable
 		try
 		{
 			Process.Start(pInfo);
+			return true;
 		}
 		catch (System.ComponentModel.Win32Exception)
 		{
 			System.Media.SystemSounds.Hand.Play();
-			PrintError(TrError.FailedOpenEditor.Text);
-			forceUpdateGeneration();
+			return false;
 		}
 	}
 
@@ -1925,11 +1912,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	/// *.ERBファイルが存在しないスクリプトを実行中
 	/// 1750 IsDebugから改名
 	/// </summary>
-	public bool RunERBFromMemory
-	{
-		get => runningERBfromMemory;
-		set => runningERBfromMemory = value;
-	}
+	public bool RunERBFromMemory => runningERBfromMemory;
 
 	private void doSystemCommand(string command)
 	{
@@ -1949,9 +1932,13 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 
 		StringComparison sc = Config.StringComparison;
-		Print(command);
-		PrintFlush(false);
-		RefreshStrings(true);
+		if (!IsSuspendedForReload)
+		{
+			// Echoing a command can create new buttons in the suspended game's history.
+			Print(command);
+			PrintFlush(false);
+			RefreshStrings(true);
+		}
 		string com = command[1..];
 		if (com.Length == 0)
 		{
@@ -1985,7 +1972,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 		else if (com.Equals("DEBUG", sc))
 		{
-			if (!Program.DebugMode)
+			if (!Program.DebugMode && !IsSuspendedForReload)
 			{
 				PrintError(TrError.CanNotUseDebugWindow.Text);
 				RefreshStrings(true);
@@ -1994,7 +1981,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 			OpenDebugDialog();
 		}
-		else
+		else if (!IsSuspendedForReload)
 		{
 			if (!Config.UseDebugCommand)
 			{
@@ -2122,7 +2109,6 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (forceTextBoxColor)
 		{
-			long sec = _genericTimerStopwatch.ElapsedMilliseconds;
 			//色変化が速くなりすぎないように一定時間以内の再呼び出しは強制待ちにする
 			if (_drawStopwatch == null)
 			{
@@ -2490,10 +2476,9 @@ internal sealed partial class EmueraConsole : IDisposable
 		System.Threading.Thread.Sleep(50);
 		*/
 		forceTextBoxColor = false;
-		if (need_settimer)
+		if (inputSession.StartAfterPaint())
 		{
-			need_settimer = false;
-			setTimer();
+			genericTimer.Enabled = true;
 		}
 
 		//the Graphics may be reused by the next paint
@@ -2705,7 +2690,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		}
 
 		dd = new DebugDialog();
-		dd.SetParent(this, process);
+		dd.SetParent(this);
 		dd.TranslateUI();
 		dd.Show();
 	}
@@ -2770,12 +2755,48 @@ internal sealed partial class EmueraConsole : IDisposable
 		dTraceLogList.Clear();
 	}
 
-	public void DebugCommand(string com, bool munchkin, bool outputDebugConsole)
+	internal string[]? EvaluateWatches(IEnumerable<string> expressions)
 	{
-		ConsoleState temp_state = state;
+		if (GlobalStatic.EMediator is not { } mediator)
+		{
+			return null;
+		}
+
+		string[]? values = null;
+		RunInDebugState(() => values = expressions.Select(expression => DebugWatchExpression.GetValueString(expression, mediator)).ToArray());
+		return values;
+	}
+
+	private void RunInDebugState(Action execute)
+	{
+		// Even pushing a new interpreter state would touch a suspended script.
+		if (IsSuspendedForReload)
+		{
+			return;
+		}
+
+		ConsoleState previousState = state;
+		bool previousMode = runningERBfromMemory;
+		process.saveCurrentState(false);
 		runningERBfromMemory = true;
-		//スクリプト等が失敗した場合に備えて念のための保存
-		GlobalStatic.Process.saveCurrentState(false);
+		try
+		{
+			execute();
+		}
+		finally
+		{
+			process.clearMethodStack();
+			process.loadPrevState();
+			runningERBfromMemory = previousMode;
+			state = previousState;
+		}
+	}
+
+	public void DebugCommand(string com, bool munchkin, bool outputDebugConsole)
+		=> RunInDebugState(() => ExecuteDebugCommand(com, munchkin, outputDebugConsole));
+
+	private void ExecuteDebugCommand(string com, bool munchkin, bool outputDebugConsole)
+	{
 		try
 		{
 			//デバッグコマンドはReadEnabledLineを通してないのでRename変換を入れる
@@ -2853,15 +2874,6 @@ internal sealed partial class EmueraConsole : IDisposable
 			{
 				PrintError(e.Message);
 			}
-
-			process.clearMethodStack();
-		}
-		finally
-		{
-			//確実に元の状態に戻す
-			GlobalStatic.Process.loadPrevState();
-			runningERBfromMemory = false;
-			state = temp_state;
 		}
 	}
 
@@ -3352,12 +3364,15 @@ internal sealed partial class EmueraConsole : IDisposable
 	#endregion
 
 
+	private bool CanReturnToTitle => !notToTitle && !IsSuspendedForReload;
+
 	public void GotoTitle()
 	{
-		//if (state == ConsoleState.Error)
-		//{
-		//    MessageBox.Show("エラー発生時はこの機能は使えません");
-		//}
+		if (!CanReturnToTitle)
+		{
+			return;
+		}
+
 		forceStopTimer();
 		ClearDisplay();
 		//動的作成の分だけは削除する
@@ -3374,7 +3389,7 @@ internal sealed partial class EmueraConsole : IDisposable
 	// Used by ctrlZ.
 	public void GotoTitleAndLoadAndRepeatInput()
 	{
-		if (!Config.Ctrl_Z_Enabled)
+		if (!CanReturnToTitle || !Config.Ctrl_Z_Enabled)
 		{
 			return;
 		}
@@ -3459,174 +3474,10 @@ internal sealed partial class EmueraConsole : IDisposable
 		//^ because it's possible to leave it true overwise. I think.
 	}
 
-	private bool force_temporary;
-	private bool timer_suspended;
-
-	private ConsoleState prevState;
-
-	// saved by ReloadErb and restored by ReloadErbFinished
-	private InputRequest prevReq = null!;
-
-	public Task ReloadErb() => ReloadScripts(() => process.ReloadErb());
-
-	public Task ReloadPartialErb(List<string> paths) => ReloadScripts(() => process.ReloadPartialErb(paths));
-
-	public void ReloadErbFinished()
-	{
-		RestoreReloadConsoleState();
-		PrintSingleLine(" ");
-	}
-
-	private void RestoreReloadConsoleState()
-	{
-		state = prevState;
-		inputReq = prevReq;
-		if (timer_suspended)
-		{
-			timer_suspended = false;
-			genericTimer.Enabled = true;
-			//タイマー待機中の時間ずれは修正しない。タイマー中にリロードしたらほぼ強制タイムアウトする程度は仕様のうちであろう。
-		}
-	}
-
-	private async Task ReloadScripts(Func<Task<bool>> reload)
-	{
-		if (state == ConsoleState.Error)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenError.Text);
-			return;
-		}
-
-		if (state == ConsoleState.Initializing)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
-			return;
-		}
-
-		ConsoleRedraw previousRedraw = redraw;
-		if (previousRedraw == ConsoleRedraw.None)
-		{
-			redraw = ConsoleRedraw.Normal;
-		}
-
-		if (genericTimer.Enabled)
-		{
-			genericTimer.Enabled = false;
-			timer_suspended = true;
-		}
-
-		prevState = state;
-		prevReq = inputReq;
-		state = ConsoleState.Initializing;
-		bool waitingForKey = false;
-		try
-		{
-			try
-			{
-				PrintSingleLine(TrSystemLine.ReloadingErb.Text, true);
-				force_temporary = true;
-				waitingForKey = await reload();
-			}
-			finally
-			{
-				force_temporary = false;
-				if (state == ConsoleState.Error)
-				{
-					timer_suspended = false;
-				}
-				else if (!waitingForKey)
-				{
-					RestoreReloadConsoleState();
-				}
-			}
-
-			if (waitingForKey)
-			{
-				PrintSingleLine(TrSystemLine.ReloadCompleted.Text, true);
-			}
-			RefreshStrings(true);
-			// Prevent reload output from invalidating the current buttons.
-			updatedGeneration = true;
-		}
-		finally
-		{
-			redraw = previousRedraw;
-		}
-	}
-
-	public async Task ReloadFolder(string erbPath)
-	{
-		if (state == ConsoleState.Error)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenError.Text);
-			return;
-		}
-
-		if (state == ConsoleState.Initializing)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
-			return;
-		}
-
-		List<string> paths = [];
-		SearchOption op = SearchOption.AllDirectories;
-		if (!Config.SearchSubdirectory)
-		{
-			op = SearchOption.TopDirectoryOnly;
-		}
-
-		IEnumerable<string> fnames = Directory.EnumerateFiles(erbPath, "*.ERB", op);
-		foreach (string fname in fnames)
-		{
-			if (Ascii.EqualsIgnoreCase(Path.GetExtension(fname), ".ERB"))
-			{
-				paths.Add(fname);
-			}
-		}
-
-		await ReloadPartialErb(paths);
-	}
-
 	public void ReloadResource()
 	{
-		/*
-		if (state == ConsoleState.Error)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenError.Text);
-			return;
-		}
-		if (state == ConsoleState.Initializing)
-		{
-			MessageBox.Show(TrError.CanNotUseWhenInitialize.Text);
-			return;
-		}
-		if (genericTimer.Enabled)
-		{
-			genericTimer.Enabled = false;
-			timer_suspended = true;
-		}
-		bool notRedraw = false;
-		if (redraw == ConsoleRedraw.None)
-		{
-			notRedraw = true;
-			redraw = ConsoleRedraw.Normal;
-		}
-
-		prevState = state;
-		prevReq = inputReq;
-		state = ConsoleState.Initializing;
-		force_temporary = true;
-		*/
 		AppContents.LoadContents(true);
-		//force_temporary = false;
 		PrintSingleLine(TrSystemLine.ReloadResourceMessage.Text, true);
-		/*
-		RefreshStrings(true);
-		//強制的にボタン世代が切り替わるのを防ぐ
-		updatedGeneration = true;
-		if (notRedraw)
-			redraw = ConsoleRedraw.None;
-		*/
 	}
 
 	public void Dispose()

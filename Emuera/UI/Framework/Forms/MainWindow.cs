@@ -884,7 +884,10 @@ internal sealed partial class MainWindow : Form
 		if (console.IsWaitingPrimitive)
 		//			if (console.IsWaitingPrimitiveMouse)
 		{
-			console.MouseDown(e.Location, e.Button);
+			if (!console.TryMouseDown(e.Location, e.Button))
+			{
+				return;
+			}
 
 			#region EM_私家版_INPUT系機能拡張
 
@@ -898,6 +901,11 @@ internal sealed partial class MainWindow : Form
 			return;
 		}
 
+		// Check the deadline before a click writes mouse coordinates or button results.
+		if (console.TryFinishExpiredInput())
+		{
+			return;
+		}
 		bool isBacklog = vScrollBar.Value != vScrollBar.Maximum;
 		string? str = console.SelectedString;
 
@@ -1028,7 +1036,8 @@ internal sealed partial class MainWindow : Form
 			}
 
 			GlobalStatic.VEvaluator.RESULT_ARRAY[2] = result2;
-			console.inputReq.Timelimit = 0;
+			// A click without a button accepts the default without reporting a timeout.
+			console.forceStopTimer();
 
 			PressEnterKey(false, true);
 		}

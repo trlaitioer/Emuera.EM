@@ -31,12 +31,6 @@ internal enum InputType
 //クラスを毎回使い捨てるのはどうなんだろう 使いまわすべきか
 internal sealed class InputRequest
 {
-	public InputRequest()
-	{
-		ID = LastRequestID++;
-	}
-
-	public readonly long ID;
 	public InputType InputType;
 
 	public bool NeedValue
@@ -68,6 +62,4 @@ internal sealed class InputRequest
 	public long Timelimit = -1;
 	public bool DisplayTime;
 	public string TimeUpMes = null!;
-
-	private static long LastRequestID;
 }

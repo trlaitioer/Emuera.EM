@@ -181,6 +181,7 @@ Settings apply only at start]]></tr>
     <tr id="UI.DebugConfigDialog.SetWindowPos"><![CDATA[Use current window size]]></tr>
     <tr id="UI.DebugConfigDialog.WindowX"><![CDATA[Position in X]]></tr>
     <tr id="UI.DebugConfigDialog.WindowY"><![CDATA[Position in Y]]></tr>
+    <tr id="UI.ReloadDialog.Confirm"><![CDATA[OK]]></tr>
     <tr id="UI.DebugDialog"><![CDATA[Emuera - DebugDialog]]></tr>
     <tr id="UI.DebugDialog.StackTrace"><![CDATA[Stack Trace]]></tr>
     <tr id="UI.DebugDialog.Console"><![CDATA[Console]]></tr>
@@ -1029,7 +1030,7 @@ The drawing process cannot continue and will be terminated.]]></tr>
     <tr id="MessageBox.DebugWindow"><![CDATA[Debug Window]]></tr>
     <tr id="MessageBox.IsNotErb"><![CDATA[Cannot read files that aren't .ERB]]></tr>
     <tr id="MessageBox.FileFormatError"><![CDATA[File Format Error]]></tr>
-    <tr id="MessageBox.ErrorInAnalysisMode"><![CDATA[Cannot return to the title due to an error found in Analysis mode]]></tr>
+    <tr id="MessageBox.ErrorInAnalysisMode"><![CDATA[Cannot return to the title because script parsing failed.]]></tr>
     <tr id="MessageBox.CanNotReturnToTitle"><![CDATA[Cannot return to title during Analysis]]></tr>
     <tr id="MessageBox.ReturnToTitleAsk"><![CDATA[Return to Title Screen?]]></tr>
     <tr id="MessageBox.ReturnToTitle"><![CDATA[Return to Title]]></tr>
@@ -1083,6 +1084,8 @@ The drawing process cannot continue and will be terminated.]]></tr>
     <tr id="SystemLine.FuncCallStack"><![CDATA[*Function call stack]]></tr>
     <tr id="SystemLine.ReloadingErb"><![CDATA[Reloading ERB files...]]></tr>
     <tr id="SystemLine.ReloadCompleted"><![CDATA[Reload complete]]></tr>
+    <tr id="SystemLine.ReloadPreloadFailed"><![CDATA[Could not read the files. The original scripts are still loaded. You can retry.]]></tr>
+    <tr id="SystemLine.ReloadFailed"><![CDATA[ERB reload failed. Fix the script and restart the game.]]></tr>
     <tr id="SystemLine.LogFileHasBeenCreated"><![CDATA[※※※Log file {0} has been created. Please provide stacktrace or save data with steps to reproduce to help fix it※※※]]></tr>
     <tr id="SystemLine.MinusWontWork"><![CDATA[The minus operation to the Int64 minimum will not take effect]]></tr>
 

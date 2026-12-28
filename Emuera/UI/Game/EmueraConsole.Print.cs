@@ -496,6 +496,11 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	internal void PrintParserWarning(ParserDiagnostic warning)
 	{
+		if (warning.Level < Config.DisplayWarningLevel && !Program.AnalysisMode
+			&& !(IsSuspendedForReload && warning.Kind == ParserDiagnosticKind.LoadRejection))
+		{
+			return;
+		}
 		// A rejected refresh may still have the previous script's source in the cache.
 		PrintWarning(warning.Message, warning.Position, warning.Level, warning.Kind != ParserDiagnosticKind.EncodingError);
 		if (warning.StackTrace is { } stackTrace)
@@ -516,14 +521,6 @@ internal sealed partial class EmueraConsole : IDisposable
 	/// <param name="showSource">Whether the reported file has a readable source line.</param>
 	private void PrintWarning(string str, ScriptPosition? position, int level, bool showSource)
 	{
-		if (level < Config.DisplayWarningLevel && !Program.AnalysisMode)
-		{
-			return;
-		}
-
-		//警告だけは強制表示
-		bool b = force_temporary;
-		force_temporary = false;
 		if (position != null)
 		{
 			if (position.Value.LineNo >= 0)
@@ -543,8 +540,6 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			PrintError(string.Format(TrError.Warning3.Text, level, str));
 		}
-
-		force_temporary = b;
 	}
 
 
@@ -554,13 +549,18 @@ internal sealed partial class EmueraConsole : IDisposable
 	/// <param name="str"></param>
 	public void PrintSystemLine(string str)
 	{
+		if (IsLoadingScripts)
+		{
+			reloadOutput.Write(str);
+			return;
+		}
 		PrintFlush(false);
 		//RefreshStrings(false);
 		UseUserStyle = false;
 		PrintSingleLine(str, false);
 	}
 
-	public void PrintError(string str)
+	public void PrintError(string str, ScriptPosition? position = null)
 	{
 		if (string.IsNullOrEmpty(str))
 		{
@@ -573,6 +573,11 @@ internal sealed partial class EmueraConsole : IDisposable
 			DebugNewLine();
 		}
 
+		if (IsLoadingScripts)
+		{
+			reloadOutput.Write(str, position);
+			return;
+		}
 		PrintFlush(false);
 		UseUserStyle = false;
 		ConsoleDisplayLine? dispLine = PrintPlainwithSingleLine(str);
@@ -598,11 +603,16 @@ internal sealed partial class EmueraConsole : IDisposable
 			DebugNewLine();
 		}
 
+		if (IsLoadingScripts)
+		{
+			reloadOutput.Write(str, pos);
+			return;
+		}
 		UseUserStyle = false;
 		//todo:オプションで色を変えられるように
 		Color errColor = Color.FromArgb(255, 255, 255, 160);
-		StringStyle errerStyle = Style;
-		errerStyle.Color = level switch
+		StringStyle errorStyle = Style;
+		errorStyle.Color = level switch
 		{
 			0 => errColor,
 			1 => errColor,
@@ -611,7 +621,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			_ => Color.Red
 		};
 
-		ConsoleDisplayLine? dispLine = printBuffer.AppendAndFlushErrButton(str, errerStyle, ErrorButtonsText, pos, stringMeasure);
+		ConsoleDisplayLine? dispLine = printBuffer.AppendAndFlushErrButton(str, errorStyle, ErrorButtonsText, pos, stringMeasure);
 		if (dispLine == null)
 		{
 			return;
@@ -723,7 +733,7 @@ internal sealed partial class EmueraConsole : IDisposable
 		{
 			if (!printBuffer.IsEmpty)
 			{
-				ConsoleDisplayLine[] dispList = printBuffer.Flush(stringMeasure, force_temporary);
+				ConsoleDisplayLine[] dispList = printBuffer.Flush(stringMeasure, false);
 				addRangeDisplayLine(dispList);
 			}
 
@@ -883,6 +893,11 @@ internal sealed partial class EmueraConsole : IDisposable
 
 	public void NewLine()
 	{
+		if (IsLoadingScripts)
+		{
+			reloadOutput.Write("");
+			return;
+		}
 		PrintFlush(true);
 		RefreshStrings(false);
 	}
@@ -904,7 +919,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			printBuffer.Append(" ", Style);
 		}
 
-		ConsoleDisplayLine dispLine = printBuffer.FlushSingleLine(stringMeasure, temporary | force_temporary);
+		ConsoleDisplayLine dispLine = printBuffer.FlushSingleLine(stringMeasure, temporary);
 		return dispLine;
 	}
 
@@ -963,8 +978,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			printBuffer.Append(" ", Style);
 		}
 
-		ConsoleDisplayLine[] dispList = printBuffer.Flush(stringMeasure, force_temporary);
-		//ConsoleDisplayLine[] dispList = printBuffer.Flush(stringMeasure, temporary | force_temporary);
+		ConsoleDisplayLine[] dispList = printBuffer.Flush(stringMeasure, false);
 		addRangeDisplayLine(dispList);
 		//1819描画命令は分離
 		//RefreshStrings(false);
@@ -1149,7 +1163,7 @@ internal sealed partial class EmueraConsole : IDisposable
 
 		if (outputLog(path.FullName, false))
 		{
-			if (window.Created)
+			if (window.Created && reloadState != ErbReloadState.AwaitingConfirmation)
 			{
 				PrintSystemLine(string.Format(TrSystemLine.LogFileHasBeenCreated.Text, path.RelativeTo(Program.GameRoot).ToString()));
 				RefreshStrings(true);
@@ -1212,6 +1226,7 @@ internal sealed partial class EmueraConsole : IDisposable
 			#endregion
 		}
 
+		reloadOutput.AppendTo(builder);
 		return builder.ToString();
 	}
 
@@ -1264,6 +1279,6 @@ internal sealed partial class EmueraConsole : IDisposable
 			return null;
 		}
 
-		return printBuffer.Flush(stringMeasure, force_temporary);
+		return printBuffer.Flush(stringMeasure, false);
 	}
 }
