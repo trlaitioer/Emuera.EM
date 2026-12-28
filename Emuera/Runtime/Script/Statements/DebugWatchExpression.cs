@@ -8,7 +8,7 @@ using TrError = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.Error;
 namespace MinorShift.Emuera.Runtime.Script.Statements;
 
 /// <summary>
-/// Watch-list expressions of the debug window (DebugDialog.getValueString): the expression text is
+/// Watch-list expressions of the debug window (EmueraConsole.EvaluateWatches): the expression text is
 /// evaluated and rendered as display text, or as the diagnostic text of whatever refused it. It lives
 /// here rather than in the form so the mapping is testable without WinForms, and because
 /// ReduceExpressionTerm reports "no expression here" by returning null - a whitespace-only entry used

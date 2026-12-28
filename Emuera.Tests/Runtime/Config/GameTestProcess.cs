@@ -13,7 +13,7 @@ internal static class GameTestProcess
 	internal static string[] ClassFilter<T>() =>
 		["--filter-class", typeof(T).FullName ?? throw new InvalidOperationException("缺少测试类名称")];
 
-	internal static Process StartChild<T>(string root)
+	internal static Process StartChild<T>(string root, string? method = null)
 	{
 		// 使用测试应用的可执行文件，使重启时 Application.ExecutablePath 仍指向同一测试入口。
 		var start = new ProcessStartInfo(Path.ChangeExtension(typeof(T).Assembly.Location, ".exe"))
@@ -25,7 +25,8 @@ internal static class GameTestProcess
 			StandardOutputEncoding = Encoding.UTF8,
 			StandardErrorEncoding = Encoding.UTF8
 		};
-		foreach (string argument in ClassFilter<T>())
+		string[] filter = method == null ? ClassFilter<T>() : ["--filter-method", $"{typeof(T).FullName}.{method}"];
+		foreach (string argument in filter)
 		{
 			start.ArgumentList.Add(argument);
 		}

@@ -178,6 +178,7 @@ Emuera的历史版本有效的内容变得无效等等现象而设置的。
     <tr id="UI.DebugConfigDialog.SetWindowPos"><![CDATA[调试窗口在固定位置开启]]></tr>
     <tr id="UI.DebugConfigDialog.WindowX"><![CDATA[调试窗口位置X]]></tr>
     <tr id="UI.DebugConfigDialog.WindowY"><![CDATA[调试窗口位置Y]]></tr>
+    <tr id="UI.ReloadDialog.Confirm"><![CDATA[确认]]></tr>
     <tr id="UI.DebugDialog"><![CDATA[Emuera - 调试窗口]]></tr>
     <tr id="UI.DebugDialog.StackTrace"><![CDATA[调用栈跟踪]]></tr>
     <tr id="UI.DebugDialog.Console"><![CDATA[控制台]]></tr>
@@ -1080,6 +1081,8 @@ Emuera的历史版本有效的内容变得无效等等现象而设置的。
     <tr id="SystemLine.FuncCallStack"><![CDATA[*调用栈追踪]]></tr>
     <tr id="SystemLine.ReloadingErb"><![CDATA[重新载入ERB文件中……]]></tr>
     <tr id="SystemLine.ReloadCompleted"><![CDATA[重新载入完毕]]></tr>
+    <tr id="SystemLine.ReloadPreloadFailed"><![CDATA[文件预读失败，仍使用原脚本。请检查文件后重试。]]></tr>
+    <tr id="SystemLine.ReloadFailed"><![CDATA[重新载入 ERB 失败。请修正脚本后重启游戏。]]></tr>
     <tr id="SystemLine.LogFileHasBeenCreated"><![CDATA[※※※已创建Log文件{0}※※※]]></tr>
     <tr id="SystemLine.MinusWontWork"><![CDATA[对整型最小值({0})进行-操作其值也不对发生变化]]></tr>
     <tr id="Error.AbnormalEncode"><![CDATA[文字编码异常。请确认文字编码（推荐SJIS、UTF-8）]]></tr>

@@ -22,22 +22,7 @@ internal static class GameWindowTests
 				return;
 			}
 
-			var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-			var thread = new Thread(() =>
-			{
-				try
-				{
-					runWindow(childRoot);
-					finished.SetResult();
-				}
-				catch (Exception ex)
-				{
-					finished.SetException(ex);
-				}
-			}) { IsBackground = true };
-			thread.SetApartmentState(ApartmentState.STA);
-			thread.Start();
-			await finished.Task.WaitAsync(ProcessTimeout, TestContext.Current.CancellationToken);
+			await RunOnSta(() => runWindow(childRoot));
 			return;
 		}
 
@@ -92,6 +77,26 @@ internal static class GameWindowTests
 			signals[Step.Done].Set();
 			await completion;
 		}
+	}
+
+	internal static Task RunOnSta(Action action)
+	{
+		var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		var thread = new Thread(() =>
+		{
+			try
+			{
+				action();
+				finished.SetResult();
+			}
+			catch (Exception ex)
+			{
+				finished.SetException(ex);
+			}
+		}) { IsBackground = true };
+		thread.SetApartmentState(ApartmentState.STA);
+		thread.Start();
+		return finished.Task.WaitAsync(ProcessTimeout, TestContext.Current.CancellationToken);
 	}
 
 	private static void CheckIndependentGame(string root)

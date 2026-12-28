@@ -29,11 +29,13 @@ internal enum ErbPreloadMode
 }
 
 internal sealed record ErbLoadResult(
-	bool Succeeded,
 	IReadOnlyList<ParserDiagnostic> Diagnostics,
 	IReadOnlyList<ScriptErrorLine> ErrorLines,
 	Exception? Failure,
-	bool StartedReadingScripts);
+	bool StartedReadingScripts)
+{
+	public bool Succeeded => StartedReadingScripts && Failure is null && !Diagnostics.Any(entry => entry.Kind == ParserDiagnosticKind.LoadRejection);
+}
 
 internal sealed class ErbLoader(
 	EmueraConsole? output,
@@ -43,9 +45,8 @@ internal sealed class ErbLoader(
 {
 	private int enabledLineCount;
 	private LabelDictionary labelDic = null!;
-	private bool noError = true;
 
-	public Task<ErbLoadResult> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary)
+	public Task<ErbLoadResult> LoadErbDir(string erbDir, bool displayReport, LabelDictionary labelDictionary, bool reload = false)
 	{
 		DateTime startTime = DateTime.Now;
 		FileEnumerationOptions options = new(Config.Config.SearchSubdirectory, Config.Config.SortWithFilename, PrioritizeHashDirectories: true);
@@ -70,10 +71,28 @@ internal sealed class ErbLoader(
 					loadErb(filename, lines, isOnlyEvent, diagnostics);
 				});
 			}
-		}, _ => Task.Run(() =>
+		}, diagnostics => Task.Run(() =>
 		{
 			erbFiles = FileEnumeration.Enumerate(erbDir, erbDir, "*.ERB", options);
-			Preload.LoadFiles(erbFiles.Select(static file => file.Value));
+			(string FullPath, string[]? Lines)[] batch = Preload.ReadFiles(erbFiles.Select(static file => file.Value));
+			// Startup reserves file order even for unreadable files. Reload must keep the live source and labels together.
+			if (reload)
+			{
+				bool ready = true;
+				for (int i = 0; i < batch.Length; i++)
+				{
+					if (batch[i].Lines is null)
+					{
+						diagnostics.Add(FileReadError(erbFiles[i].Key));
+						ready = false;
+					}
+				}
+				if (!ready)
+				{
+					return false;
+				}
+			}
+			Preload.CacheFiles(batch);
 			return true;
 		}));
 	}
@@ -165,7 +184,6 @@ internal sealed class ErbLoader(
 		Func<ParserDiagnostics, Task> loadFiles,
 		Func<ParserDiagnostics, Task<bool>> preloadFiles)
 	{
-		noError = true;
 		enabledLineCount = 0;
 		useCallForm = false;
 		warningDic.Clear();
@@ -189,7 +207,7 @@ internal sealed class ErbLoader(
 			CompleteStage();
 			if (!startedReadingScripts)
 			{
-				return new ErbLoadResult(false, collected.Snapshot(), collected.SnapshotErrorLines(), null, false);
+				return Result();
 			}
 
 			if (displayReport)
@@ -231,7 +249,9 @@ internal sealed class ErbLoader(
 		{
 			parentProcess.scaningLine = null!;
 		}
-		return new ErbLoadResult(noError && failure is null, collected.Snapshot(), collected.SnapshotErrorLines(), failure, startedReadingScripts);
+		return Result();
+
+		ErbLoadResult Result() => new(collected.Snapshot(), collected.SnapshotErrorLines(), failure, startedReadingScripts);
 
 		void CompleteStage(IReadOnlyList<ParserDiagnostic>? visible = null, int? soundCount = null)
 		{
@@ -443,7 +463,7 @@ internal sealed class ErbLoader(
 		PPState ppstate = new();
 		LogicalLine? lastLine = new NullLine();
 		FunctionLabelLine? lastLabelLine = null;
-		ScriptPosition? position = null;
+		ScriptPosition position;
 		int funcCount = 0;
 		if (Program.AnalysisMode)
 		{
@@ -493,9 +513,9 @@ internal sealed class ErbLoader(
 					continue;
 				}
 
-				if (!LogicalLineParser.ParseSharpLine(funcLine, st, position, isOnlyEvent))
+				if (LogicalLineParser.ParseSharpLine(funcLine, st, position, isOnlyEvent) is { } rejection)
 				{
-					noError = false;
+					diagnostics.Add(rejection);
 				}
 
 				continue;
@@ -514,10 +534,7 @@ internal sealed class ErbLoader(
 					lastLabelLine = label;
 					if (label is InvalidLabelLine)
 					{
-						noError = false;
-
-						ParserMediator.TrackErrorLine(nextLine);
-						ParserMediator.Warn(nextLine.ErrMes, position, 2);
+						diagnostics.RejectLine(nextLine);
 						labelDic.AddInvalidLabel(label);
 					}
 					else // if (label is FunctionLabelLine)
@@ -565,9 +582,7 @@ internal sealed class ErbLoader(
 
 				if (nextLine is InvalidLine)
 				{
-					noError = false;
-					ParserMediator.TrackErrorLine(nextLine);
-					ParserMediator.Warn(nextLine.ErrMes, position, 2);
+					diagnostics.RejectLine(nextLine);
 				}
 			}
 			else
@@ -590,9 +605,7 @@ internal sealed class ErbLoader(
 					case null:
 						continue;
 					case InvalidLine:
-						noError = false;
-						ParserMediator.TrackErrorLine(nextLine);
-						ParserMediator.Warn(nextLine.ErrMes, position, 2);
+						diagnostics.RejectLine(nextLine);
 						break;
 					case InstructionLine instruction when JSONConfig.Data.UseNewRandom:
 					{

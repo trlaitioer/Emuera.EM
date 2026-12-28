@@ -35,8 +35,6 @@ internal static class ParserMediator
 		return true;
 	}
 
-	public static void TrackErrorLine(LogicalLine line) => currentDiagnostics.Value?.TrackErrorLine(line);
-
 	public static void ReportUndefinedExpressionFunction(string name)
 	{
 		if (currentDiagnostics.Value is { } diagnostics)

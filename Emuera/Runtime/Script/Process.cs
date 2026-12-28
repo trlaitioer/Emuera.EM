@@ -25,6 +25,13 @@ using TrSystemLine = MinorShift.Emuera.Runtime.Utils.EvilMask.Lang.SystemLine;
 
 namespace MinorShift.Emuera.GameProc;
 
+internal enum ErbReloadOutcome
+{
+	Succeeded,
+	PreloadFailed,
+	ParseFailed
+}
+
 internal sealed partial class Process(EmueraConsole view)
 {
 	public LogicalLine? getCurrentLine => state.CurrentLine;
@@ -287,45 +294,66 @@ internal sealed partial class Process(EmueraConsole view)
 		return true;
 	}
 
-	public async Task<bool> ReloadErb()
+	public async Task<ErbReloadOutcome> ReloadErb()
 	{
-		await Preload.LoadNonErbFiles();
-		ErbLoadResult result = await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic);
+		try
+		{
+			await Preload.LoadNonErbFiles();
+		}
+		catch (Exception ex) when (IsFileAccessFailure(ex))
+		{
+			console.PrintError(ex.GetBaseException().Message);
+			return ErbReloadOutcome.PreloadFailed;
+		}
+
+		ErbLoadResult result = await CreateErbLoader().LoadErbDir(Program.ErbRoot.FullName, false, labelDic, reload: true);
 		return FinishErbReload(result);
+
+		// PLINQ can wrap failures from several files in the same batch.
+		static bool IsFileAccessFailure(Exception ex) => ex is IOException or UnauthorizedAccessException
+			|| ex is AggregateException aggregate && aggregate.InnerExceptions.All(IsFileAccessFailure);
 	}
 
-	public async Task<bool> ReloadPartialErb(List<string> paths)
+	public async Task<ErbReloadOutcome> ReloadFolder(string directory)
+	{
+		List<string> paths;
+		try
+		{
+			SearchOption search = Config.SearchSubdirectory ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+			paths = Directory.EnumerateFiles(directory, "*.ERB", search)
+				.Where(static path => Ascii.EqualsIgnoreCase(Path.GetExtension(path), ".ERB")).ToList();
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+		{
+			console.PrintError(ex.Message);
+			return ErbReloadOutcome.PreloadFailed;
+		}
+		return await ReloadPartialErb(paths);
+	}
+
+	public async Task<ErbReloadOutcome> ReloadPartialErb(List<string> paths)
 	{
 		ErbLoadResult result = await CreateErbLoader().LoadErbList(paths, labelDic, ErbPreloadMode.Refresh);
 		return FinishErbReload(result);
 	}
 
-	private bool FinishErbReload(ErbLoadResult result)
+	private ErbReloadOutcome FinishErbReload(ErbLoadResult result)
 	{
-		// A rejected preload leaves the running script intact. Once parsing starts, labels may already have changed.
 		if (!result.StartedReadingScripts)
 		{
 			ReportErbLoadResult(result);
-			return false;
+			return ErbReloadOutcome.PreloadFailed;
 		}
+		if (result.Succeeded)
+		{
+			return ErbReloadOutcome.Succeeded;
+		}
+
 		if (result.Failure is { } failure)
 		{
 			handleException(failure, null, true);
-			return false;
 		}
-
-		saveCurrentState(false);
-		try
-		{
-			state.SystemState = SystemStateCode.System_Reloaderb;
-			console.ReadAnyKey();
-			return true;
-		}
-		catch
-		{
-			loadPrevState();
-			throw;
-		}
+		return ErbReloadOutcome.ParseFailed;
 	}
 
 	private ErbLoader CreateErbLoader() => new(console, exm, this, ReportErbDiagnostics);
@@ -342,11 +370,10 @@ internal sealed partial class Process(EmueraConsole view)
 		{
 			if (entry.Kind == ParserDiagnosticKind.FileReadError)
 			{
-				console.PrintError(entry.Message);
+				console.PrintError(entry.Message, entry.Position);
 			}
 			else if (entry.Kind != ParserDiagnosticKind.UndefinedExpressionFunction
 				&& !console.RunERBFromMemory
-				&& (Program.AnalysisMode || entry.Level >= Config.DisplayWarningLevel)
 				&& (!entry.IsBackCompatibility || Config.WarnBackCompatibility))
 			{
 				console.PrintParserWarning(entry);

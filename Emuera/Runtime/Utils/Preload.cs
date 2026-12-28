@@ -65,15 +65,17 @@ internal static class Preload
 		}
 	}
 
+	public static void LoadFiles(IEnumerable<string> fullPaths) => CacheFiles(ReadFiles(fullPaths));
+
 	// Only the consumer writes to the active parser diagnostics, in enumeration order.
-	public static void LoadFiles(IEnumerable<string> fullPaths)
+	public static (string FullPath, string[]? Lines)[] ReadFiles(IEnumerable<string> fullPaths)
 	{
 		(string FullPath, string[]? Lines)[] batch = fullPaths.AsParallel().AsOrdered().Select(path => (path, ReadLines(path))).ToArray();
 		foreach ((string path, string[]? lines) in batch)
 		{
 			WarnIfInvalidEncoding(path, lines);
 		}
-		CacheFiles(batch);
+		return batch;
 	}
 
 	public static async Task LoadNonErbFiles()

@@ -72,7 +72,6 @@ internal sealed partial class Process
 
 		systemProcessDictionary.Add(SystemStateCode.Openning_TitleLoadgame, endTitleLoadgame);
 
-		systemProcessDictionary.Add(SystemStateCode.System_Reloaderb, endReloaderb);
 		systemProcessDictionary.Add(SystemStateCode.First_Begin, beginFirst);
 
 
@@ -1339,12 +1338,6 @@ internal sealed partial class Process
 	private void endNormal()
 	{
 		throw new CodeEE(TrError.UnexpectedScriptEnd.Text);
-	}
-
-	private void endReloaderb()
-	{
-		loadPrevState();
-		console.ReloadErbFinished();
 	}
 
 	private bool writeSavedataTextFrom(int saveIndex)

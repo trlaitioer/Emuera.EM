@@ -14,16 +14,18 @@ namespace MinorShift.Emuera.Runtime.Script.Parser;
 
 internal static class LogicalLineParser
 {
-	public static bool ParseSharpLine(FunctionLabelLine label, CharStream st, ScriptPosition? position, List<string> OnlyLabel)
+	// Return the reason when a directive rejects the load. Ordinary warnings remain nonfatal.
+	public static ParserDiagnostic? ParseSharpLine(FunctionLabelLine label, CharStream st, ScriptPosition? position, List<string> OnlyLabel)
 	{
+		ParserDiagnostic Reject(string message, int level) => new(message, position, level, Kind: ParserDiagnosticKind.LoadRejection);
+
 		st.ShiftNext(); //'#'を飛ばす
 		string token = LexicalAnalyzer.ReadSingleIdentifier(st); //#～自体にはマクロ非適用
 
 		//#行として不正な行でもAnalyzeに行って引っかかることがあるので、先に存在しない#～は弾いてしまう
 		if (string.IsNullOrEmpty(token))
 		{
-			ParserMediator.Warn(TrError.CanNotInterpretSharpLine.Text, position, 1);
-			return false;
+			return Reject(TrError.CanNotInterpretSharpLine.Text, 1);
 		}
 
 		try
@@ -163,29 +165,19 @@ internal static class LogicalLineParser
 
 					if (label.IsMethod)
 					{
-						if ((label.MethodType == typeof(long) && token.SequenceEqual("FUNCTION")) ||
-							(label.MethodType == typeof(string) && token.SequenceEqual("FUNCTIONS")))
+						bool returnsString = token.Equals("FUNCTIONS", st.ParseOptions.NameComparison);
+						if (returnsString == (label.MethodType == typeof(string)))
 						{
-							ParserMediator.Warn(string.Format(TrError.AlreadySharpDeclared.Text, label.LabelName, token), position, 1);
-							return false;
+							return Reject(string.Format(TrError.AlreadySharpDeclared.Text, label.LabelName, token), 1);
 						}
 
-						if (label.MethodType == typeof(long) && token.SequenceEqual("FUNCTIONS"))
-						{
-							ParserMediator.Warn(string.Format(TrError.AlreadyDeclaredSharpFunction.Text, label.LabelName), position, 2);
-						}
-						else if (label.MethodType == typeof(string) && token.SequenceEqual("FUNCTION"))
-						{
-							ParserMediator.Warn(string.Format(TrError.AlreadyDeclaredSharpFunctions.Text, label.LabelName), position, 2);
-						}
-
-						return false;
+						string conflict = returnsString ? TrError.AlreadyDeclaredSharpFunction.Text : TrError.AlreadyDeclaredSharpFunctions.Text;
+						return Reject(string.Format(conflict, label.LabelName), 2);
 					}
 
 					if (label.Depth == 0)
 					{
-						ParserMediator.Warn(string.Format(TrError.UseSharpInSystemFunc.Text, token), position, 2);
-						return false;
+						return Reject(string.Format(TrError.UseSharpInSystemFunc.Text, token), 2);
 					}
 
 					label.IsMethod = true;
@@ -305,8 +297,7 @@ internal static class LogicalLineParser
 					UserDefinedVariableData data = UserDefinedVariableData.Create(wc, token.SequenceEqual("DIMS"), true, position);
 					if (!label.AddPrivateVariable(data))
 					{
-						ParserMediator.Warn(string.Format(TrError.VarNameAlreadyUsed.Text, data.Name), position, 2);
-						return false;
+						return Reject(string.Format(TrError.VarNameAlreadyUsed.Text, data.Name), 2);
 					}
 
 					if (!wc.EOL)
@@ -323,11 +314,10 @@ internal static class LogicalLineParser
 		}
 		catch (Exception e)
 		{
-			ParserMediator.Warn(e.Message, position, 2);
-			return false;
+			return Reject(e.Message, 2);
 		}
 
-		return true;
+		return null;
 	}
 
 	public static LogicalLine? ParseLine(string str, ScriptParseOptions? parseOptions = null)
