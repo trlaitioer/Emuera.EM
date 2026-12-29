@@ -955,11 +955,11 @@ def write_doc(rows, flags, notes):
         blocks = e["blocks"]
         if not blocks:
             continue
-        nullable = sorted({i + 1 for b in blocks for i, r in enumerate(b["rejects_empty"]) if not r})
+        nullable = nullable_slots_text(blocks, flags)
         if not nullable:
             continue
         name = e["reg"]["name"]
-        lines.append(f"| [`{name}`](#fn-{name}) | {'、'.join(str(x) for x in nullable)} | {cell(e['note'].get('empty_slot'), '（待补）')} |")
+        lines.append(f"| [`{name}`](#fn-{name}) | {nullable} | {cell(e['note'].get('empty_slot'), '（待补）')} |")
     lines.append("")
     text = "\n".join(lines).rstrip() + "\n"
     os.makedirs(os.path.dirname(DST), exist_ok=True)
@@ -972,24 +972,52 @@ def cell(s, dash="（待补）"):
     return (s or dash).replace("|", "\\|").replace("\n", " ")
 
 
+def trailing_variadic_count(block, flags):
+    count = 0
+    for entry in reversed(block["flags"]):
+        if entry & flags["Variadic"]:
+            count += 1
+        else:
+            break
+    return count
+
+
+def nullable_slots_text(blocks, flags):
+    items = {}
+    for block in blocks:
+        entries = block["flags"]
+        last_variadics = trailing_variadic_count(block, flags)
+        var_start = len(entries) - last_variadics
+        for i, rejects in enumerate(block["rejects_empty"]):
+            if rejects:
+                continue
+            slot = i + 1
+            if last_variadics == 0 or i < var_start:
+                label = str(slot)
+            elif last_variadics == 1:
+                label = f"{slot} 起"
+            else:
+                label = f"{slot}、{slot + last_variadics}、…"
+            if slot not in items or len(label) > len(items[slot]):
+                items[slot] = label
+    return "、".join(items[k] for k in sorted(items))
+
+
 def shape_of(block, flags):
     entries = block["flags"]
     argc = len(entries)
     if argc == 0:
         return "（无实参）"
-    last_variadics = 0
-    for e in reversed(entries):
-        if e & flags["Variadic"]:
-            last_variadics += 1
-        else:
-            break
+    last_variadics = trailing_variadic_count(block, flags)
     start = argc - last_variadics
     out = []
     for i in range(argc):
         omittable = block["om"] >= 0 and i >= block["om"]
         out.append(slot_text(entries[i], flags, omittable, block["rejects_empty"][i], bool(entries[i] & flags["Variadic"])))
-    if last_variadics:
+    if last_variadics == 1:
         out.append(f"（尾部：自第 {start + 1} 槽起按末位规则重复）")
+    elif last_variadics > 1:
+        out.append(f"（尾部：自第 {start + 1} 槽起按末尾 {last_variadics} 槽为一组重复）")
     return ", ".join(out)
 
 

@@ -2,7 +2,7 @@
 
 [归档分支](https://github.com/trlaitioer/Emuera.EM/tree/codex/archive-legacy-tracker/tracker) `codex/archive-legacy-tracker` 指向迁移前的[完整快照](https://github.com/trlaitioer/Emuera.EM/tree/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker) `4ebbc03ae8f0ef053c1647de9c371ba45e9f486c`。表中的原文链接固定到提交。与[较早的公开快照](https://github.com/trlaitioer/Emuera.EM/tree/502430abfbbacabc1d11d5558e21e43d91997851/tracker) 内容相同的文件链接到该版本。
 
-用完整旧 ID 在下表查找承接票或原文。历史提交中的 `issues/36` 是主题目录内的编号。在可空迁移主题下，它对应 `nullable-migration-36`。 [迁移议题 #2](https://github.com/trlaitioer/Emuera.EM/issues/2)
+用完整旧 ID 在下表查找承接票或原文。历史提交中的 `issues/36` 是主题目录内的编号。在可空迁移主题下，它对应 `nullable-migration-36`。导入与仓库清理记录见[迁移议题 #2](https://github.com/trlaitioer/Emuera.EM/issues/2)。
 
 从仓库根目录也可以直接读取完整快照。
 
@@ -19,7 +19,7 @@ git show 4ebbc03ae8f0ef053c1647de9c371ba45e9f486c:tracker/nullable-migration/iss
 | `backlog-spec` | 见下方「backlog」 | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/backlog/spec.md) |
 | `dotnet-modernization-spec` | [ADR-0001](adr/0001-dotnet-modernization.md) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/dotnet-modernization/spec.md) |
 | `multilingual-translation-spec` | [#22](https://github.com/trlaitioer/Emuera.EM/issues/22) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/multilingual-translation/spec.md) |
-| `nullable-migration-spec` | [C# 可空引用契约](specs/nullable.md) · [读档暂存与扩展数据](specs/save-load.md) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/nullable-migration/spec.md) |
+| `nullable-migration-spec` | [C# 可空引用契约](specs/nullable.md) · [存档读写、迁移与多实例配置](specs/save-load.md) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/nullable-migration/spec.md) |
 | `path-utils-spec` | [游戏路径与文件名](specs/paths.md) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/path-utils/spec.md) |
 | `performance-optimization-spec` | 见下方「performance-optimization」 | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/performance-optimization/spec.md) |
 | `test-infrastructure-spec` | [测试工程](../Emuera.Tests/README.md) | [原文](https://github.com/trlaitioer/Emuera.EM/blob/4ebbc03ae8f0ef053c1647de9c371ba45e9f486c/tracker/test-infrastructure/spec.md) |

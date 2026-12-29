@@ -9,7 +9,7 @@ Emuera 在 WinForms 窗口中运行 eraBasic 脚本。`MainWindow` 承载画布�
 | 调整脚本语法或加载顺序 | [ErbLoader](../Emuera/Runtime/Script/Loader/ErbLoader.cs)、[LogicalLineParser](../Emuera/Runtime/Script/Parser/LogicalLineParser.cs)、[LexicalAnalyzer](../Emuera/Runtime/Script/Parser/LexicalAnalyzer.cs) | [语法速查](csv-erb-syntax.md) |
 | 添加指令 | [FunctionIdentifier](../Emuera/Runtime/Script/Statements/FunctionIdentifier.cs)、[ArgumentBuilder](../Emuera/Runtime/Script/Statements/ArgumentBuilder.cs) | [指令分派](#指令分派) |
 | 添加内建函数 | [BuiltinMethod](../Emuera/Runtime/Script/Statements/Function/BuiltinMethod/)、[FunctionMethod](../Emuera/Runtime/Script/Statements/Function/FunctionMethod.cs) | [实参槽](specs/argument-slots.md)、[生成契约表](README.md#生成文档与审计报告) |
-| 修改变量或存档 | [VariableData](../Emuera/Runtime/Script/Statements/Variable/VariableData.cs)、[VariableEvaluator](../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) | [读档暂存与扩展数据](specs/save-load.md) |
+| 修改变量或存档 | [VariableData](../Emuera/Runtime/Script/Statements/Variable/VariableData.cs)、[VariableEvaluator](../Emuera/Runtime/Script/Statements/Variable/VariableEvaluator.cs) | [存档读写、迁移与多实例配置](specs/save-load.md) |
 | 处理脚本文件路径 | [PathUtils](../Emuera/Runtime/Utils/PathUtils/) | [游戏路径与文件名](specs/paths.md) |
 | 修改窗口和渲染 | [MainWindow](../Emuera/UI/Framework/Forms/MainWindow.cs)、[EmueraConsole](../Emuera/UI/Game/EmueraConsole.cs) | [游戏画布](specs/console-rendering.md) |
 | 修改语言或提示文本 | [Lang](../Emuera/Runtime/Utils/EvilMask/Lang.cs)、[LangManager](../Emuera/Runtime/Utils/LangManager.cs) | [语言设置](specs/language-settings.md) |
@@ -72,9 +72,9 @@ flowchart TD
 
 ## 配置与多语言
 
-[ConfigData](../Emuera/Runtime/Config/ConfigData.cs) 读取键值配置，向 [Config](../Emuera/Runtime/Config/Config.cs) 提供运行时设置。[JSONConfig](../Emuera/Runtime/Config/JSON/JSONConfig.cs) 负责 JSON 配置。加载失败时，`Program` 显示本地化提示并停止启动。
+[ConfigData](../Emuera/Runtime/Config/ConfigData.cs) 读取键值配置，向 [Config](../Emuera/Runtime/Config/Config.cs) 提供运行时设置；读取失败时以内置日语提示并允许重试或取消。[JSONConfig](../Emuera/Runtime/Config/JSON/JSONConfig.cs) 负责 JSON 配置，在界面语言应用后校验，加载失败时显示本地化提示并停止启动。
 
-界面和诊断文本通过 `Lang.UI`、`Lang.Error`、`Lang.MessageBox` 或 `Lang.SystemLine` 提供。`[Translate]` 声明默认日语文本，[语言资源](../Emuera/Properties/lang/) 提供翻译。界面语言、脚本字符串处理和文件编码各自独立，详见[语言设置](specs/language-settings.md)。
+界面和诊断文本通过 `Lang.UI`、`Lang.Error`、`Lang.MessageBox` 或 `Lang.SystemLine` 提供。默认日语文本由 `TranslatableString`（配合 `[Managed]` / `[Translate]`）声明，[语言资源](../Emuera/Properties/lang/) 提供翻译。界面语言、脚本字符串处理和文件编码各自独立，详见[语言设置](specs/language-settings.md)。
 
 ## 插件与调试命令
 
