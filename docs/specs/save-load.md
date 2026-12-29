@@ -1,4 +1,4 @@
-# 读档暂存与扩展数据
+# 存档读写、迁移与多实例配置
 
 ## 多实例与配置
 
@@ -37,7 +37,7 @@
 | `LoadGlobal` | 未找到全局存档 | 返回 `false`，`errorReason` 为 `null` |
 | `LoadGlobalFile` | 打开、读取、校验或提交失败 | 返回 `false`，提供 `errorReason` |
 | `LoadChara` | 路径不合法或文件不存在 | `RESULT=0`，无错误文本 |
-| `LoadChara` | 读出错误的存档类型、游戏标识或版本 | `RESULT=0`，返回错误文本 |
+| `LoadChara` | 存档损坏，或读出错误的存档类型、游戏标识或版本 | `RESULT=0`，返回错误文本 |
 | `LoadChara` | 全部角色读入成功 | `RESULT=1`，无错误文本 |
 
 脚本指令 [LOADGLOBAL](../../Emuera/Runtime/Script/Statements/Instraction.Child.cs) 调用 `LoadGlobal`，成功时写入 `RESULT=1`，失败时写入 `RESULT=0`。只有提供了错误原因才显示诊断。因此调用方不能从 `false` 推断 `errorReason` 一定有值。
